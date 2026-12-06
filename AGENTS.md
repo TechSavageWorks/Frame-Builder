@@ -61,3 +61,7 @@ Where this file's project-specific rules differ from the shared standard, this f
 - Keep the feed (API) and manifest URLs on TechSavage1989 until a later, separate change; GitHub redirects them after the move. Do not change APP_ID or other identity strings for the move.
 - Publish and promote 3.51.19 to stable before the transfer. 3.51.18 and earlier reject new-owner URLs and need a manual ZIP replacement after the move.
 - The release workflow's actual UI test runs release-validation.json previousVersion against the live feed. After the move, previousVersion must be 3.51.19 or later, or that step fails.
+
+## Cloud agent handoffs
+
+For Claude Code and Codex Cloud, follow the [shared handoff standard](https://github.com/TechSavageWorks/.github/blob/main/docs/CROSS_AGENT_HANDOFF.md). Record approved project scope in the issue or draft PR before editing. Push small, reviewed checkpoints during the work and before long builds; include actual test results, blockers, and the next step. Have one writer per task branch, and preserve this repository’s existing release rules. The GitHub checkpoint captures pushed work only.
