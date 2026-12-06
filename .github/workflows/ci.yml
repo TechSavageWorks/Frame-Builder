@@ -11,13 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  route:
-    # Shared routing: idle SERVER2025 runners first, GitHub-hosted otherwise.
-    uses: TechSavageWorks/.github/.github/workflows/pick-runners.yml@main
-    with:
-      jobs: windows-portable
-      use-server: ${{ vars.USE_SERVER2025 }}
-    secrets: inherit
   source-checks:
     runs-on: ubuntu-latest
     steps:
@@ -31,8 +24,13 @@ jobs:
       - run: node --test scripts/desktop.test.cjs scripts/update.test.cjs
       - run: node scripts/sync-builder.cjs
   windows-portable:
-    runs-on: ${{ fromJSON(needs.route.outputs.runners)['windows-portable'] }}
-    needs: [route, source-checks]
+    needs: source-checks
+    # GitHub-hosted Windows only: Frame Builder's Windows jobs run Electron or the
+    # packaged app (visible-window checks need an interactive desktop; Electron's
+    # zip extractor needs the Visual C++ runtime). The self-hosted
+    # SERVER2025/BUILDVM01 runners are desktop-less services and BUILDVM01 has
+    # no VC++ runtime. See AGENTS.md.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
