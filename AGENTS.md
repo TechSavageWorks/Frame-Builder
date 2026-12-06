@@ -15,6 +15,8 @@
 
 The root is reserved for README.md, AGENTS.md, DEVELOPMENT_HANDOFF.md, manifests, build entry points and the existing tool configuration. app/, browser/ and cad_source/ retain their existing source roles; assets/ holds branding; scripts/ holds build and test tooling; validation/ holds evidence. Supplementary guides belong in docs/. Current release notes are docs/releases/RELEASE_NOTES.md; before the next app release archive the previous notes as docs/releases/v<version>.md. Never add versioned notes or build outputs at the root. Keep published package filenames unchanged.
 
+Windows CI and release jobs run on GitHub-hosted `windows-latest`, not the shared self-hosted runner picker. They launch Electron or the packaged app and check for a visible window (needs an interactive desktop), and Electron's zip extractor `@electron-internal/extract-zip` is a native module that needs VCRUNTIME140.dll. The self-hosted SERVER2025/BUILDVM01 runners are desktop-less services, and BUILDVM01 has no Visual C++ runtime ("Cannot find native binding" during the Electron download).
+
 Run `node scripts/check-layout.cjs` before committing; CI rejects unexpected tracked or unignored root entries. Layout-only changes do not increment the app version, create tags/releases, or replace published assets. Do not use a release-trigger commit marker or a release branch for cleanup work.
 
 ## Repository standards (all contributors and AI tools)
