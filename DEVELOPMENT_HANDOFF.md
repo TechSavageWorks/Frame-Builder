@@ -151,6 +151,10 @@ The hosted manifest and checksum file, and the stable-named EXE inside the ZIP, 
 - Local Linux display/network restrictions are not target-platform validation. Use the hosted Windows workflow for portable verification.
 
 
+## README showcase layout (2026-12-06)
+
+Documentation-only: the README moved to the shared showcase layout (logo `docs/images/logo.png` copied from `assets/icon.png`, feature tiles, a 2x2 screenshot table with the rest of the full-feature gallery in a collapsible, a Download table of the real release assets, viewer shortcuts, a What | Where table) and `docs/REPOSITORY_STANDARDS.md` was replaced with the new shared copy. No version bump, tag or release.
+
 ## README refresh (2026-10-25)
 
 Documentation-only update: reorganized the root README around the existing app icon, release downloads, numbered first-run steps, features, settings and update guidance. Claims were checked against current source, workflows and release metadata. Application source, versions, tags, release assets and repository access are unchanged. This documentation pass did not rerun physical printing or manual Windows PC tests; existing qualification limits above still apply.
