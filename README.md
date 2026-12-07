@@ -55,40 +55,87 @@ For makers who 3D print frames for UV-printed panels and want parts that fit the
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td width="50%" align="center"><b>Front Snap Borderless frame with its assembly guidance</b><br><img src="docs/images/front-snap-borderless.png" alt="Front Snap Borderless frame with its assembly guidance"></td>
-    <td width="50%" align="center"><b>An 18 x 24 in panel planned into frame sections and UV base tiles</b><br><img src="docs/images/large-panel-sections.png" alt="An 18 x 24 in panel planned into frame sections and UV base tiles, exploded"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Print plate preview, arranged for the printer bed</b><br><img src="docs/images/print-plates.png" alt="Print plate preview, arranged for the printer bed"></td>
-    <td align="center"><b>Export options: 3MF plates, STEP CAD, fit tests and STL sets</b><br><img src="docs/images/export-options.png" alt="Export options: 3MF plates, STEP CAD assemblies, fit tests and STL sets"></td>
-  </tr>
-</table>
+<details>
+<summary>Front Snap Borderless frame with its assembly guidance</summary>
+
+<img src="docs/images/front-snap-borderless.png" alt="Front Snap Borderless frame with its assembly guidance">
+
+</details>
+
+<details>
+<summary>An 18 x 24 in panel planned into frame sections and UV base tiles</summary>
+
+<img src="docs/images/large-panel-sections.png" alt="An 18 x 24 in panel planned into frame sections and UV base tiles, exploded">
+
+</details>
+
+<details>
+<summary>Print plate preview, arranged for the printer bed</summary>
+
+<img src="docs/images/print-plates.png" alt="Print plate preview, arranged for the printer bed">
+
+</details>
+
+<details>
+<summary>Export options: 3MF plates, STEP CAD, fit tests and STL sets</summary>
+
+<img src="docs/images/export-options.png" alt="Export options: 3MF plates, STEP CAD assemblies, fit tests and STL sets">
+
+</details>
 
 <details>
 <summary><b>More screenshots: every frame style and main feature</b></summary>
 
 The gallery covers each main feature; the Lightweight style appears in the hero image.
 
-<table>
-  <tr>
-    <td width="50%" align="center"><b>Original snap frame, with the panel loading through the top opening</b><br><img src="docs/images/style-original-snap.png" alt="Original snap frame, with the panel loading through the top opening"></td>
-    <td width="50%" align="center"><b>Top-loading frame, with its panel loading view</b><br><img src="docs/images/style-top-loading.png" alt="Top-loading frame, with its panel loading view"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Frame settings: bezel, artwork overlap, joint faceplates and orientation</b><br><img src="docs/images/frame-settings.png" alt="Frame settings: bezel, artwork overlap, joint faceplates and orientation"></td>
-    <td align="center"><b>Exploded assembly with the parts list</b><br><img src="docs/images/exploded-assembly.png" alt="Exploded assembly with the parts list"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Inspect a single part, with its print size</b><br><img src="docs/images/inspect-part.png" alt="Inspect a single part, with its print size"></td>
-    <td align="center"><b>The live 3D viewer detached into its own window</b><br><img src="docs/images/detached-viewer.png" alt="The live 3D viewer detached into its own window"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Printer settings: frame sections, bed size and margins</b><br><img src="docs/images/printer-settings.png" alt="Printer settings: frame sections, bed size and margins"></td>
-    <td></td>
-  </tr>
-</table>
+<details>
+<summary>Original snap frame, with the panel loading through the top opening</summary>
+
+<img src="docs/images/style-original-snap.png" alt="Original snap frame, with the panel loading through the top opening">
+
+</details>
+
+<details>
+<summary>Top-loading frame, with its panel loading view</summary>
+
+<img src="docs/images/style-top-loading.png" alt="Top-loading frame, with its panel loading view">
+
+</details>
+
+<details>
+<summary>Frame settings: bezel, artwork overlap, joint faceplates and orientation</summary>
+
+<img src="docs/images/frame-settings.png" alt="Frame settings: bezel, artwork overlap, joint faceplates and orientation">
+
+</details>
+
+<details>
+<summary>Exploded assembly with the parts list</summary>
+
+<img src="docs/images/exploded-assembly.png" alt="Exploded assembly with the parts list">
+
+</details>
+
+<details>
+<summary>Inspect a single part, with its print size</summary>
+
+<img src="docs/images/inspect-part.png" alt="Inspect a single part, with its print size">
+
+</details>
+
+<details>
+<summary>The live 3D viewer detached into its own window</summary>
+
+<img src="docs/images/detached-viewer.png" alt="The live 3D viewer detached into its own window">
+
+</details>
+
+<details>
+<summary>Printer settings: frame sections, bed size and margins</summary>
+
+<img src="docs/images/printer-settings.png" alt="Printer settings: frame sections, bed size and margins">
+
+</details>
 </details>
 
 ## Download
