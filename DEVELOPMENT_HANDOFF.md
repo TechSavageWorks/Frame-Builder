@@ -9,7 +9,12 @@
 - Signing: scripts/sign-windows.cjs (electron-builder sign hook, FB_SIGN=1), release.yml signing steps and docs/CODE_SIGNING.md, copied from Cable Buddy Builder's configuration. The release job needs the `release` environment with AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID. Without them it stops at Azure sign-in before anything is published.
 - release-validation.json previousVersion is 3.51.19 (the release's actual UI test drives the 3.51 banner and its native prompt; hosted-update-integration.cjs also supports the 3.52 notice for later releases).
 - Verified locally on Linux (Chromium, 1440 x 900): layout check, 32 source tests, negative control; STL bytes from the old and new pages are identical for all four frame styles and the embedded geometry source is byte-identical; update UI browser checks (notice without Settings, progress value and percentage, focus kept during progress, safe notes with an img onerror line, install review, inline error and retry) in light and dark; no page errors.
-- Not yet run: hosted Windows CI (including the new native update-UI checks), the signed build and release verification.
+- Merged as f62fa15 (PR #20). Hosted Windows CI passed on the PR head (run 50379057061, including the native update-UI checks through real IPC) and on main (run 50381387158). The owner's desktop session created the `release` environment and its three AZURE_* secrets.
+- First release attempt, run 50387629352 (workflow_dispatch on main at f62fa15), published nothing.
+  - Azure sign-in passed, and app/update-install.ps1 was signed (Valid, the expected signer).
+  - The EXE signature check then read an empty result. Windows PowerShell 5.1, started from the pwsh step, inherited PowerShell 7's PSModulePath and could not load Microsoft.PowerShell.Security.
+  - Fix: scripts/sign-windows.cjs resets the module path, and the unsigned CI build now runs the same reader. No tag or asset was created; 3.52.0 remains unpublished.
+- Not yet run: the signed build and release verification.
 - Documentation exception: README and screenshots are refreshed in a follow-up docs PR after the signed release is published and verified (standing release rule: ship Windows first). scripts/capture-screenshots.cjs is updated in that PR.
 - Settings has no automatic-check off switch: AGENTS.md rule 6 requires automatic checks.
 

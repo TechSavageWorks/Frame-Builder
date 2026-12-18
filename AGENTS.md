@@ -73,6 +73,7 @@ Where this file's project-specific rules differ from the shared standard, this f
 - Every original control keeps its id, value, default, limits and events. Segmented groups drive hidden selects through per-element value setters; keep the selects, since app logic and tests use them. Theme is stored as frame-builder.theme (system, light or dark); the viewer reads --view.
 - One window look: themed in-app dialogs only, no system message boxes. installUpdate no longer shows a native box; the in-app review dialog confirms. Update drawing functions in app/desktop-ui.js: updateView, drawUpdateCard, drawWhatsNew, renderNotice, renderUpdateSettings, openInstallDialog. scripts/hosted-update-integration.cjs drives both the 3.51 banner and the 3.52 notice.
 - Releases are signed with Azure Artifact Signing (docs/CODE_SIGNING.md). The release job uses the `release` environment (AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID) and refuses unsigned or wrongly signed executables.
+- Windows PowerShell 5.1 started from a pwsh step inherits PowerShell 7's PSModulePath and cannot load Microsoft.PowerShell.Security (Get-AuthenticodeSignature returns nothing). Reset the module path first, as scripts/sign-windows.cjs and app/update-install.ps1 do. CI builds run the same signature reader on unsigned files.
 - Mark user-facing status with **⚠️ ACTION NEEDED:** (input only the owner can give) and **🚀 PUBLISHED:** (a verified release) only.
 
 ## Cloud agent handoffs
