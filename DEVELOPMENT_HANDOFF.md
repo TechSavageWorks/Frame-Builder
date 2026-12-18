@@ -1,6 +1,18 @@
 # Frame Builder development handoff
 
-## Pending 3.52.0 modern UI and signed releases (2026-12-18, not yet released)
+## Current verified state: 3.52.0 modern UI and signed releases (released 2026-12-18)
+
+- Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.52.0. Tag v3.52.0 points at fe2f4a1bf36b2fe80cc9c91192933079c05bf1cd. It is stable and latest.
+  - Release run 50391451099: dispatched on main at 21:24 UTC, published 21:32:51 and verified 21:37. About 4.7 minutes of the run waited for the exact-source CI re-run.
+  - Exact-source CI: 50390259362, attempt 2.
+- Signed Valid by CN=James Paull: app/update-install.ps1, the packaged Frame Builder.exe, resources/elevate.exe and Frame_Builder_3.52.0_Windows_x64.exe. The job refused nothing.
+- Hosted checks all passed:
+  - 13 installer, rollback and staging checks.
+  - The real 3.51.19-to-3.52.0 UI update, which preserved settings, window size, custom filename and shortcut target.
+  - Active-export restart refusal.
+  - The visible-window smoke test.
+- Asset digests and the full check lists are in validation/RELEASE_VERIFICATION_3.52.0.json.
+- Follow-up docs PR: README for the new UI and signing; every README image recaptured, plus dark-theme, settings and help. scripts/capture-screenshots.cjs drives the segmented buttons.
 
 - Owner request: rebuild in the same modern UI/UX as Cable Buddy Builder (and the Ruckus Mount Builder spec, which follows the same runbook design). Owner approved merge plus a signed release. Scope is recorded in issue #19.
 - New screen-only sources: cad_source/ui_theme.css (Cable Buddy tokens and components, teal accent, light/dark/system) and cad_source/ui_shell.js (theme cycle, segmented choices over the hidden selects, parameter rows with slider/Reset/? tip, tooltips, themed dialog helper, F1 help, Settings). build_html.py inlines them as STYLE and UI_SHELL. interface.html now groups settings into cards; every control id, value, default, limit and option is unchanged (checked by parsing old and new markup).
@@ -13,9 +25,11 @@
 - First release attempt, run 50387629352 (workflow_dispatch on main at f62fa15), published nothing.
   - Azure sign-in passed, and app/update-install.ps1 was signed (Valid, the expected signer).
   - The EXE signature check then read an empty result. Windows PowerShell 5.1, started from the pwsh step, inherited PowerShell 7's PSModulePath and could not load Microsoft.PowerShell.Security.
-  - Fix: scripts/sign-windows.cjs resets the module path, and the unsigned CI build now runs the same reader. No tag or asset was created; 3.52.0 remains unpublished.
-- Not yet run: the signed build and release verification.
-- Documentation exception: README and screenshots are refreshed in a follow-up docs PR after the signed release is published and verified (standing release rule: ship Windows first). scripts/capture-screenshots.cjs is updated in that PR.
+  - Fix: PR #21 (merged as fe2f4a1). scripts/sign-windows.cjs resets the module path, and the unsigned CI build now runs the same reader. That run created no tag or asset.
+- The first CI run on main at fe2f4a1 (50390259362, attempt 1) failed in the candidate installer step. Its GitHub API update request timed out after 15 s.
+  - The identical tree had passed that step on the PR minutes earlier, and the change did not touch the updater.
+  - The one allowed re-run (attempt 2) passed.
+- Documentation followed the standing Windows-first rule: README and screenshots were refreshed in the docs PR after the signed release was verified.
 - Settings has no automatic-check off switch: AGENTS.md rule 6 requires automatic checks.
 
 ## 3.51.19 organization-move bridge (released 2026-12-05)

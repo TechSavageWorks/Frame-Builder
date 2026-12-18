@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "product": "Frame Builder",
+  "appId": "com.techsavage3d.canvasframe",
+  "version": "3.52.0",
+  "tag": "v3.52.0",
+  "releaseSourceCommit": "fe2f4a1bf36b2fe80cc9c91192933079c05bf1cd",
+  "repository": "https://github.com/TechSavageWorks/Frame-Builder",
+  "visibility": "public",
+  "feed": "https://api.github.com/repos/TechSavage1989/Frame-Builder/releases/latest",
+  "previousVersion": "3.51.19",
+  "pullRequests": [
+    "https://github.com/TechSavageWorks/Frame-Builder/pull/20",
+    "https://github.com/TechSavageWorks/Frame-Builder/pull/21"
+  ],
+  "ciRuns": {
+    "uiPullRequestHead": 50379057061,
+    "uiMergeOnMain": 50381387158,
+    "signFixPullRequestHead": "6d7a7f36dbd61c1f777b631de33446b8665b8f88",
+    "exactSourceOnMain": 50390259362,
+    "exactSourceAttempt": 2
+  },
+  "releaseRun": 50391451099,
+  "sourceTestCount": 32,
+  "status": "PASSED",
+  "change": "Modern UI matching Cable Buddy Builder (themes, cards, segmented choices, parameter rows, themed dialogs and the shared update design) and Windows releases signed with Azure Artifact Signing; geometry and export bytes unchanged",
+  "signing": {
+    "service": "Azure Artifact Signing",
+    "endpoint": "https://eus.codesigning.azure.net",
+    "account": "networktoolkit-signing",
+    "profile": "jpaull-codesign",
+    "signer": "CN=James Paull, O=James Paull, L=New Bedford, S=ma, C=US",
+    "signedAndVerified": [
+      "app/update-install.ps1",
+      "Frame Builder.exe (packaged app)",
+      "resources/elevate.exe",
+      "Frame_Builder_3.52.0_Windows_x64.exe"
+    ],
+    "status": "Valid"
+  },
+  "nativeChecks": [
+    {
+      "name": "visible responsive isolated window",
+      "passed": true
+    },
+    {
+      "name": "native IPC banner reports failed check and Retry-After cooldown",
+      "passed": true
+    },
+    {
+      "name": "update notice, progress, focus, safe notes, install review and inline retry through real IPC",
+      "passed": true
+    },
+    {
+      "name": "original native 3D preview",
+      "triangles": 43184,
+      "passed": true
+    },
+    {
+      "name": "solid native 3D preview",
+      "triangles": 48762,
+      "passed": true
+    },
+    {
+      "name": "light native 3D preview",
+      "triangles": 50768,
+      "passed": true
+    },
+    {
+      "name": "borderless native 3D preview",
+      "triangles": 72358,
+      "passed": true
+    },
+    {
+      "name": "spring option and active-operation guard",
+      "passed": true
+    },
+    {
+      "name": "background preview stays responsive, cancels stale builds and guards exports",
+      "ticks": 76,
+      "passed": true
+    },
+    {
+      "name": "exploded-view input coalesces without rebuilding geometry",
+      "passed": true
+    },
+    {
+      "name": "invalid dimensions retain last valid model and recover cleanly",
+      "passed": true
+    },
+    {
+      "name": "worker fallback preserves exact STL output and recovers",
+      "passed": true
+    },
+    {
+      "name": "detached viewer and return",
+      "passed": true
+    },
+    {
+      "name": ".stl export through native download handler",
+      "bytes": 1123184,
+      "passed": true
+    },
+    {
+      "name": ".step export through native download handler",
+      "bytes": 438222,
+      "passed": true
+    },
+    {
+      "name": ".3mf export through native download handler",
+      "bytes": 141749,
+      "passed": true
+    },
+    {
+      "name": "production two-minute focus and five-minute unfocused native timer",
+      "elapsedMilliseconds": [
+        0,
+        120706,
+        300007
+      ],
+      "passed": true
+    }
+  ],
+  "nativeChecksSource": "Windows CI 50379057061 on the PR head whose tree equals f62fa15; later runs reused its production timer validation for unchanged application source",
+  "candidateInstallerChecks": [
+    {
+      "name": "Windows PowerShell encoding negative control and UTF-8 correction",
+      "passed": true
+    },
+    {
+      "name": "staging stays off the EXE folder while the installer waits",
+      "location": "hidden target-volume root",
+      "filename": "User Named Främé.exe",
+      "passed": true
+    },
+    {
+      "name": "actual native file lock delays replacement until released",
+      "passed": true
+    },
+    {
+      "name": "download, digest, target-volume staging, visible relaunch and deferred cleanup",
+      "passed": true
+    },
+    {
+      "name": "accented custom executable filename survives installation",
+      "filename": "User Named Främé.exe",
+      "passed": true
+    },
+    {
+      "name": "staging stays off the EXE folder while the installer waits",
+      "location": "hidden target-volume root",
+      "filename": "User Named Främé.exe",
+      "passed": true
+    },
+    {
+      "name": "interrupted new window restores and restarts exact previous executable",
+      "passed": true
+    },
+    {
+      "name": "cross-volume download to target staging outside the executable folder",
+      "crossVolume": true,
+      "passed": true
+    },
+    {
+      "name": "staging stays off the EXE folder while the installer waits",
+      "location": "per-user updates",
+      "filename": "Frame Builder.exe",
+      "passed": true
+    },
+    {
+      "name": "interrupted new window restores and restarts exact previous executable",
+      "passed": true
+    },
+    {
+      "name": "staging stays off the EXE folder while the installer waits",
+      "location": "per-user updates",
+      "filename": "Frame Builder.exe",
+      "passed": true
+    },
+    {
+      "name": "download, digest, target-volume staging, visible relaunch and deferred cleanup",
+      "passed": true
+    },
+    {
+      "name": "actual Desktop installation and rollback keep staging in per-user storage; new app cleans prior diagnostic records",
+      "passed": true
+    }
+  ],
+  "hostedInstallerChecks": [
+    {
+      "name": "Windows PowerShell encoding negative control and UTF-8 correction",
+      "passed": true
+    },
+    {
+      "name": "staging stays off the EXE folder while the installer waits",
+      "location": "hidden target-volume root",
+      "filename": "User Named Främé.exe",
+      "passed": true
+    },
+    {
+      "name": "actual native file lock delays replacement until released",
+      "passed": true
+    },
+    {
+      "name": "download, digest, target-volume staging, visible relaunch and deferred cleanup",
+      "passed": true
+    },
+    {
+      "name": "accented custom executable filename survives installation",
+      "filename": "User Named Främé.exe",
+      "passed": true
+    },
+    {
+      "name": "staging stays off the EXE folder while the installer waits",
+      "location": "hidden target-volume root",
+      "filename": "User Named Främé.exe",
+      "passed": true
+    },
+    {
+      "name": "interrupted new window restores and restarts exact previous executable",
+      "passed": true
+    },
+    {
+      "name": "cross-volume download to target staging outside the executable folder",
+      "crossVolume": true,
+      "passed": true
+    },
+    {
+      "name": "staging stays off the EXE folder while the installer waits",
+      "location": "per-user updates",
+      "filename": "Frame Builder.exe",
+      "passed": true
+    },
+    {
+      "name": "interrupted new window restores and restarts exact previous executable",
+      "passed": true
+    },
+    {
+      "name": "staging stays off the EXE folder while the installer waits",
+      "location": "per-user updates",
+      "filename": "Frame Builder.exe",
+      "passed": true
+    },
+    {
+      "name": "download, digest, target-volume staging, visible relaunch and deferred cleanup",
+      "passed": true
+    },
+    {
+      "name": "actual Desktop installation and rollback keep staging in per-user storage; new app cleans prior diagnostic records",
+      "passed": true
+    }
+  ],
+  "uiChecks": [
+    {
+      "name": "previous portable app discovers actual stable release from configured feed",
+      "ui": "banner",
+      "passed": true
+    },
+    {
+      "name": "actual install control refuses to restart during active export",
+      "passed": true
+    },
+    {
+      "name": "real previous-to-new UI installation preserves settings, window size, custom filename and shortcut target",
+      "passed": true
+    }
+  ],
+  "uiTransition": "3.51.19 portable app discovered 3.52.0 from the real feed, downloaded it, confirmed with its native prompt and installed it; settings, window size, custom filename and shortcut target were preserved",
+  "exportBytes": {
+    "stlIdenticalToPreviousForStyles": [
+      "original",
+      "solid",
+      "light",
+      "borderless"
+    ],
+    "embeddedGeometrySourceIdentical": true,
+    "checkedOn": "Linux Chromium before merge"
+  },
+  "cadBaseline": {
+    "version": "3.51.6",
+    "geometryAndExportsUnchangedFrom": "3.51.19"
+  },
+  "assets": [
+    {
+      "name": "Frame_Builder_3.52.0_Windows_x64.exe",
+      "bytes": 100267256,
+      "sha256": "4ca1514d7051d67581126c98369d5735d0cea6be3109c2c2c29af59dcba51cec",
+      "downloadUrl": "https://github.com/TechSavageWorks/Frame-Builder/releases/download/v3.52.0/Frame_Builder_3.52.0_Windows_x64.exe"
+    },
+    {
+      "name": "Frame_Builder_3.52.0_Windows_x64.zip",
+      "bytes": 100273263,
+      "sha256": "f23e90aeb695183e2bc6c982356acf5cf84155574196f82cb72d4d2f8b7115f6",
+      "downloadUrl": "https://github.com/TechSavageWorks/Frame-Builder/releases/download/v3.52.0/Frame_Builder_3.52.0_Windows_x64.zip"
+    },
+    {
+      "name": "update-manifest.json",
+      "bytes": 958,
+      "sha256": "b2bef8cf8ea8405852131862bd04c8eb6c1b875d44d7984957998addce10b39d",
+      "downloadUrl": "https://github.com/TechSavageWorks/Frame-Builder/releases/download/v3.52.0/update-manifest.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 296,
+      "sha256": "634d5aec541f0e2e58ac3fb35bfae004a5a81ff3b50fe941784d72b7073d0f4c",
+      "downloadUrl": "https://github.com/TechSavageWorks/Frame-Builder/releases/download/v3.52.0/SHA256SUMS.txt"
+    }
+  ],
+  "environment": {
+    "target": "Windows x64 portable",
+    "hostedRunner": "Microsoft Windows Server 2025",
+    "runnerImage": "windows-2025-vs2026",
+    "runnerImageVersion": "20261213.340.1"
+  },
+  "earlierAttempts": [
+    {
+      "run": 50387629352,
+      "commit": "f62fa15528fb0642dc1f397ca1234b0dd14dec3e",
+      "published": false,
+      "message": "Signature check of Frame Builder.exe read an empty result",
+      "rootCause": "Windows PowerShell 5.1 started from the pwsh step inherited PowerShell 7's PSModulePath and could not load Microsoft.PowerShell.Security",
+      "fix": "PR #21: scripts/sign-windows.cjs resets the module path; unsigned CI builds run the same reader"
+    },
+    {
+      "run": 50390259362,
+      "attempt": 1,
+      "published": false,
+      "message": "CI candidate installer step: GitHub API update request timed out after 15 s",
+      "rootCause": "Network timeout to api.github.com; the identical tree passed the same step minutes earlier on the PR and the change did not touch the updater",
+      "resolution": "One re-run of the failed job passed (attempt 2)"
+    }
+  ],
+  "limitations": [
+    "The user's own PC has not been tested by this session",
+    "Updating from 3.51.19 still shows the previous version's native confirmation prompt; the in-app review dialog applies from 3.52.0 on",
+    "Feed and manifest URLs remain on TechSavage1989 and rely on GitHub redirects",
+    "No new physical print testing"
+  ],
+  "timings": {
+    "releaseRunStart": "2026-12-18T21:24:32Z",
+    "published": "2026-12-18T21:32:51Z",
+    "promotedStable": "2026-12-18T21:34:53Z",
+    "verified": "2026-12-18T21:37:01Z",
+    "note": "About 4.7 minutes of the release run waited for the exact-source CI re-run"
+  },
+  "verifiedAt": "2026-12-18T21:37:01Z"
+}

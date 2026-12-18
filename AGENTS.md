@@ -8,7 +8,7 @@ Reduce runner wait, reuse only matching verified results, cache pinned dependenc
 
 1. Read DEVELOPMENT_HANDOFF.md before changing source, distribution, build scripts, or releases.
 2. Canonical repository is https://github.com/TechSavage1989/Frame-Builder. It is public. Public source and compiled releases are owner-approved. Do not change visibility or choose a license without a separate request.
-3. Latest validated desktop release is Frame Builder 3.51.19, tag v3.51.19, application source 5cc72700a446929dd131b5e3937b309211877f58 (release run 47549335639). Last accepted CAD baseline is Canvas Frame Builder 3.51.6. Start from maintained source and read the handoff, not an older ZIP.
+3. Latest validated desktop release is Frame Builder 3.52.0, tag v3.52.0, application source fe2f4a1bf36b2fe80cc9c91192933079c05bf1cd (release run 50391451099, signed). Last accepted CAD baseline is Canvas Frame Builder 3.51.6. Start from maintained source and read the handoff, not an older ZIP.
 4. Preserve all four frame styles, reinforced UV-panel joints, optional Front Snap frame springs, centered braces and mounts, accepted stand designs, bed exclusions, preview, saved preferences, and STL/STEP/3MF exports.
 5. Stable installed name is Frame Builder.exe; retain the actual existing filename when customized. Keep settings, logs, cache, downloads, staging records and one rollback backup in the legacy per-user Canvas Frame Builder storage. Target-volume staging is transient.
 6. Check automatically but never download, install or restart without user action. Guard active operations. Offline and failed checks must remain unknown, never up to date.
@@ -67,13 +67,14 @@ Where this file's project-specific rules differ from the shared standard, this f
 - Feed (API) and manifest URLs stay on TechSavage1989 until a separate change; GitHub redirects them. Do not change APP_ID or other identity strings.
 - release-validation.json previousVersion must be 3.51.19 or later: 3.51.18 and earlier reject new-owner URLs.
 
-## Modern UI and signed releases (3.52.0)
+## Modern UI and signed releases (3.52.0, released 2026-12-18)
 
 - The look matches Cable Buddy Builder with Frame Builder's teal accent. cad_source/ui_theme.css (tokens, cards, dialogs, update design) and cad_source/ui_shell.js (theme, segmented choices, parameter rows, tips, help, Settings) are inlined by build_html.py as STYLE and UI_SHELL. Screen-only: never touch geometry or export bytes.
 - Every original control keeps its id, value, default, limits and events. Segmented groups drive hidden selects through per-element value setters; keep the selects, since app logic and tests use them. Theme is stored as frame-builder.theme (system, light or dark); the viewer reads --view.
 - One window look: themed in-app dialogs only, no system message boxes. installUpdate no longer shows a native box; the in-app review dialog confirms. Update drawing functions in app/desktop-ui.js: updateView, drawUpdateCard, drawWhatsNew, renderNotice, renderUpdateSettings, openInstallDialog. scripts/hosted-update-integration.cjs drives both the 3.51 banner and the 3.52 notice.
 - Releases are signed with Azure Artifact Signing (docs/CODE_SIGNING.md). The release job uses the `release` environment (AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID) and refuses unsigned or wrongly signed executables.
 - Windows PowerShell 5.1 started from a pwsh step inherits PowerShell 7's PSModulePath and cannot load Microsoft.PowerShell.Security (Get-AuthenticodeSignature returns nothing). Reset the module path first, as scripts/sign-windows.cjs and app/update-install.ps1 do. CI builds run the same signature reader on unsigned files.
+- README images come from scripts/capture-screenshots.cjs (light set plus dark-theme, settings and help). It clicks the segmented buttons, not the hidden selects, and captures with animations disabled. Evidence: validation/RELEASE_VERIFICATION_3.52.0.json.
 - Mark user-facing status with **⚠️ ACTION NEEDED:** (input only the owner can give) and **🚀 PUBLISHED:** (a verified release) only.
 
 ## Cloud agent handoffs
