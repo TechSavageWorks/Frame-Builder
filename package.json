@@ -1,6 +1,6 @@
 {
   "name": "canvas-frame-builder",
-  "version": "3.51.19",
+  "version": "3.52.0",
   "private": true,
   "description": "Offline frame and UV panel designer with STL, STEP and 3MF exports.",
   "author": "TechSavage3D",
@@ -41,7 +41,12 @@
       ],
       "icon": "assets/icon.ico",
       "requestedExecutionLevel": "asInvoker",
-      "signExecutable": false
+      "signtoolOptions": {
+        "sign": "./scripts/sign-windows.cjs",
+        "signingHashAlgorithms": [
+          "sha256"
+        ]
+      }
     },
     "portable": {
       "artifactName": "Frame_Builder_${version}_Windows_${arch}.exe",

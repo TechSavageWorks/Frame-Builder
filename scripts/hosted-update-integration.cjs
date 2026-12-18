@@ -181,17 +181,23 @@ async function uiTest(oldRelease,newRelease){
   const client=await connect(port),ev=client.evaluate;
   const marker=crypto.randomBytes(12).toString('hex');
   await ev("localStorage.setItem('frame-update-preservation-test',"+JSON.stringify(marker)+");document.getElementById('exportFormat').value='stl';document.getElementById('exportFormat').dispatchEvent(new Event('change'))");
-  await waitFor(async()=>String(await ev("document.getElementById('frame-update-banner').textContent")).includes('Available '+current),'actual stable feed banner',60000);
-  checks.push({name:'previous portable app discovers actual stable release from configured feed',passed:true});
-  await ev("document.querySelector('#frame-update-banner button:last-child') && Array.from(document.querySelectorAll('#frame-update-banner button')).find(x=>x.textContent==='Download').click()");
-  await waitFor(async()=>String(await ev("document.getElementById('frame-update-banner').textContent")).includes('is ready to install'),'actual download and verification',120000);
-  await ev("exportBusy=true;Array.from(document.querySelectorAll('#frame-update-banner button')).find(x=>x.textContent==='Install and restart').click()");
-  await waitFor(async()=>String(await ev("document.getElementById('frame-update-banner').textContent")).includes('Finish the active model or export'),'active operation protection',10000);
+  // The previous version may have the 3.51 banner (text buttons and a native confirmation
+  // box) or the 3.52+ notice (data-update-action buttons and an in-app review dialog).
+  const text="(document.getElementById('frame-update-banner')?.textContent||'')+(document.getElementById('appDialog')?.open?document.getElementById('appDialog').textContent:'')";
+  await waitFor(async()=>String(await ev(text)).includes('Available '+current),'actual stable feed banner',60000);
+  const modern=await ev("typeof FrameUpdateUI!=='undefined'");
+  checks.push({name:'previous portable app discovers actual stable release from configured feed',ui:modern?'notice':'banner',passed:true});
+  const click=(action,label)=>ev(modern?"document.querySelector("+JSON.stringify(action)+").click()":"Array.from(document.querySelectorAll('#frame-update-banner button')).find(x=>x.textContent==="+JSON.stringify(label)+").click()");
+  await click('#frame-update-banner [data-update-action=download]','Download');
+  await waitFor(async()=>String(await ev(text)).includes('is ready to install'),'actual download and verification',120000);
+  if(modern){await click('#frame-update-banner [data-update-action=review]');await waitFor(()=>ev("document.getElementById('appDialog').open"),'install review dialog',10000);}
+  await ev('exportBusy=true');await click('#updateInstallButton','Install and restart');
+  await waitFor(async()=>String(await ev(text)).includes('Finish the active model or export'),'active operation protection',10000);
   assert(isRunning(old.receipt.pid));await ev('exportBusy=false');
   checks.push({name:'actual install control refuses to restart during active export',passed:true});
-  await ev("Array.from(document.querySelectorAll('#frame-update-banner button')).find(x=>x.textContent==='Install and restart').click()");
-  // Invoke only the standard native button in this exact process.
-  execFileSync('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.resolve('scripts/confirm-install-dialog.ps1'),'-ProcessIdValue',String(old.receipt.pid)],{encoding:'utf8',windowsHide:true,timeout:45000,stdio:'inherit'});
+  await click('#updateInstallButton','Install and restart');
+  // 3.51 asks with a native box: invoke only its standard button in this exact process.
+  if(!modern)execFileSync('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.resolve('scripts/confirm-install-dialog.ps1'),'-ProcessIdValue',String(old.receipt.pid)],{encoding:'utf8',windowsHide:true,timeout:45000,stdio:'inherit'});
   const jobFile=await waitFor(()=>fs.readdirSync(storage).find(n=>/^install-[a-f0-9]{24}\.json$/.test(n)),'actual app-created install job');
   const job=JSON.parse(fs.readFileSync(path.join(storage,jobFile),'utf8'));
   diagnosticJob=job;diagnosticOldPid=old.receipt.pid;

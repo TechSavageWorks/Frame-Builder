@@ -8,7 +8,7 @@ Reduce runner wait, reuse only matching verified results, cache pinned dependenc
 
 1. Read DEVELOPMENT_HANDOFF.md before changing source, distribution, build scripts, or releases.
 2. Canonical repository is https://github.com/TechSavage1989/Frame-Builder. It is public. Public source and compiled releases are owner-approved. Do not change visibility or choose a license without a separate request.
-3. Latest validated desktop release is Frame Builder 3.51.18, tag v3.51.18, application source e6c18fd566ef7c1b506e85c13070c9c1586d136b. Last accepted CAD baseline is Canvas Frame Builder 3.51.6. Start from maintained source and read the handoff, not an older ZIP.
+3. Latest validated desktop release is Frame Builder 3.51.19, tag v3.51.19, application source 5cc72700a446929dd131b5e3937b309211877f58 (release run 47549335639). Last accepted CAD baseline is Canvas Frame Builder 3.51.6. Start from maintained source and read the handoff, not an older ZIP.
 4. Preserve all four frame styles, reinforced UV-panel joints, optional Front Snap frame springs, centered braces and mounts, accepted stand designs, bed exclusions, preview, saved preferences, and STL/STEP/3MF exports.
 5. Stable installed name is Frame Builder.exe; retain the actual existing filename when customized. Keep settings, logs, cache, downloads, staging records and one rollback backup in the legacy per-user Canvas Frame Builder storage. Target-volume staging is transient.
 6. Check automatically but never download, install or restart without user action. Guard active operations. Offline and failed checks must remain unknown, never up to date.
@@ -39,7 +39,7 @@ Where this file's project-specific rules differ from the shared standard, this f
 
 ## Preview generation and source synchronization (3.51.16)
 
-- Edit cad_source, regenerate browser HTML with python cad_source/build_html.py, then run node scripts/sync-builder.cjs. Commit both generated HTML files. The generator writes only into browser/, not the repository root.
+- Edit cad_source (including ui_theme.css and ui_shell.js), regenerate browser HTML with python cad_source/build_html.py, then run node scripts/sync-builder.cjs. Commit both generated HTML files. The generator writes only into browser/, not the repository root. sync-builder fails if a desktop replacement target is missing.
 - Preview workers reuse the embedded geometry source and shared preview_build.js; do not create a second copy of geometry logic. Keep worker-src blob: in the desktop CSP while network connections remain blocked.
 - Preserve the historical STL header already present in released generated HTML when regenerating source; changing that label changes every export digest even when geometry is identical.
 - scripts/preview-integration.cjs runs through the native Windows suite and checks real worker cancellation, fallback, export gating and slider coalescing.
@@ -61,12 +61,19 @@ Where this file's project-specific rules differ from the shared standard, this f
 - New staging behavior applies only after 3.51.18 is installed. Do not promise that an update initiated by an older version will use the new helper.
 - Candidate CI 42351911598, exact-source CI 42352810662 and release verification 42352811181 passed. Preserve the real Desktop and separate-volume install/rollback gates, plus the actual previous-to-new UI update. Evidence is in validation/RELEASE_VERIFICATION_3.51.18.json.
 
-## Organization move bridge (3.51.19, pending release)
+## Organization move (3.51.19, released 2026-12-05)
 
-- The repository will move from TechSavage1989 to the TechSavageWorks organization (same name). 3.51.19 accepts release links under exactly these two owners of Frame-Builder (app/update-core.cjs OWNERS/REPOS) and follows GitHub's redirects, including api.github.com/repositories/<id>. Every other updater check is unchanged; any other owner is rejected.
-- Keep the feed (API) and manifest URLs on TechSavage1989 until a later, separate change; GitHub redirects them after the move. Do not change APP_ID or other identity strings for the move.
-- Publish and promote 3.51.19 to stable before the transfer. 3.51.18 and earlier reject new-owner URLs and need a manual ZIP replacement after the move.
-- The release workflow's actual UI test runs release-validation.json previousVersion against the live feed. After the move, previousVersion must be 3.51.19 or later, or that step fails.
+- The repository now lives at TechSavageWorks/Frame-Builder. The updater accepts release links under exactly TechSavage1989 or TechSavageWorks for Frame-Builder (app/update-core.cjs OWNERS/REPOS) and follows GitHub's redirects. Any other owner is rejected.
+- Feed (API) and manifest URLs stay on TechSavage1989 until a separate change; GitHub redirects them. Do not change APP_ID or other identity strings.
+- release-validation.json previousVersion must be 3.51.19 or later: 3.51.18 and earlier reject new-owner URLs.
+
+## Modern UI and signed releases (3.52.0)
+
+- The look matches Cable Buddy Builder with Frame Builder's teal accent. cad_source/ui_theme.css (tokens, cards, dialogs, update design) and cad_source/ui_shell.js (theme, segmented choices, parameter rows, tips, help, Settings) are inlined by build_html.py as STYLE and UI_SHELL. Screen-only: never touch geometry or export bytes.
+- Every original control keeps its id, value, default, limits and events. Segmented groups drive hidden selects through per-element value setters; keep the selects, since app logic and tests use them. Theme is stored as frame-builder.theme (system, light or dark); the viewer reads --view.
+- One window look: themed in-app dialogs only, no system message boxes. installUpdate no longer shows a native box; the in-app review dialog confirms. Update drawing functions in app/desktop-ui.js: updateView, drawUpdateCard, drawWhatsNew, renderNotice, renderUpdateSettings, openInstallDialog. scripts/hosted-update-integration.cjs drives both the 3.51 banner and the 3.52 notice.
+- Releases are signed with Azure Artifact Signing (docs/CODE_SIGNING.md). The release job uses the `release` environment (AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID) and refuses unsigned or wrongly signed executables.
+- Mark user-facing status with **⚠️ ACTION NEEDED:** (input only the owner can give) and **🚀 PUBLISHED:** (a verified release) only.
 
 ## Cloud agent handoffs
 

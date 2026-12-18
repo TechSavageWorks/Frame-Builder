@@ -1,13 +1,14 @@
-# Frame Builder 3.51.19
+# Frame Builder 3.52.0
 
-Ready for the repository's move to the TechSavageWorks organization.
+A modern look that matches the owner's other builders, and code-signed Windows releases.
 
-- Ready for the repository's move to the TechSavageWorks organization: updates keep working after the move.
-- The updater accepts release links from the TechSavage1989 and TechSavageWorks owners of this repository only, and follows GitHub's redirects after the move. All other checks (HTTPS hosts, exact release tag and filename, size, SHA-256, Windows executable identity) are unchanged.
-- No changes to frames, preview, exports, saved settings or the updater's install and rollback behavior.
+- A new modern look that matches Cable Buddy Builder, with light, dark and system themes from the button in the top bar.
+- Settings are grouped into cards with one-click choices, sliders, Reset buttons and ? tips. Help (F1) and Settings sit in the top bar.
+- A clearer update notice with download progress, an App updates section in Settings and an in-app review before restarting.
+- The Windows release is code-signed with Azure Artifact Signing.
+- The 3D viewer, its detached window and the dimension drawings follow the chosen theme.
+- Frames, preview geometry and every STL, STEP and 3MF export are unchanged. Saved settings, window size and shortcuts carry over.
 
-Install this version before the repository moves. Versions 3.51.18 and earlier reject release links under the new owner, so after the move they cannot update themselves and need a manual ZIP replacement.
+To update from 3.51.19, use the update banner or Help > Check for updates, then Download and Install and restart, and confirm the restart prompt. From 3.52.0 on, the app shows its own review dialog instead of the Windows prompt. For a manual installation, extract the Windows ZIP and replace your existing Frame Builder.exe while the app is closed.
 
-Update through Help > Check for updates, then Download and Install and restart. Confirm the restart prompt. For a manual installation, extract the Windows ZIP and replace your existing Frame Builder.exe while the app is closed.
-
-Windows x64 portable. The application is unsigned. Hosted Windows validation does not replace checking the update on your own PC. No new physical print testing is included.
+Windows x64 portable. Hosted Windows validation does not replace checking the update on your own PC. No new physical print testing is included.

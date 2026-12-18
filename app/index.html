@@ -1,85 +1,768 @@
-<!doctype html><html lang="en"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frame Builder 3.51.19</title><style>
-:root{--ink:#24333c;--muted:#63727b;--line:#dbe3e7;--accent:#126d78;--pale:#edf6f6;--bg:#f0f3f5;--panel:#fff;--radius:10px;--details-height:210px}
-*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.4;color:var(--ink);background:var(--bg)}body{overflow:hidden}[hidden]{display:none!important}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:6px;background:white;padding:7px 11px;font-weight:600;white-space:nowrap}button:hover{background:#f0f6f7;border-color:#a8bdc5}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input,select{width:100%;min-width:0;border:1px solid #bdcbd2;border-radius:6px;background:#fff;padding:8px 10px}input:disabled{background:#f1f3f4;color:var(--muted)}label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}h1,h2,h3,p{margin:0}h1{font-size:20px;font-weight:650;letter-spacing:-.3px}h2{font-size:16px}h3{font-size:14px}.appheader{height:56px;padding:0 20px;background:#24343d;color:white;display:flex;align-items:center;justify-content:space-between;gap:14px}.headerleft{display:flex;align-items:center;gap:13px}.appmark{width:23px;height:26px;border:3px solid #90c3ca;box-shadow:inset 0 0 0 3px #24343d;background:#67868e;flex:none}.headeractions{display:flex;align-items:center;gap:12px}.headeractions button{border-color:#596e79;background:transparent;color:white;font-size:13px}.bedtag{font-size:12px;color:#d1e2e5}.workspace{height:calc(100dvh - 56px);display:grid;grid-template-columns:326px minmax(0,1fr);gap:12px;padding:12px;max-width:none}.sidebar{min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.settingstabs{display:flex;flex:none;border-bottom:1px solid var(--line);padding:5px 7px 0;gap:3px}.settingstabs button,.detailtabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 13px;background:transparent;font-size:13px}.settingstabs button{flex:1}.settingstabs button[aria-selected=true],.detailtabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);background:#f3f9f9}.settingsscroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:18px}.settingspanel{display:flex;flex-direction:column;gap:14px}.settingsheading{font-size:16px;margin-bottom:-5px}.field{min-width:0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inputunit{position:relative}.inputunit input{padding-right:43px;font-variant-numeric:tabular-nums}.inputunit>span{position:absolute;right:27px;top:9px;font-size:12px;color:var(--muted);pointer-events:none}.labelunit{font-weight:400;color:var(--muted)}.hint,.note,.muted{font-size:12px;color:var(--muted);line-height:1.45}.hint{margin-top:5px}.swaprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-7px}.swaprow button{font-size:12px;padding:4px 9px}.checkline{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;margin:0}.checkline input{width:auto;margin:0;accent-color:var(--accent)}.innerstack{display:flex;flex-direction:column;gap:12px}.fittuning{border-top:1px solid var(--line);padding-top:12px}.fittuning summary{cursor:pointer;font-size:13px;font-weight:600;list-style-position:inside}.fittuning[open] summary{margin-bottom:12px}.bedresult{padding:11px 12px;background:var(--pale);border-radius:6px;color:var(--accent);font-weight:600;font-size:13px}.settingsnote{border-left:3px solid #b9d5d9;background:#f5f9fa;padding:9px 11px;font-size:12px;color:#526670}.sidebarfooter{flex:none;border-top:1px solid var(--line);padding:12px 15px;background:#fafcfc}.summary{font-size:12px;margin-bottom:11px}.countgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.countgrid>div{display:flex;flex-direction:column;color:var(--muted)}.countgrid strong{font-size:20px;color:var(--ink);line-height:1.15}.summaryline{font-size:12px;color:var(--muted);margin-top:7px}.primary{background:var(--accent);border-color:var(--accent);color:white}.primary:hover{background:#105c65;color:white}.sidebarfooter .primary{width:100%;padding:10px}.footerbuttons{display:flex;gap:7px;margin-top:7px}.footerbuttons button{flex:1;font-size:12px;padding:7px 6px}.error{color:#a33329;background:#fff2ef;border-radius:5px;font-size:12px;line-height:1.35}.error:not(:empty){padding:8px;margin-bottom:9px}.downloadnotice{color:var(--accent);font-size:12px}.downloadnotice:not(:empty){margin-top:7px}.stage{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}.viewercard{flex:1;min-height:220px;min-width:0;background:white;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}#viewerHome{height:100%;display:flex;flex-direction:column;min-height:0}.viewerpane{height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;background:white}.viewerhead{padding:10px 14px 8px;flex:none;border-bottom:1px solid var(--line)}.viewertitlebar{display:flex;justify-content:space-between;align-items:center;gap:12px}.viewertitle{display:flex;gap:12px;align-items:center}.windowactions{display:flex;gap:6px}.windowactions button{font-size:12px;padding:5px 9px}.previewstatus{font-size:11px;color:var(--accent);display:inline-flex;align-items:center;gap:6px}.previewstatus::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}.previewstatus[data-state=updating]{color:#97712b}.previewstatus[data-state=invalid],.previewstatus[data-state=error]{color:#a33329}.viewerhead small{display:block;font-size:12px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}.viewermessage{color:#8a3b16;background:#fff6e7;border-radius:5px;margin-top:7px;padding:8px;font-size:12px}.toolbar{padding:7px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid var(--line);flex:none}.toolbar button{font-size:12px;padding:5px 8px}.toolbar button[aria-pressed=true]{color:var(--accent);border-color:#9abfc4;background:var(--pale)}.toolgroup{display:flex;align-items:center;gap:3px}.toolgroup+.toolgroup{padding-left:8px;border-left:1px solid var(--line)}.toolbar label{font-size:12px;font-weight:400;margin:0}.toolbar select{width:auto;max-width:260px;padding:5px 7px;font-size:12px}.toolbar input[type=checkbox]{width:auto;accent-color:var(--accent);vertical-align:middle;margin:0 4px 0 0}.camera-group{margin-left:auto;display:flex;align-items:center;gap:3px}.camera-label{font-size:11px;color:var(--muted);margin-right:3px}.inspectbar{gap:10px}.explodegroup{display:flex;align-items:center;gap:5px}.explodegroup input[type=range]{width:80px;padding:0;accent-color:var(--accent)}#explodeValue{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:34px}.visibility{display:flex;gap:10px}.measurements{display:flex;flex-wrap:wrap;gap:5px 18px;padding:6px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}.measurements b{font-weight:600;color:var(--ink)}#measurePart{flex-basis:100%;overflow-wrap:anywhere}.panelnotice{font-size:12px;color:#6c5631;background:#fff9ed;padding:6px 14px;border-bottom:1px solid #f0e9db;flex:none}.panelnotice[data-state=ok]{background:#f2f8f8;border-color:#e4efef;color:#456c72}.canvaswrap{position:relative;flex:1;min-height:130px;background:#e8edf0;overflow:hidden}canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.canvasnote{position:absolute;bottom:8px;left:12px;max-width:calc(100% - 24px);background:#ffffffd9;color:#5c6e78;border-radius:4px;padding:3px 7px;font-size:11px;pointer-events:none}.legend{padding:6px 14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);flex:none}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:#374149;margin-right:4px}.cream{background:#d6cab5}.keycolor{background:#478493}.inspector{height:var(--details-height);min-height:43px;flex:none;display:flex;flex-direction:column;border:1px solid var(--line);background:white;border-radius:var(--radius);overflow:hidden}.inspector.is-collapsed{height:43px}.detailbar{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);flex:none;min-height:42px;padding:0 9px}.detailtabs{display:flex;gap:2px;overflow-x:auto}.detailtabs button{padding:10px 12px}.detailbar>button{border:0;background:transparent;font-size:12px;color:var(--muted)}.detailbody{min-height:0;overflow:auto;padding:15px 18px;scrollbar-width:thin}.detailpanel{height:100%}.overviewgrid{display:grid;grid-template-columns:minmax(270px,1fr) 240px;gap:22px;align-items:center}.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 18px}.specs>div{font-size:11px;color:var(--muted)}.specs strong{display:block;color:var(--ink);font-size:15px;margin-top:3px;font-weight:600}.sizing{display:block;width:100%;height:126px;max-width:250px}.partslayout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px}.bedplan{width:100%;height:135px;display:block;background:#f6f9fa;border-radius:6px}.bedcaption{font-size:12px;font-weight:600;margin-bottom:5px}.partslayout table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:7px 8px}th{font-size:11px;background:#f5f8f9;position:sticky;top:0}td:last-child,th:last-child{text-align:right}tbody tr{cursor:pointer}tbody tr:hover,tbody tr[data-selected=true]{background:var(--pale)}.bomrot{display:block;font-size:10px;color:var(--muted)}#bomNote{margin-top:8px}.assemblygrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;font-size:13px}.assemblygrid h3{margin-bottom:5px}.assemblygrid p{margin:4px 0;color:#52646e}.assemblygrid ol{margin:5px 0 0;padding-left:19px}.assemblygrid li{padding-left:2px;margin:4px 0}.assemblywarning{padding:8px 10px;background:#fff7ea;border-radius:5px;font-size:12px;grid-column:1/-1}.exportgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;align-items:start}.exportgrid button{width:100%;text-align:left;font-size:13px}.exportgrid .hint{margin-top:4px}.downloadgroup{min-width:0}.helprow{margin-top:10px;font-size:12px;color:var(--muted);grid-column:1/-1}.detachedplaceholder{flex:1;min-height:260px;padding:35px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f4f8f9}.detachedplaceholder p{max-width:410px;color:var(--muted);font-size:13px;margin:9px 0}.placeholderactions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.detachedplaceholder button{font-size:13px}.busy{opacity:.65;pointer-events:none}
-body.viewer-expanded{overflow:hidden}body.viewer-expanded::before{content:"";position:fixed;inset:0;background:#14212c66;z-index:1000}.viewerpane.is-expanded{position:fixed;inset:10px;height:auto;z-index:1001;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 60px #14202855;overflow:hidden}.viewerpane.is-expanded .canvaswrap{flex:1;min-height:100px}body.detached-viewer{height:100vh;height:100dvh;display:flex;flex-direction:column;background:white;overflow:hidden}body.detached-viewer .viewerpane{flex:1;min-height:0;height:auto}body.detached-viewer #expandViewer{display:none}body.detached-viewer .canvaswrap{min-height:100px;flex:1}.windowactions button[aria-expanded=true]{background:var(--pale);border-color:#9abfc4;color:var(--accent)}.mobile-settings-button{display:none}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(min-width:1650px){:root{--details-height:232px}.workspace{grid-template-columns:354px minmax(0,1fr);gap:16px;padding:16px}.settingsscroll{padding:20px}.settingspanel{gap:17px}.toolbar{padding:9px 15px}.viewerhead{padding:12px 16px 10px}.overviewgrid{grid-template-columns:1fr 300px}.sizing{max-width:300px}.detailbody{padding:18px 22px}}
-@media(max-width:1150px){.workspace{grid-template-columns:300px minmax(0,1fr);gap:9px;padding:9px}.camera-group{margin-left:0}.toolbar{gap:6px}.toolbar select{max-width:215px}.toolgroup+.toolgroup{padding-left:6px}.inspectbar{gap:7px}.overviewgrid{grid-template-columns:1fr 180px;gap:12px}.specs{grid-template-columns:1fr 1fr}.partslayout{grid-template-columns:220px minmax(0,1fr)}.sizing{height:135px}.bedtag{display:none}}
-@media(max-height:760px) and (min-width:801px){:root{--details-height:180px}.appheader{height:48px}.workspace{height:calc(100dvh - 48px);padding:8px}.settingsscroll{padding:14px}.settingspanel{gap:12px}.viewerhead{padding:7px 12px}.toolbar{padding:5px 10px}.legend{padding:4px 12px}.summary .countgrid strong{font-size:17px}.sidebarfooter{padding:9px 12px}.sizing{height:105px}.detailbody{padding:10px 14px}.specs{gap:8px 12px}.viewercard{min-height:210px}}
-@media(max-width:800px){body{overflow:auto;height:auto}.appheader{position:sticky;top:0;z-index:30;height:52px;padding:0 13px}h1{font-size:17px}.appmark{width:20px;height:23px}.headeractions{gap:7px}.headeractions button{font-size:12px;padding:5px 8px}.workspace{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - 52px);padding:9px;gap:10px}.sidebar{max-height:none;flex:none;order:2}.stage{order:1;gap:9px}.settingsscroll{max-height:52vh}.settingspanel{gap:13px}.mobile-settings-button{display:inline-block}.viewercard{height:580px;min-height:460px;flex:none}.viewerpane .canvaswrap{min-height:240px}.inspector{height:200px}.detailtabs button{padding:10px 9px}.detailbody{padding:12px}.overviewgrid{grid-template-columns:1fr 160px;gap:12px}.partslayout{grid-template-columns:1fr}.partslayout .bedcolumn{display:none}.assemblygrid{grid-template-columns:1fr;gap:13px}.assemblywarning{grid-column:auto}.legend{gap:7px 12px}.camera-label{display:none}.toolbar{padding:7px 9px}.toolbar select{max-width:200px}.toolgroup+.toolgroup{padding-left:5px}.canvasnote{font-size:10px}.viewerpane.is-expanded{inset:3px}.viewerpane.is-expanded .canvaswrap,body.detached-viewer .canvaswrap{min-height:90px}.sidebarfooter .countgrid{grid-template-columns:repeat(3,1fr)}.exportgrid{gap:8px 12px}.detailsToggle{font-size:11px}}
-@media(max-width:470px){.viewertitle h2{font-size:14px}.viewertitle{gap:8px}.windowactions button{padding:5px 7px}.toolbar .toolgroup button{padding:5px 7px}.toolbar{gap:6px}.toolgroup+.toolgroup{border:0;padding:0}.camera-group{margin-left:auto}.camera-group button{padding:5px 7px;font-size:11px}.inspectbar{gap:6px}.toolbar select{max-width:calc(100% - 55px)}.visibility{gap:8px}.explodegroup input[type=range]{width:63px}.measurements{gap:4px 10px;padding:5px 10px}.viewercard{height:615px}.viewerhead small{font-size:11px}.overviewgrid{grid-template-columns:1fr 120px;gap:8px}.specs strong{font-size:13px}.specs{gap:8px}.sizing{height:132px}.detailtabs button{font-size:12px;padding:10px 7px}.detailbar{padding:0 5px}.detailbar>button{font-size:11px;padding:5px}.previewstatus{font-size:10px}.legend{font-size:10px}.headeractions #helpButton{display:none}.inputunit>span{right:28px}}
-@media(max-height:560px){.viewerpane.is-expanded .canvasnote,body.detached-viewer .canvasnote{display:none}.viewerpane.is-expanded .legend,body.detached-viewer .legend{display:none}.viewerpane.is-expanded .viewerhead,body.detached-viewer .viewerhead{padding:5px 10px}.viewerpane.is-expanded .toolbar,body.detached-viewer .toolbar{padding:4px 8px}.viewerpane.is-expanded .measurements,body.detached-viewer .measurements{padding:4px 10px}}
-@media print{body{overflow:visible;height:auto}.appheader{position:static}.workspace{height:auto;display:block}.sidebar{display:none}.stage{display:block}.viewercard{height:550px}.inspector{height:auto;margin-top:15px}.detailbody{overflow:visible}.toolbar,.windowactions,.headeractions,.detailbar>button{display:none}.appheader{background:white;color:black}.viewerpane.is-expanded{position:static;height:550px}body.viewer-expanded::before{display:none}}
+<!doctype html><html lang="en" data-theme="system"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frame Builder 3.52.0</title><style>/* Frame Builder 3.52 design system: the same look as the owner's Cable Buddy Builder
+   (tokens, cards, segmented controls, tips, dialogs) with Frame Builder's teal accent.
+   Screen layout only. Nothing here changes model geometry or exported files. */
+:root{
+ --accent:#126d78;--accent-strong:#0c5761;--accent-soft:#e1f0f1;--on-accent:#fff;
+ --bg:#f3f4f7;--surface:#fff;--surface-2:#f7f7fa;--line:#dcdde5;--line-strong:#c5c8d3;--text:#1b1d26;--muted:#5b6070;
+ --danger:#b3261e;--danger-soft:#fbe9e7;--warn:#7a4f00;--warn-soft:#fff3d6;--ok:#1e7a46;--ok-soft:#e4f4ea;
+ --shadow:0 1px 2px #0000000f,0 4px 14px #0000000d;--shadow-lg:0 20px 60px #0004;
+ --view:#e9ebf0;--frame-dot:#374149;--panel-dot:#d6cab5;--radius:12px;
+ --ink:var(--text);--pale:var(--accent-soft);--panel:var(--surface);
+ color-scheme:light;
+}
+:root[data-theme="dark"]{
+ --accent:#5ec3cc;--accent-strong:#8ad6dd;--accent-soft:#173439;--on-accent:#04191c;
+ --bg:#12141a;--surface:#1b1e26;--surface-2:#222631;--line:#323746;--line-strong:#454b5c;--text:#e8e9ef;--muted:#a2a7b6;
+ --danger:#ff8a80;--danger-soft:#3a1f1f;--warn:#f2c46d;--warn-soft:#352b15;--ok:#7ed6a0;--ok-soft:#173022;
+ --shadow:0 1px 2px #0006,0 6px 18px #0005;--shadow-lg:0 20px 60px #000a;
+ --view:#171a21;--frame-dot:#7c8896;--panel-dot:#d6cab5;
+ color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root[data-theme="system"]{
+ --accent:#5ec3cc;--accent-strong:#8ad6dd;--accent-soft:#173439;--on-accent:#04191c;
+ --bg:#12141a;--surface:#1b1e26;--surface-2:#222631;--line:#323746;--line-strong:#454b5c;--text:#e8e9ef;--muted:#a2a7b6;
+ --danger:#ff8a80;--danger-soft:#3a1f1f;--warn:#f2c46d;--warn-soft:#352b15;--ok:#7ed6a0;--ok-soft:#173022;
+ --shadow:0 1px 2px #0006,0 6px 18px #0005;--shadow-lg:0 20px 60px #000a;
+ --view:#171a21;--frame-dot:#7c8896;--panel-dot:#d6cab5;
+ color-scheme:dark;
+}}
 
-/* Resizable workspace. Dimensions here are screen pixels, not model units. */
-:root{--sidebar-default-width:326px;--details-default-height:210px;--sidebar-width:var(--sidebar-default-width);--details-height:var(--details-default-height);--column-handle-width:12px;--row-handle-height:10px}
-.workspace{grid-template-columns:minmax(0,var(--sidebar-width)) var(--column-handle-width) minmax(0,1fr);gap:0}
-.sidebar{min-width:0}.stage{gap:0;overflow:hidden}.viewercard{flex:1 1 0;min-height:0}
-.inspector{height:var(--details-height)}.inspector.is-collapsed{height:43px}
+/* Base */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h2{font-size:15px}h3{font-size:13.5px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+::selection{background:var(--accent-soft)}
+*{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+
+/* Buttons */
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+button:hover{background:var(--surface-2);border-color:var(--line-strong)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled:hover{background:var(--surface);border-color:var(--line)}
+.primary,button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.primary:hover,button.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--on-accent)}
+.primary:disabled:hover{background:var(--accent);border-color:var(--accent)}
+button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+button.ghost:hover{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+button.small{min-height:28px;padding:0 10px;font-size:12.5px}
+.icon-btn{width:34px;height:34px;min-height:0;padding:0;border-color:transparent;background:transparent;color:var(--muted)}
+.icon-btn:hover{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn svg .dot,.icon-btn svg .fill{fill:currentColor;stroke:none}
+#themeButton svg{display:none}
+:root[data-theme="light"] #themeButton .sun,:root[data-theme="dark"] #themeButton .moon,:root[data-theme="system"] #themeButton .auto{display:block}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Inputs */
+input,select{min-width:0;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);transition:border-color .12s,background .12s}
+input:hover,select:hover{border-color:var(--line-strong)}
+input:focus,select:focus{border-color:var(--accent);background:var(--surface)}
+input:disabled,select:disabled{opacity:.6;cursor:not-allowed}
+select{width:100%;padding-right:28px;cursor:pointer}
+select option{background:var(--surface);color:var(--text)}
+input[type=number],input[type=text]{width:100%}
+input[type=checkbox]{width:17px;height:17px;min-width:17px;padding:0;margin:0;accent-color:var(--accent);cursor:pointer}
+input[type=range]{width:100%;height:20px;padding:0;margin:0;border:0;background:transparent;accent-color:var(--accent);cursor:pointer}
+input[type=file]{height:auto;padding:6px;width:100%;font-size:12.5px}
+label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin:0 0 6px;min-width:0}
+.labelunit{font-weight:400;color:var(--muted)}
+.inputunit{position:relative;min-width:0}
+.inputunit input{padding-right:46px;font-variant-numeric:tabular-nums}
+.inputunit>span{position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none}
+.hint,.note,.muted{font-size:12.5px;color:var(--muted);line-height:1.45}
+.hint{margin-top:6px}
+.checkline{display:flex;align-items:center;gap:9px;min-height:32px;margin:0;font-weight:500;cursor:pointer}
+
+/* Tips and tooltip */
+.tip{display:inline-grid;place-items:center;width:18px;height:18px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:700;line-height:1;cursor:help;flex:none}
+.tip:hover,.tip:focus-visible{color:var(--accent);border-color:var(--accent);background:var(--surface-2)}
+.tooltip{position:fixed;z-index:3000;max-width:320px;padding:8px 10px;border-radius:8px;background:var(--text);color:var(--surface);font-size:12.5px;line-height:1.45;font-weight:400;box-shadow:var(--shadow);pointer-events:none;white-space:normal}
+
+/* Segmented controls (one-of-a-few choices) and pill tabs */
+.segmented{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;gap:3px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);min-width:0}
+.segmented.grid2{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.segmented button{min-height:30px;padding:4px 8px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:500;white-space:normal;line-height:1.2;text-align:center}
+.segmented button:hover{background:color-mix(in srgb,var(--surface) 60%,transparent);color:var(--text)}
+.segmented button[aria-checked=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow);font-weight:650}
+:root[data-theme="dark"] .segmented button[aria-checked=true]{background:var(--line)}
+@media (prefers-color-scheme:dark){:root[data-theme="system"] .segmented button[aria-checked=true]{background:var(--line)}}
+.segmented button:disabled{opacity:.45}
+.segmented[aria-disabled=true]{opacity:.6}
+.enhanced-select{display:none!important}
+
+/* Top bar */
+.appheader{display:flex;align-items:center;gap:10px;flex:none;min-height:52px;padding:8px 14px 8px 16px;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:30}
+.appheader .logo{width:28px;height:28px;border-radius:6px;flex:none}
+.appheader h1{margin:0;font-size:16px;font-weight:650;letter-spacing:.1px;white-space:nowrap}
+.appheader .spacer{flex:1}
+.appversion{font-size:12px}
+.bedtag{font-size:12px}
+.reset-label-short{display:none}
+.mobile-settings-button{display:none}
+
+/* Workspace */
+.workspace{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--sidebar-width)) var(--column-handle-width) minmax(0,1fr);gap:0;padding:0}
+:root{--sidebar-default-width:340px;--details-default-height:220px;--sidebar-width:var(--sidebar-default-width);--details-height:var(--details-default-height);--column-handle-width:12px;--row-handle-height:12px}
+
+/* Settings sidebar: stacked cards like Cable Buddy */
+.sidebar{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 0 12px 14px;overflow:hidden}
+.card,.stylepicker,.sidebarfooter{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:12px 14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cardtitle,.settingsheading,.stylepicker>label{margin:0;font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.stylepicker{flex:none;padding:12px 14px}
+.stylepicker>label{margin-bottom:8px}
+.stylepicker .hint:empty{display:none}
+.settingstabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;gap:3px;border-radius:10px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.settingstabs button{min-height:30px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:500}
+.settingstabs button:hover{background:var(--surface-2);color:var(--text)}
+.settingstabs button[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:650}
+.settingsscroll{flex:1;min-height:0;overflow:auto;padding:1px 2px 2px 1px;margin:-1px -2px -2px -1px}
+.settingspanel{display:flex;flex-direction:column;gap:10px}
+.settingsheading{display:none}
+.field{min-width:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.innerstack{display:flex;flex-direction:column;gap:12px}
+.cardstack{display:flex;flex-direction:column;gap:10px}
+.card:not(:has(>:not(.cardtitle):not([hidden]))){display:none}
+.card>button.small,.field>button.small{align-self:flex-start}
+.card>.hint{margin-top:-4px}
+.card .field .segmented+.hint{margin-top:6px}
+.swaprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-4px}
+.swaprow .hint{margin:0}
+.bedresult{padding:9px 12px;background:var(--accent-soft);border-radius:9px;color:var(--accent);font-weight:600;font-size:13px}
+.settingsnote{margin:0;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0;padding:8px 11px;font-size:12.5px;color:var(--muted)}
+.settingsnote:empty{display:none}
+#lightDepthHint{color:var(--muted)}
+.faceplatesettings{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px dashed var(--line-strong);border-radius:10px}
+details.fittuning,details.card{padding:0;gap:0}
+details.fittuning>summary,details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-radius:var(--radius)}
+details.fittuning>summary::-webkit-details-marker,details.card>summary::-webkit-details-marker{display:none}
+details.fittuning>summary::after,details.card>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.fittuning[open]>summary::after,details.card[open]>summary::after{transform:rotate(45deg)}
+details.fittuning>summary:hover,details.card>summary:hover{color:var(--text)}
+details.fittuning>.detailscontent{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
+.changed-count{font-size:12px;color:var(--accent);font-weight:600;text-transform:none;letter-spacing:0}
+
+/* Number fields: label row, value with unit, slider and reset like Cable Buddy params */
+.paramhead{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
+.paramhead label{margin:0;flex:0 1 auto;min-width:0;flex-wrap:wrap}
+.paramhead .reset{margin-left:auto}
+.paramctl{display:flex;align-items:center;gap:10px;min-width:0}
+.paramctl .inputunit{flex:none;width:118px}
+.row .paramctl .inputunit{width:100%;flex:1}
+.paramctl input[type=range]{flex:1;min-width:60px}
+.paramdefault{margin-top:3px;font-size:11.5px;color:var(--muted)}
+.reset{visibility:hidden;min-height:22px;padding:0 6px;border:0;border-radius:6px;background:transparent;color:var(--accent);font-size:12px;font-weight:600}
+.reset:hover{background:var(--accent-soft);border:0}
+.field.changed .reset{visibility:visible}
+.field.changed .paramhead label{color:var(--text)}
+.field.changed .paramhead label::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.param .labelunit{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.field.bad input{border-color:var(--danger);background:var(--danger-soft)}
+
+/* Sidebar footer: summary and export, always visible */
+.sidebarfooter{flex:none;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.error{color:var(--danger);background:var(--danger-soft);border-radius:9px;font-size:12.5px;line-height:1.4}
+.error:not(:empty){padding:8px 11px}
+.summary{font-size:12.5px}
+.countgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.countgrid>div{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.15;min-width:0}
+.countgrid strong{font-size:17px;line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums}
+.summaryline{font-size:12px;color:var(--muted);margin-top:5px}
+.formatrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+.formatrow label{margin:0;font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.sidebarfooter .primary{width:100%;min-height:40px;font-size:14px;white-space:normal;line-height:1.25;padding:6px 14px}
+#download::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 16.5v3h15v-3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 16.5v3h15v-3'/%3E%3C/svg%3E") center/contain no-repeat}
+.footerbuttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.footerbuttons button{min-width:0;white-space:normal;line-height:1.2;padding:4px 8px}
+.platequick{width:100%;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--accent-soft)}
+.platequick:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.plate-summary{font-size:11.5px;color:var(--muted)}
+.downloadnotice{color:var(--accent);font-size:12.5px;overflow-wrap:anywhere}
+.downloadnotice:empty{display:none}
+.downloadnotice[data-state=error],.exportnotice[data-state=error]{color:var(--danger)}
+#plateExportNotice{margin:0;padding:8px 10px;background:var(--warn-soft);border-radius:9px;color:var(--warn);font-size:12.5px;overflow-wrap:anywhere}
+
+/* Stage: viewer and details, like Cable Buddy's stage */
+.stage{min-width:0;min-height:0;display:flex;flex-direction:column;gap:0;padding:12px 14px 12px 0;overflow:hidden}
+.viewercard{flex:1 1 0;min-height:0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+#viewerHome{height:100%;display:flex;flex-direction:column;min-height:0}
+.viewerpane{height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;background:var(--surface)}
+.viewerhead{flex:none;padding:10px 14px 8px}
+.viewertitlebar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viewertitle{display:flex;align-items:center;gap:10px;min-width:0}
+.viewertitle h2{font-size:15px;font-weight:650;white-space:nowrap}
+.viewerhead small{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.windowactions{display:flex;gap:6px}
+.windowactions button{min-height:28px;padding:0 10px;font-size:12.5px}
+.windowactions button[aria-expanded=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.previewstatus{display:inline-flex;align-items:center;gap:6px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-size:11.5px;font-weight:600;color:var(--ok)}
+.previewstatus::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.previewstatus[data-state=updating]{color:var(--muted)}
+.previewstatus[data-state=updating]::before{width:9px;height:9px;background:transparent;border:2px solid var(--line-strong);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.previewstatus[data-state=invalid],.previewstatus[data-state=error]{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.previewstatus[data-state=updating]::before,.spinner{animation-duration:2.4s}}
+.viewermessage{margin-top:8px;padding:8px 11px;border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size:12.5px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.toolbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 14px 8px}
+.toolgroup,.camera-group{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.toolgroup button,.camera-group button{min-height:26px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:500;font-size:12.5px}
+.toolgroup button:hover,.camera-group button:hover{background:var(--surface);color:var(--text)}
+.toolgroup button[aria-pressed=true],.camera-group button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow);font-weight:650}
+:root[data-theme="dark"] .toolgroup button[aria-pressed=true],:root[data-theme="dark"] .camera-group button[aria-pressed=true]{background:var(--line)}
+@media (prefers-color-scheme:dark){:root[data-theme="system"] .toolgroup button[aria-pressed=true],:root[data-theme="system"] .camera-group button[aria-pressed=true]{background:var(--line)}}
+.camera-group{margin-left:auto}
+.camera-label{padding:0 4px 0 6px;font-size:11.5px;color:var(--muted)}
+.inspectbar{gap:10px;padding-bottom:10px}
+.inspectbar>label,.explodegroup label{margin:0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.inspectbar select{width:auto;max-width:260px;height:30px;font-size:12.5px}
+.inspectbar>button{min-height:30px;font-size:12.5px}
+.inspectbar>button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.visibility{display:flex;gap:6px}
+.visibility label{margin:0;min-height:30px;padding:0 10px 0 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500;cursor:pointer}
+.visibility label:has(input:checked){border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-soft);color:var(--text)}
+.visibility input{width:15px;height:15px;min-width:15px}
+.explodegroup{display:flex;align-items:center;gap:7px}
+.explodegroup input[type=range]{width:96px}
+#explodeValue{min-width:38px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.panelnotice{flex:none;margin:0 14px 8px;padding:7px 11px;border-radius:9px;font-size:12.5px;color:var(--warn);background:var(--warn-soft)}
+.panelnotice[data-state=ok]{color:var(--accent);background:var(--accent-soft)}
+.canvaswrap{position:relative;flex:1;min-height:130px;margin:0 10px;border-radius:10px;background:var(--view);border:1px solid var(--line);overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.canvasnote{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--muted);font-size:12px;pointer-events:none}
+.measurements{flex:none;display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 14px 2px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.measurements b{font-weight:600;color:var(--text)}
+#measurePart{flex-basis:100%;overflow-wrap:anywhere}
+.stylebadge{font-weight:600;color:var(--text)}
+.legend{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:4px 14px 10px;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--frame-dot);vertical-align:-1px}
+.cream{background:var(--panel-dot)}.keycolor{background:#478493}.dot.framekeycolor{background:#588994}.dot.facecolor{background:#b09269}
+.detachedplaceholder{flex:1;min-height:260px;padding:35px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:var(--surface-2)}
+.detachedplaceholder p{max-width:420px;color:var(--muted);font-size:13px}
+.placeholderactions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.busy{opacity:.65;pointer-events:none}
+
+/* Details card */
+.inspector{flex:none;height:var(--details-height);min-height:43px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.inspector.is-collapsed{height:43px}
+.detailbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:41px;padding:0 6px}
+.inspector:not(.is-collapsed) .detailbar{border-bottom:1px solid var(--line)}
+.detailtabs{display:flex;gap:2px;padding:3px;overflow-x:auto;min-width:0}
+.detailtabs button{min-height:28px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:500;font-size:13px}
+.detailtabs button:hover{background:var(--surface-2);color:var(--text)}
+.detailtabs button[aria-selected=true]{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.inspector.is-collapsed .detailtabs button[aria-selected=true]{background:transparent;color:var(--muted);font-weight:500}
+.detailbar>button{flex:none;min-height:28px;border-color:transparent;background:transparent;color:var(--muted);font-size:12.5px}
+.detailbar>button:hover{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+.detailbody{min-height:0;overflow:auto;padding:14px 18px}
+.detailpanel{height:100%}
+.overviewgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,240px);gap:22px;align-items:center}
+.overviewgrid>*,.partslayout>*{min-width:0}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px}
+.specs>div{font-size:11.5px;color:var(--muted)}
+.specs strong{display:block;margin-top:2px;color:var(--text);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.sizing{display:block;width:100%;height:126px;max-width:250px}
+.partslayout{display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr);gap:20px}
+.bedplan{display:block;width:100%;height:135px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px}
+.bedcaption{font-size:12.5px;font-weight:600;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;overflow-wrap:anywhere}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:7px 8px}
+th{position:sticky;top:0;background:var(--surface-2);font-size:11.5px;color:var(--muted);font-weight:650}
+td:last-child,th:last-child{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr[data-selected=true]{background:var(--accent-soft)}
+.bomrot{display:block;font-size:10.5px;color:var(--muted)}
+#bomNote{margin-top:8px}
+.assemblygrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px;font-size:13px}
+.assemblygrid h3{margin-bottom:6px}
+.assemblygrid p{margin:4px 0;color:var(--muted)}
+.assemblygrid ol{margin:5px 0 0;padding-left:19px}
+.assemblygrid li{margin:4px 0;padding-left:2px}
+.assemblywarning{grid-column:1/-1;padding:9px 12px;border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size:12.5px}
+.exportsection{margin:0 0 12px}
+.exportsection+.exportsection{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.exportsection h3{margin-bottom:10px;font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.exportgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;align-items:start}
+.exportgrid button{width:100%;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.25;padding:6px 12px}
+.exportgrid .hint{margin-top:4px}
+.downloadgroup{min-width:0}
+.downloadgroup button{overflow-wrap:anywhere}
+.helprow{grid-column:1/-1;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.exportnotice{overflow-wrap:anywhere}
+.exportnotice:not(:empty){margin-bottom:10px;padding:8px 11px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:12.5px}
+.platebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.platebar label{margin:0;font-size:12.5px;color:var(--muted)}
+.platebar select{width:auto;max-width:250px;height:30px;font-size:12.5px}
+.platebar button{min-height:30px;font-size:12.5px}
+.plategrid{display:grid;grid-template-columns:minmax(180px,320px) minmax(210px,1fr);gap:18px;align-items:start}
+.platecanvas{width:100%;min-height:165px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.platecanvas svg{display:block;width:100%;height:auto;max-height:420px;font-family:"Segoe UI",system-ui,sans-serif}
+.platelist{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
+.platelist li{display:flex;align-items:flex-start;gap:7px;min-width:0;font-size:12.5px;overflow-wrap:anywhere}
+.platelist small{display:block;color:var(--muted);font-size:11.5px}
+.plateNumber{min-width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);text-align:center;line-height:20px;font-size:11.5px;font-weight:700}
+.plate-status{margin:5px 0;min-height:17px;font-size:12.5px;color:var(--accent)}
+.platefoot{margin-top:9px;font-size:12.5px;color:var(--muted)}
+/* Line drawings keep their colours in light themes and invert their lightness in dark themes. */
+:root[data-theme="dark"] .sizing,:root[data-theme="dark"] .bedplan,:root[data-theme="dark"] .platecanvas svg{filter:invert(.9) hue-rotate(180deg)}
+@media (prefers-color-scheme:dark){:root[data-theme="system"] .sizing,:root[data-theme="system"] .bedplan,:root[data-theme="system"] .platecanvas svg{filter:invert(.9) hue-rotate(180deg)}}
+
+/* Expanded and detached viewer */
+body.viewer-expanded{overflow:hidden}
+body.viewer-expanded::before{content:"";position:fixed;inset:0;background:#0008;z-index:1000}
+.viewerpane.is-expanded{position:fixed;inset:12px;height:auto;z-index:1001;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden}
+.viewerpane.is-expanded .canvaswrap{flex:1;min-height:100px}
+body.detached-viewer{height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
+body.detached-viewer .viewerpane{flex:1;min-height:0;height:auto}
+body.detached-viewer #expandViewer{display:none}
+body.detached-viewer .canvaswrap{flex:1;min-height:100px}
+
+/* Splitters */
 .splitter{position:relative;flex:none;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;border:0;background:transparent}
-.splitter::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#afc2ca;border-radius:4px;transition:background .12s}
+.splitter::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--line-strong);border-radius:4px;transition:background .12s}
 .splitter::after{content:"";position:absolute;inset:-3px}
 .splitter-column{width:var(--column-handle-width);align-self:stretch;cursor:col-resize}
 .splitter-column::before{width:4px;height:48px;max-height:35%}
 .splitter-row{height:var(--row-handle-height);width:100%;cursor:row-resize}
 .splitter-row::before{width:48px;height:4px;max-width:35%}
 .splitter:hover::before,.splitter:focus-visible::before,.splitter.is-dragging::before{background:var(--accent)}
-.splitter:focus-visible{background:#dcecef;border-radius:5px;outline:2px solid var(--accent);outline-offset:-2px}
+.splitter:focus-visible{background:var(--accent-soft);border-radius:6px;outline:2px solid var(--accent);outline-offset:-2px}
 body.resizing-panels,body.resizing-panels *{user-select:none!important;-webkit-user-select:none!important}
 body.resizing-sidebar,body.resizing-sidebar *{cursor:col-resize!important}
 body.resizing-details,body.resizing-details *{cursor:row-resize!important}
 body.viewer-expanded .splitter{visibility:hidden}
-.reset-label-short{display:none}
-.overviewgrid{grid-template-columns:minmax(0,1fr) minmax(120px,240px)}
-.partslayout{grid-template-columns:minmax(170px,240px) minmax(0,1fr)}
-.partslayout>*,.overviewgrid>*{min-width:0}.partslayout table{overflow-wrap:anywhere}.downloadgroup button{white-space:normal;overflow-wrap:anywhere}
+
+/* Narrow stage (set by the layout script) */
 .stage.is-narrow .overviewgrid{grid-template-columns:minmax(0,1fr) 135px;gap:12px}
 .stage.is-narrow .specs{grid-template-columns:1fr 1fr;gap:10px}
 .stage.is-narrow .partslayout{grid-template-columns:minmax(0,1fr)}
 .stage.is-narrow .bedcolumn{display:none}
 .stage.is-narrow .assemblygrid{grid-template-columns:1fr}
 .stage.is-narrow .assemblywarning{grid-column:auto}
-.stage.is-narrow .toolbar select{max-width:215px}
 .stage.is-narrow .camera-group{margin-left:0}
-@media(min-width:1650px){:root{--sidebar-default-width:354px;--details-default-height:232px;--column-handle-width:16px}}
-@media(max-width:1150px){:root{--sidebar-default-width:300px;--column-handle-width:12px}}
-@media(max-height:760px) and (min-width:801px){:root{--details-default-height:180px}}
-@media(max-width:800px){:root{--details-default-height:200px;--row-handle-height:16px}
-.workspace{gap:10px}.splitter-column{display:none}.stage{gap:0;overflow:visible}
-.viewercard{flex:none;order:1}.inspector{order:2;margin-top:9px;height:var(--details-height)}
-.inspector.is-collapsed{height:43px}.splitter-row{order:3;min-height:16px}
-.reset-label-full{display:none}.reset-label-short{display:inline}
+.stage.is-narrow .plategrid{grid-template-columns:minmax(150px,220px) minmax(0,1fr)}
+.stage.is-narrow .platelist{grid-template-columns:1fr}
+
+/* Dialogs (no system message boxes) */
+.dialog{width:min(560px,calc(100vw - 40px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-lg);overflow:hidden}
+.dialog[open]{display:flex;flex-direction:column}
+.dialog.wide{width:min(680px,calc(100vw - 40px))}
+.dialog::backdrop{background:#0008}
+.dlg-head{flex:none;padding:18px 20px 4px}
+.dlg-head h2{font-size:17px;font-weight:650}
+.dlg-head p{margin-top:3px;color:var(--muted);font-size:13px}
+.dlg-body{flex:1;min-height:0;overflow-y:auto;padding:10px 20px 4px}
+.dlg-body>p{margin:0 0 10px}
+.dlg-body ol,.dlg-body ul{margin:0 0 12px;padding-left:20px}
+.dlg-body li{margin-bottom:4px}
+.dlg-body h3{margin:14px 0 8px;font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.dlg-body h3:first-child{margin-top:4px}
+.dlg-actions{flex:none;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:14px 20px 16px;border-top:1px solid var(--line);background:var(--surface)}
+.dlg-actions .lead{margin-right:auto}
+.dlg-alert{margin:0 0 10px;padding:9px 12px;border-radius:9px;background:var(--danger-soft);color:var(--danger);font-size:13px}
+.keys{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+.keys td{padding:6px 8px;border-bottom:1px solid var(--line);cursor:default}
+.keys tr{cursor:default}.keys tbody tr:hover{background:transparent}
+.keys td:first-child{width:38%;text-align:left;white-space:nowrap}
+.keys td:last-child{text-align:left}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--surface-2);font:12px "Segoe UI",system-ui,sans-serif;text-align:center}
+.copy{display:flex;align-items:center;gap:8px;margin:6px 0 10px;padding:6px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font:12.5px Consolas,"Cascadia Mono",monospace;word-break:break-all;cursor:copy}
+.copy span{flex:1}
+.copy em{font-style:normal;color:var(--ok);font-family:"Segoe UI",system-ui,sans-serif}
+.settingsgroup{padding:12px 0;border-top:1px solid var(--line)}
+.settingsgroup:first-child{border-top:0;padding-top:4px}
+.settingsgroup>.grouphead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.settingsgroup>.grouphead h3{flex:1;margin:0}
+.settingrow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:36px}
+.settingrow .segmented{min-width:260px}
+
+/* Responsive */
+@media(min-width:1650px){:root{--sidebar-default-width:372px;--details-default-height:240px;--column-handle-width:16px}}
+@media(max-width:1150px){:root{--sidebar-default-width:310px}.overviewgrid{grid-template-columns:1fr 180px;gap:12px}.specs{grid-template-columns:1fr 1fr}.partslayout{grid-template-columns:220px minmax(0,1fr)}.bedtag{display:none}.camera-group{margin-left:0}}
+@media(max-height:760px) and (min-width:801px){:root{--details-default-height:180px}.appheader{min-height:46px;padding-top:5px;padding-bottom:5px}.sidebar{gap:8px;padding-top:9px;padding-bottom:9px}.stage{padding-top:9px;padding-bottom:9px}.stylepicker .hint{display:none}.countgrid strong{font-size:16px}.sidebarfooter{padding:10px 12px;gap:7px}.viewerhead{padding:8px 12px 6px}.legend{padding-bottom:6px}}
+@media(max-width:800px){
+ body{overflow:auto;height:auto}
+ :root{--details-default-height:220px;--row-handle-height:16px}
+ .appheader{position:sticky;top:0;flex-wrap:wrap}
+ .mobile-settings-button{display:inline-flex}
+ .reset-label-full{display:none}.reset-label-short{display:inline}
+ .workspace{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - 52px);padding:10px;gap:10px}
+ .splitter-column{display:none}
+ .sidebar{order:2;padding:0;overflow:visible}
+ .settingsscroll{max-height:none;overflow:visible}
+ .stage{order:1;padding:0;overflow:visible}
+ .viewercard{flex:none;height:560px;min-height:440px}
+ .inspector{order:2;margin-top:9px}
+ .splitter-row{order:3;min-height:16px}
+ .partslayout{grid-template-columns:1fr}.partslayout .bedcolumn{display:none}
+ .assemblygrid{grid-template-columns:1fr}.assemblywarning{grid-column:auto}
+ .exportgrid{grid-template-columns:1fr}
+ .plategrid,.stage.is-narrow .plategrid{grid-template-columns:1fr}
+ .camera-label{display:none}
 }
-@media(max-width:470px){.headerleft{gap:8px}.stage.is-narrow .overviewgrid{grid-template-columns:minmax(0,1fr) 115px}}
+@media(max-width:470px){.appheader h1{font-size:15px}.appversion{display:none}.toolbar{gap:6px}.toolgroup button,.camera-group button{padding:0 7px}.explodegroup input[type=range]{width:64px}.overviewgrid{grid-template-columns:1fr 115px;gap:8px}.specs strong{font-size:13px}.viewercard{height:600px}}
+@media(max-height:560px){.viewerpane.is-expanded .canvasnote,body.detached-viewer .canvasnote,.viewerpane.is-expanded .legend,body.detached-viewer .legend{display:none}}
 @media(max-height:500px) and (min-width:801px){.viewercard{overflow:auto}.viewerpane .canvaswrap{flex-shrink:0;min-height:130px}}
-@media print{.splitter,#resetLayout{display:none}.workspace{display:block}.stage{overflow:visible}.viewercard{height:550px}.inspector{height:auto}}
+@media print{body{overflow:visible;height:auto;background:#fff}.appheader{position:static}.workspace{display:block;height:auto}.sidebar,.splitter,#resetLayout,.toolbar,.windowactions,.detailbar>button,.icon-btn{display:none}.stage{display:block;overflow:visible}.viewercard{height:550px}.inspector{height:auto;margin-top:15px}.detailbody{overflow:visible}.viewerpane.is-expanded{position:static;height:550px}body.viewer-expanded::before{display:none}}
 
-.formatrow{display:flex;align-items:center;gap:9px;margin-bottom:8px}.formatrow label{margin:0;flex:none;font-size:12px}.formatrow select{padding:5px 8px;font-size:13px;flex:1}.exportsection{margin:0 0 10px}.exportsection+.exportsection{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.exportsection h3{margin-bottom:9px}.exportsection .helprow{margin-top:3px}.exportnotice:not(:empty){padding:8px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:6px;background:var(--pale);font-size:12px;color:var(--accent)}
-
-.stylepicker{padding:12px 16px 10px;border-bottom:1px solid var(--line);flex:none;background:#f7fafb}.stylepicker select{padding:7px 9px}.stylepicker .hint{margin-top:5px;font-size:12px}.stylebadge{font-weight:600}.faceplatesettings{padding:12px;background:#f3f7f8;border-radius:8px;margin:12px 0}.faceplatesettings .field{margin-bottom:10px}.faceplatesettings .hint{margin-top:5px}.countgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.dot.framekeycolor{background:#588994}.dot.facecolor{background:#b09269}.specgrid .wideSpec{grid-column:span 2}#lightDepthHint{color:#435d67}.stylepicker .hint:empty{display:none}
-@media(max-height:760px) and (min-width:801px){.stylepicker{padding:8px 12px}.stylepicker .hint{display:none}}
-
-/* Arranged print-plate inspector. Screen resizing is independent of geometry. */
-.platebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.platebar label{font-size:12px;margin:0}.platebar select{width:auto;max-width:250px;padding:5px 8px;font-size:12px}.platebar button{font-size:12px;padding:6px 9px}.plategrid{display:grid;grid-template-columns:minmax(180px,320px) minmax(210px,1fr);gap:18px;align-items:start}.platecanvas{width:100%;min-height:165px;background:#f4f7f8;border-radius:7px;overflow:hidden}.platecanvas svg{display:block;width:100%;height:auto;max-height:420px;font-family:Calibri,Arial,sans-serif}.platelist{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}.platelist li{display:flex;gap:7px;align-items:start;font-size:12px;min-width:0;overflow-wrap:anywhere}.platelist small{display:block;color:var(--muted);font-size:11px}.plateNumber{border:1px solid #aebfc6;background:#f6fafa;border-radius:50%;min-width:20px;height:20px;text-align:center;line-height:18px;font-size:11px}.plate-status{font-size:12px;color:var(--accent);margin:5px 0;min-height:17px}.platefoot{font-size:12px;color:var(--muted);margin-top:9px}.platequick{margin-top:7px;width:100%;padding:7px 9px;font-size:12px;border-color:#aecbd0;color:var(--accent);background:#f2f8f9}.plate-summary{font-size:11px;color:var(--muted);margin-top:6px}.stage.is-narrow .plategrid{grid-template-columns:minmax(150px,220px) minmax(0,1fr)}.stage.is-narrow .platelist{grid-template-columns:1fr}
-@media(max-width:800px){.plategrid,.stage.is-narrow .plategrid{grid-template-columns:1fr}.platecanvas svg{max-height:330px}.platelist,.stage.is-narrow .platelist{grid-template-columns:1fr 1fr}.platebar select{max-width:calc(100% - 48px)}.detailtabs{min-width:0}.detailbar>button{flex:none}.detailtabs button{white-space:nowrap}.detailtabs{scrollbar-width:thin}}
-
-.downloadnotice,.exportnotice,#plateExportNotice{overflow-wrap:anywhere}.downloadnotice[data-state="error"],.exportnotice[data-state="error"]{color:#a33329}.sidebarfooter .primary{white-space:normal}#plateExportNotice{margin:0 0 7px;padding:7px 8px;background:#fff7ea;border-radius:5px;color:#765623;font-size:12px}
-.appversion{font-size:12px;color:#d1e2e5;white-space:nowrap}
-@media(max-width:600px){.appheader{height:auto;min-height:52px;flex-wrap:wrap;padding:8px 13px;gap:6px}.headerleft{min-width:0;flex:1 1 240px}.headerleft h1{font-size:16px;line-height:1.2}.headeractions{margin-left:auto;flex:none}.appversion{font-size:11px}}
-</style></head><body>
-<header class="appheader"><div class="headerleft"><span class="appmark" aria-hidden="true"></span><h1>Frame &amp; panel builder</h1><span id="desktopVersion" class="appversion" aria-label="Installed desktop version">v3.51.19</span></div><div class="headeractions"><span id="bedTag" class="bedtag">256 x 256 mm bed</span><button id="resetLayout" type="button" title="Restore default panel sizes without changing the model"><span class="reset-label-full">Reset layout</span><span class="reset-label-short">Reset</span></button><button id="mobileSettings" class="mobile-settings-button" type="button">Settings</button><button id="helpButton" type="button">Assembly &amp; help</button></div></header>
+/* App updates (desktop). The notice, the Settings section and the install review
+   dialog are drawn by the same functions in app/desktop-ui.js. */
+.update-notice{position:fixed;right:16px;bottom:16px;z-index:2000;width:380px;max-width:calc(100vw - 32px);padding:14px 16px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;box-shadow:0 10px 30px #0000002e}
+.update-notice[data-tone=ok]{border-top-color:var(--ok)}
+.update-notice[data-tone=error]{border-top-color:var(--danger)}
+.update-card{display:flex;flex-direction:column;gap:10px;min-width:0}
+.update-head{display:flex;align-items:flex-start;gap:12px}
+.update-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
+.update-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+[data-tone=ok] .update-icon{background:var(--ok-soft);color:var(--ok)}
+[data-tone=error] .update-icon{background:var(--danger-soft);color:var(--danger)}
+[data-busy=true] .update-icon svg{animation:update-spin 2.4s linear infinite}
+@keyframes update-spin{to{transform:rotate(360deg)}}
+.update-heading{min-width:0;flex:1}
+.update-kicker{font-size:12px;color:var(--muted)}
+.update-title{font-size:16px;font-weight:650;line-height:1.3}
+.update-text{margin-top:2px;font-size:13px;color:var(--muted)}
+.update-tags{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12.5px}
+.vtag{display:inline-flex;align-items:center;padding:1px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-weight:600;font-variant-numeric:tabular-nums}
+.vtag.new{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
+.vtag.size{color:var(--muted);font-weight:500}
+.update-arrow{color:var(--muted)}
+.update-summary{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.update-progress{display:flex;flex-direction:column;gap:5px}
+.update-progress-label{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.update-progress-label strong{color:var(--text)}
+.update-progress progress{display:block;width:100%;height:9px;border:0;border-radius:99px;background:var(--line);overflow:hidden;-webkit-appearance:none;appearance:none}
+.update-progress progress::-webkit-progress-bar{background:var(--line);border-radius:99px}
+.update-progress progress::-webkit-progress-value{border-radius:99px;background-image:repeating-linear-gradient(-45deg,#ffffff38 0 8px,transparent 8px 16px),linear-gradient(90deg,var(--accent),var(--accent-strong));background-size:22.63px 22.63px,100% 100%;animation:update-stripes 1.4s linear infinite}
+.update-progress[data-done=true] progress::-webkit-progress-value{background:var(--ok);animation:none}
+@keyframes update-stripes{to{background-position:22.63px 0,0 0}}
+.update-check-note,.assurances li{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--muted)}
+.update-check-note svg,.assurances svg{width:15px;height:15px;flex:none;margin-top:1px;fill:none;stroke:var(--ok);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.update-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.update-actions .primary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.update-actions [aria-disabled=true]{opacity:.6;cursor:progress}
+.update-actions .quiet{background:transparent;border-color:transparent;color:var(--muted)}
+.update-actions .quiet:hover{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+.update-actions .linkish{margin-left:auto}
+.whatsnew{padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px}
+.whatsnew-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.whatsnew-head .vtag{text-transform:none;letter-spacing:0;font-size:12px}
+.whatsnew ul{margin:0;padding-left:18px}
+.whatsnew li{margin:2px 0;font-size:13px}
+.whatsnew h4{margin:8px 0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.whatsnew code{padding:0 4px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font:12px Consolas,"Cascadia Mono",monospace}
+.whatsnew details summary{cursor:pointer;margin-top:6px;font-size:12.5px;color:var(--accent);font-weight:600}
+.assurances{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.assurances li{font-size:13px;color:var(--text)}
+.update-info{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.update-info summary{cursor:pointer;font-weight:600;color:var(--text)}
+.update-info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0}
+.update-info dt{font-weight:600;color:var(--text)}
+.update-info dd{margin:0}
+@media(max-width:470px){.update-notice{right:10px;left:10px;bottom:10px;width:auto}}
+@media(prefers-reduced-motion:reduce){[data-busy=true] .update-icon svg,.update-progress progress::-webkit-progress-value{animation:none}}
+@media print{.update-notice{display:none}}
+</style><script>(function(){var t='system';try{t=localStorage.getItem('frame-builder.theme')||'system'}catch(e){}if(!/^(system|light|dark)$/.test(t))t='system';document.documentElement.setAttribute('data-theme',t)})();</script></head><body>
+<header class="appheader"><img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAG+0lEQVR4nO3dLZJUVxzG4SbFIsIGoqhiA4g4BC4mFh2TFWQRMWhsTBwCzwZShWIDWQYRVCdAembux/l+n0cDfWbu+f/u6R64XC4AAAAAAAAAAADAvB71XsBWT56/+NR7DbDH3+/fDT9fwy7QwLOaEYMw1IIMPSlGicEQizD4pOodgq4vbvDhs14h6PKiBh9uax2Cpi9m8GGbViH4rsWLXC6GH/ZoNS9NAmD4Yb8Wc1P1mGHwoYxabwmqnQAMP5RTa56qBMDwQ3k15qp4AAw/1FN6vooGwPBDfSXnrNmPAYHxFAuAuz+0U2reigTA8EN7JebudAAMP/Rzdv58BgDBTgXA3R/6OzOHTgAQ7HAA3P1hHEfn0QkAgh0KgLs/jOfIXDoBQLDdAXD3h3HtnU8nAAj2uPcCWvjw9k3vJTCppy9f9V5CVbseMzTT8d/QU9pMMdj6CLEl3wIYfmpYcV8tF4AVLxLjWG1/LRWA1S4OY1ppn20OwOjv/1e6KIxv9P22dV6XOAGMfjFY0wr7bvoArHARmNfs+2/6AADHCQAEmzoAsx+/WMPM+3DqAADnCAAEEwAIJgAQTAAgmABAMAGAYAIAwQQAgkU8E3Crn37/o/cSaOTPX3/uvYQhOAFAMAGAYAIAwQQAggkABBMACCYAEEwAIJgAQDABgGACAMEEAIIJAAQTAAgmABBMACCYAEAwAYBgHglGN/c9lsvj2doQAJrb8jy+668Rgrq8BaCpvQ/j9PDOupwAaOLMIDsN1OMEAMEEgOpKHeO9HShPAKiq9NCKQFkCAMEEgGpq3a2dAsoRAAgmABBMACCYAEAwAYBgAgDBBIBqav3dff8moBwBgGACQFWl79bu/mUJANWVGlrDX54AQDAPBKGJ6937yN/jd+evxwmApvYOs+GvywmA5racBgx+GwJAN4a8P28BIJgAQDABmNDrZx97L4FFCMBkrsMvApQgABMTAc4SgIkYeEoTgEncNfyiwBkCMIGHhlwEOEoAFiECHCEAg9sz2CLAXgIwsCMDLQLsIQAQTAAGdeZO7hTAVgIwoBIDLAJsIQCDKTm4IsBDBGBxIsB9BGAghpXWBGAQNYdfWLiLAIQQAW4RgAG0Gk4R4FsC0FnroRQBviQAHfUaRhHgSgAgmAB00vsu3Pv1GYMAdDDK8I2yDvoRgHCjRmDUda1GABobcWOPtiaPPm9n6v8b8OnLV6d+/4e3b4qsYysb+mE9vkdn99HMnAAaGX34R1jfrTWMsK6VCQD/6jlsBr0PAWhgps3dY60ee97P1J8BtH4Pf8SMm/f1s4+XX/76odlrbf11tdZUYh/N+jmCEwA3tQjXjHFcjQBUZIPfzSPPxyAAlaywWWt9DSt8b1YhANyr9LCe/fPEoywBqGC1TVrq6xntz0EAilt1c7pzr0kACrLJb6vxffG9LkMA2Mwn9+sRgEJSNvpI/115yve8JgEoIG0jbvl6Pel4DgLAIfcNnqGchwCclLzZR/nnu8nX4CwBOMHG+5rvx3wE4CCb/bNRHt/V+/VnJQCcNsrwjbKOmQjAATYaqxCAnQz/2FyffQSA5YjAdgKwg43FagRgI8M/F9drGwHYwGZiVQLAsoT7YQLwAJtobq7f/QTgHjYPqxMAlifkdxOAO9g0JBCAGwz/elzT2wTgGzbKulzb/xMACCYAX3CHWJ9r/DUBgGACQByngP8IAAQTAAgmABBMACCYAEAwAYBgAgDBBACCCQAEEwAIJgAQTAAgmABAMAGAYAIAwQQAggkABBMACCYAEEwAIJgAQDABgGACAMEEAIIJAAQTAAgmABBMACCYAEAwAYBgAgDBBACCCQAEEwAIJgAQTAAg2OPeCxjJ9z/+1nsJ0JQTAAQTAAgmABBMACCYAEAwAYBgAgDBBACCCQAEmzoAT1++6r0EmHofTh0A4BwBgGDTB2Dm4xfzm33/TR+Ay2X+i8CcVth3mwPw9/t3j2ou5KwVLgbzGH2/bZ3XJU4AV6NfFNaw0j5bKgCXy1oXh/Gstr+WC8Dlst5FYgwr7qvd7+ufPH/xqcZCavrw9k3vJTCpGYd+z+d1Ec8EnPEiQgtLvgUAttkdgNF/HAjJ9s6nEwAEOxQApwAYz5G5dAKAYIcD4BQA4zg6j04AEOxUAJwCoL8zc+gEAMFOB8ApAPo5O39FTgAiAO2VmLtibwFEANopNW8+A4BgRQPgFAD1lZyz4icAEYB6Ss9XlbcAIgDl1Zirap8BiACUU2uemgzpjI8RgxHUvpE2+SmA0wDs12Jumv0YUARgu1bz0mUovSWA21rfKLvelYUAPut1Qh7iWC4EpOr91niIAFwJASl6D/7VEIu4RQxYzShD/6XhFnQXQWA2Iw48AAAAAAAAAACwoH8AJHvvUFt1eCcAAAAASUVORK5CYII=" alt="" width="28" height="28"><h1>Frame Builder</h1><span id="desktopVersion" class="chip appversion" title="Installed version" aria-label="Installed desktop version">v3.52.0</span><span class="spacer"></span><span id="bedTag" class="chip bedtag">256 x 256 mm bed</span><button id="resetLayout" class="ghost small" type="button" title="Restore default panel sizes without changing the model"><span class="reset-label-full">Reset layout</span><span class="reset-label-short">Reset</span></button><button id="mobileSettings" class="mobile-settings-button small" type="button">Settings</button><button id="helpButton" class="icon-btn" type="button" title="Help and shortcuts (F1)" aria-label="Help and shortcuts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4.1"/><circle cx="12" cy="17.6" r="0.6" class="dot"/></svg></button><button id="settingsButton" class="icon-btn" type="button" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.4A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.4h4l.4-2.4a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4z"/></svg></button><button id="themeButton" class="icon-btn" type="button" title="Theme" aria-label="Theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" class="fill"/></svg></button></header>
 <main class="workspace" id="workspace"><section id="settingsSidebar" class="sidebar" aria-label="Model settings">
-<div class="stylepicker"><label for="frameStyle">Frame style</label><select id="frameStyle"><option value="original">Original snap frame</option><option value="solid">Top-loading frame</option><option value="light" selected>Lightweight - adaptive depth</option><option value="borderless">Front Snap Borderless</option></select><p id="styleHint" class="hint"></p></div>
-<nav class="settingstabs" role="tablist" aria-label="Model settings"><button id="tabPanel" type="button" role="tab" aria-selected="true" aria-controls="settingsPanel" data-settings="Panel">Panel</button><button id="tabFrame" type="button" role="tab" aria-selected="false" aria-controls="settingsFrame" data-settings="Frame" tabindex="-1">Frame</button><button id="tabPrinter" type="button" role="tab" aria-selected="false" aria-controls="settingsPrinter" data-settings="Printer" tabindex="-1">Printer</button></nav>
+<div class="stylepicker">
+<label for="frameStyle">Frame style</label>
+<select id="frameStyle" data-segmented="grid2" data-short="original=Original snap;solid=Top-loading;light=Lightweight;borderless=Front Snap Borderless"><option value="original">Original snap frame</option><option value="solid">Top-loading frame</option><option value="light" selected>Lightweight - adaptive depth</option><option value="borderless">Front Snap Borderless</option></select>
+<p id="styleHint" class="hint"></p></div>
+<nav class="settingstabs" role="tablist" aria-label="Model settings">
+<button id="tabPanel" type="button" role="tab" aria-selected="true" aria-controls="settingsPanel" data-settings="Panel">Panel</button>
+<button id="tabFrame" type="button" role="tab" aria-selected="false" aria-controls="settingsFrame" data-settings="Frame" tabindex="-1">Frame</button>
+<button id="tabPrinter" type="button" role="tab" aria-selected="false" aria-controls="settingsPrinter" data-settings="Printer" tabindex="-1">Printer</button></nav>
 <div class="settingsscroll" id="settingsScroll">
-<div id="settingsPanel" class="settingspanel" role="tabpanel" aria-labelledby="tabPanel"><h2 class="settingsheading">Panel size &amp; base</h2>
-<div class="field"><label for="panelSource">Panel source</label><select id="panelSource"><option value="existing">Use an existing panel</option><option value="printed" selected>Generate a printable UV base</option></select></div>
-<div class="field"><label for="preset">Panel size</label><select id="preset"><option value="101.6,152.4">4 x 6 in (101.6 x 152.4 mm)</option><option value="127,177.8">5 x 7 in (127 x 177.8 mm)</option><option value="203.2,254" selected>8 x 10 in (203.2 x 254 mm)</option><option value="228.6,304.8">9 x 12 in (228.6 x 304.8 mm)</option><option value="279.4,355.6">11 x 14 in (279.4 x 355.6 mm)</option><option value="304.8,406.4">12 x 16 in (304.8 x 406.4 mm)</option><option value="406.4,508">16 x 20 in (406.4 x 508 mm)</option><option value="457.2,609.6">18 x 24 in (457.2 x 609.6 mm)</option><option value="custom">Custom measurements (mm)</option></select></div><div class="row"><div class="field"><label for="w">Width <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="w" type="number" min="80" max="1000" step="0.1" value="203.2" inputmode="decimal"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="h">Height <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="h" type="number" min="80" max="1000" step="0.1" value="254" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div><div class="swaprow"><span class="hint">Dimensions in display orientation.</span><button id="swap" type="button">Swap W / H</button></div><div class="field"><label for="t">Finished thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="t" type="number" min="0.8" max="12" step="0.1" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">For canvas panels, include the wrapped edges.</p><p id="lightDepthHint" class="hint" hidden></p></div>
-<div id="printedPanelSettings" class="innerstack"><div class="field"><label for="panelSplit">Panel layout</label><select id="panelSplit"><option value="auto">Automatic - locking edge posts</option><option value="single">One piece only - no assembly seam</option></select><p class="hint">Automatic uses one piece when it fits the usable bed; otherwise it creates joined sections. Choose One piece only to prevent splitting.</p></div><div class="field"><label for="panelCenterClearance">Flat tongue vertical clearance <span class="labelunit">(mm per face)</span></label><div class="inputunit"><input id="panelCenterClearance" type="number" min="0.06" max="0.20" step="0.01" value="0.08" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint" id="centerClearanceHint">Clearance above and below the flat tongue, per face. Lower values reduce vertical play; higher values ease insertion. Default: 0.08 mm. Print a fit test after adjusting.</p></div><details class="fittuning"><summary>Panel joint fit</summary><div class="field"><label for="panelJoint">Side-post running clearance <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="panelJoint" type="number" min="0.04" max="0.35" step="0.01" value="0.12" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Clearance around the side posts. Lower values tighten the fit; higher values ease insertion. Default: 0.12 mm.</p></div><div class="field"><label for="panelPostLength">UV edge-post engagement length <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="panelPostLength" type="number" min="28" max="72" step="2" value="56" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Long integral outer-edge rails reduce flex at large seams. Default 56 mm, previously 24 mm. Longer rails may require more sections for a small bed. Print matching fit tests.</p></div><div class="field" id="panelGripGroup"><label for="panelGrip">UV hook engagement adjustment <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="panelGrip" type="number" min="0" max=".12" step=".005" value="0.08" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Higher values increase hook engagement and insertion force. Print a fit test after adjusting.</p></div><p class="hint">Split panels require at least 3.0 mm thickness. Print UV faces down on PEI with a 0.4 mm nozzle and 0.20 mm layers.</p></details></div>
+<div id="settingsPanel" class="settingspanel" role="tabpanel" aria-labelledby="tabPanel">
+<section class="card">
+<h2 class="cardtitle">Panel size &amp; base</h2>
+<div class="field">
+<label for="panelSource">Panel source</label>
+<select id="panelSource" data-segmented data-short="existing=Existing panel;printed=Printed UV base"><option value="existing">Use an existing panel</option><option value="printed" selected>Generate a printable UV base</option></select></div>
+<div class="field">
+<label for="preset">Panel size</label>
+<select id="preset"><option value="101.6,152.4">4 x 6 in (101.6 x 152.4 mm)</option><option value="127,177.8">5 x 7 in (127 x 177.8 mm)</option><option value="203.2,254" selected>8 x 10 in (203.2 x 254 mm)</option><option value="228.6,304.8">9 x 12 in (228.6 x 304.8 mm)</option><option value="279.4,355.6">11 x 14 in (279.4 x 355.6 mm)</option><option value="304.8,406.4">12 x 16 in (304.8 x 406.4 mm)</option><option value="406.4,508">16 x 20 in (406.4 x 508 mm)</option><option value="457.2,609.6">18 x 24 in (457.2 x 609.6 mm)</option><option value="custom">Custom measurements (mm)</option></select></div>
+<div class="row">
+<div class="field">
+<label for="w">Width <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="w" type="number" min="80" max="1000" step="0.1" value="203.2" inputmode="decimal"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="h">Height <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="h" type="number" min="80" max="1000" step="0.1" value="254" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div>
+<div class="swaprow"><span class="hint">Dimensions in display orientation.</span>
+<button id="swap" type="button" class="small">Swap W / H</button></div>
+<div class="field">
+<label for="t">Finished thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="t" type="number" min="0.8" max="12" step="0.1" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">For canvas panels, include the wrapped edges.</p>
+<p id="lightDepthHint" class="hint" hidden></p></div>
+</section>
+<div id="printedPanelSettings" class="cardstack">
+<section class="card">
+<h2 class="cardtitle">Printed UV base</h2>
+<div class="field">
+<label for="panelSplit">Panel layout</label>
+<select id="panelSplit" data-segmented data-short="auto=Automatic;single=One piece only"><option value="auto">Automatic - locking edge posts</option><option value="single">One piece only - no assembly seam</option></select>
+<p class="hint">Automatic uses one piece when it fits the usable bed; otherwise it creates joined sections. Choose One piece only to prevent splitting.</p></div>
+<div class="field">
+<label for="panelCenterClearance">Flat tongue vertical clearance <span class="labelunit">(mm per face)</span></label>
+<div class="inputunit"><input id="panelCenterClearance" type="number" min="0.06" max="0.20" step="0.01" value="0.08" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint" id="centerClearanceHint">Clearance above and below the flat tongue, per face. Lower values reduce vertical play; higher values ease insertion. Default: 0.08 mm. Print a fit test after adjusting.</p></div>
+</section>
+<details class="fittuning card">
+<summary>Panel joint fit</summary>
+<div class="detailscontent">
+<div class="field">
+<label for="panelJoint">Side-post running clearance <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="panelJoint" type="number" min="0.04" max="0.35" step="0.01" value="0.12" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Clearance around the side posts. Lower values tighten the fit; higher values ease insertion. Default: 0.12 mm.</p></div>
+<div class="field">
+<label for="panelPostLength">UV edge-post engagement length <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="panelPostLength" type="number" min="28" max="72" step="2" value="56" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Long integral outer-edge rails reduce flex at large seams. Default 56 mm, previously 24 mm. Longer rails may require more sections for a small bed. Print matching fit tests.</p></div>
+<div class="field" id="panelGripGroup">
+<label for="panelGrip">UV hook engagement adjustment <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="panelGrip" type="number" min="0" max=".12" step=".005" value="0.08" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Higher values increase hook engagement and insertion force. Print a fit test after adjusting.</p></div>
+<p class="settingsnote">Split panels require at least 3.0 mm thickness. Print UV faces down on PEI with a 0.4 mm nozzle and 0.20 mm layers.</p></div></details>
 </div>
-<div id="settingsFrame" class="settingspanel" role="tabpanel" aria-labelledby="tabFrame" hidden><h2 class="settingsheading">Frame border &amp; fit</h2><div id="borderlessSettings" class="innerstack" hidden><div class="field"><label for="borderlessRim">Outer rim width <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="borderlessRim" type="number" value="1.2" min="1" max="2.4" step="0.1"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="borderlessOverlap">Retaining edge overlap <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="borderlessOverlap" type="number" value="0.25" min="0.2" max="0.6" step="0.05"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="borderlessBack">Frame-section connector thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="borderlessBack" type="number" value="3.2" min="3.2" max="5" step="0.2"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="borderlessStandAngle">Stand tilt <span class="labelunit">(deg)</span></label><div class="inputunit"><input id="borderlessStandAngle" type="number" value="12" min="8" max="15" step="1"><span aria-hidden="true">deg</span></div></div><div class="field"><label for="borderlessWall">Rear wall thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="borderlessWall" type="number" value="1.2" min="0.8" max="2.4" step="0.1"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="borderlessBase">Rear base thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="borderlessBase" type="number" value="1.6" min="0.8" max="3.2" step="0.2"><span aria-hidden="true">mm</span></div></div><label class="checkline" id="frameSpringsGroup"><input id="frameSpringsEnabled" type="checkbox" checked>Enable frame springs (rear printed face)</label><p class="hint" id="frameSpringsHelp">Enabled: the rear perimeter has spring relief slots for easier front insertion. Disabled: a solid rear perimeter without these flexure slots. The front lip, mounting connections and stand remain unchanged. A solid perimeter can make panel insertion harder; print the fit test first.</p><div class="field"><label for="hangerThickness">Hanger total thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="hangerThickness" type="number" value="1.6" min="0.8" max="5" step="0.1"><span aria-hidden="true">mm</span></div></div><button id="matchHangerBase" type="button">Match hanger to rear base</button><p class="hint">Total receiver thickness, not added thickness. Matching the rear base removes the raised hanger pad. The stand hooks follow this value. Frame-section joints remain independent.</p><label class="checkline"><input id="matchEaselBase" type="checkbox" checked>Match easel body to rear base</label><div class="field"><label for="easelThickness">Easel body web thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="easelThickness" type="number" value="1.6" min="0.8" max="3.2" step="0.2"><span>mm</span></div><p class="hint">Only the broad web follows this thickness. Perimeter, cross brace, foot edge, head and latch retain 3.2 mm reinforcement. Thin settings are not load-rated.</p></div><div class="field"><label for="sacrificialTabThickness">Sacrificial tab thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="sacrificialTabThickness" type="number" value="0.4" min="0.2" max="1" step="0.1"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="sacrificialTabWidth">Sacrificial tab width <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="sacrificialTabWidth" type="number" value="0.8" min="0.4" max="2" step="0.1"><span aria-hidden="true">mm</span></div></div><p class="hint">Tab thickness is perpendicular to the build plate. Choose a multiple of your layer height; 0.4 mm is two 0.2 mm layers. Width changes only the breakaway bridges, not the spring.</p><div class="field"><label for="borderlessCorner">Corner lip relief length <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="borderlessCorner" type="number" value="12" min="4" max="30" step="1"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="latchArm">Latch arm thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="latchArm" type="number" value="1.8" min="1.2" max="2.4" step="0.1"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="latchEngagement">Latch engagement depth <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="latchEngagement" type="number" value="1.6" min="1" max="2" step="0.1"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="latchSpringBias">Latch spring bias <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="latchSpringBias" type="number" value="0.50" min="0" max="0.60" step="0.05"><span aria-hidden="true">mm</span></div></div><p class="settingsnote">The thin rear base keeps local frame-joint pads. Shared hanger thickness is independent, and the matching stand follows it. Corner relief removes only the retaining lip. Reprint both receiver and stand after a mechanical change. Spring bias changes the free arm-tip offset toward the receiver, not a block. Zero is straight. Start with the mounting fit test.</p><p id="borderlessHint" class="settingsnote">Continuous retaining border with a common front plane. The frame prints rear-face-down. Test the closed-border coupon before the full frame.</p></div><div class="row" id="legacyBezelFields"><div class="field"><label for="b">Bezel width <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="b" type="number" min="10" max="32" step="0.5" value="12" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Full visible border width.</p></div><div class="field"><label for="ov">Artwork overlap <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="ov" type="number" min="0.5" max="5" step="0.1" value="2" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Artwork covered at each edge.</p></div></div><div class="settingsnote" id="legacyBezelNote">A wider bezel does not cover more artwork unless you also increase the overlap.</div><div class="faceplatesettings" id="legacyFaceplateFields"><div class="field"><label for="faceplateStyle">Optional joint faceplates</label><select id="faceplateStyle"><option value="none" selected>None</option><option value="plain">Plain</option><option value="chamfered">Clipped corners</option><option value="stepped">Stepped edge</option></select><p id="faceplateHint" class="hint">For the original slotted frame only.</p></div><div class="field" id="faceplateFitGroup" hidden><label for="faceplateFit">Faceplate peg grip <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="faceplateFit" type="number" min="0" max="0.20" step="0.02" value="0.10"><span aria-hidden="true">mm</span></div><p class="hint">Total elastic interference across each split peg. Start with the fit test.</p></div></div><div class="field"><label for="displayOrientation">Display orientation</label><select id="displayOrientation"><option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option></select><p id="mountOrientationHint" class="hint">Move the same feet between the two socket pairs to change orientation. Both hanger directions are included.</p></div><div class="field"><label for="standType">Shelf stand</label><select id="standType"><option value="none">None - wall display</option><option value="rigid" selected>Rigid rear supports</option><option value="fold">Fold-flat rear supports</option><option value="breakaway" hidden disabled>Integrated breakaway easel</option></select><p id="standHint" class="hint">Two rear supports. The frame rests directly on the shelf.</p></div><div id="foldSettings" hidden><label for="standHinge">Flexible fold thickness <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="standHinge" type="number" min="0.25" max="0.60" step="0.05" value="0.40"><span aria-hidden="true">mm</span></div><p class="hint">Print a fold test with your intended filament and layer height.</p></div><p class="hint">Use the rear keyholes for wall mounting or select a shelf stand.</p><details class="fittuning"><summary>Frame fit adjustments</summary><div class="innerstack"><div class="field"><label for="pc">Panel clearance per edge <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="pc" type="number" min="0.2" max="0.75" step="0.05" value="0.35" inputmode="decimal"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="kc">Frame-joint clearance <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="kc" type="number" min="0.04" max="0.35" step="0.01" value="0.16" inputmode="decimal"><span aria-hidden="true">mm</span></div></div><div class="field" id="retainerClearanceGroup"><label for="retainerClearance">Retaining-clip clearance <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="retainerClearance" type="number" min="0.05" max="0.30" step="0.05" value="0.10" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Clearance at the panel edge beneath the retaining clips. Lower values reduce play. Print a retainer test after adjusting.</p></div><div class="field" id="frameRampClearanceGroup"><label for="frameRampClearance">Connector underside clearance <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="frameRampClearance" type="number" min="0.15" max="0.45" step="0.05" value="0.40" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Vertical clearance between the connector ramps. Increase if the underside binds. Side fit is controlled by Frame-joint clearance. Export both mating parts after adjusting.</p></div><div class="field" id="frameBaseReliefGroup"><label for="frameBaseRelief">Ramp base relief <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="frameBaseRelief" type="number" min="0" max="0.30" step="0.05" value="0.25" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Extra clearance under the ramp near its base. Increase if the joint binds near full seating. The connector length and locking catch stay fixed. Export both mating parts after adjusting.</p></div><div class="field" id="jointGripGroup"><label for="jointGrip">Frame joint seating grip <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="jointGrip" type="number" min="0" max=".12" step=".005" value="0" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">Per-side compression at the seating ribs. Test before increasing; do not force a binding joint.</p></div><div class="field"><label for="rg">Clearance behind panel <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="rg" type="number" min="0.1" max="0.6" step="0.05" value="0.2" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div></details></div>
-<div id="settingsPrinter" class="settingspanel" role="tabpanel" aria-labelledby="tabPrinter" hidden><h2 class="settingsheading">Printer bed &amp; margins</h2><div id="sectionSettings" hidden><div class="field"><label for="sectionMode">Frame sections</label><select id="sectionMode"><option value="auto">Automatic - fewest valid sections</option><option value="1">One piece</option><option value="2">Two pieces</option><option value="4">Four pieces - 2 x 2</option></select></div><div class="field"><label for="twoPartDirection">Two-piece split direction</label><select id="twoPartDirection"><option value="auto">Automatic</option><option value="horizontal">Horizontal seam</option><option value="vertical">Vertical seam</option></select><p class="hint">Available for every frame style. Manual choices never silently change the frame count. Projection, joints and reserved areas are checked. UV panel splitting remains independent.</p></div></div><div class="field"><label for="bedPreset">Bed size</label><select id="bedPreset"><option value="180,180">180 x 180 mm</option><option value="220,220">220 x 220 mm</option><option value="256,256" selected>256 x 256 mm</option><option value="300,300">300 x 300 mm</option><option value="350,350">350 x 350 mm</option><option value="360,360">360 x 360 mm</option><option value="custom">Custom / rectangular bed</option></select></div><div class="row"><div class="field"><label for="bedX">Width X <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="bedX" type="number" min="100" max="1200" step="1" value="256" inputmode="decimal"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="bedY">Depth Y <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="bedY" type="number" min="100" max="1200" step="1" value="256" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div><div id="uniformMargin"><div class="field"><label for="margin">Margin on each edge <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="margin" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div><label class="checkline"><input id="customMargins" type="checkbox">Different margins on each edge</label><div id="individualMargins" class="innerstack" hidden><div class="row"><div class="field"><label for="marginLeft">Left <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="marginLeft" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="marginRight">Right <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="marginRight" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div><div class="row"><div class="field"><label for="marginFront">Front <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="marginFront" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div><div class="field"><label for="marginBack">Back <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="marginBack" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div></div><div class="field"><label for="platePackaging">3MF export</label><select id="platePackaging"><option value="portable">Separate plates - current settings</option><option value="project" selected>Multi-plate - saved settings</option></select><p id="platePackagingHint" class="hint">Multi-plate exports use the saved printer, process and filament settings from the selected base project.</p></div><p id="platePackagingNotice" class="settingsnote" role="status" hidden></p><div id="bambuTemplateGroup" class="field" hidden><label for="bambuTemplateFile">Bambu Studio settings project (.3mf)</label><input id="bambuTemplateFile" type="file" accept=".3mf"><p class="hint">Default.3mf is included. To use different settings, save a project in Bambu Studio and select it here. Its printer bed and profiles will be used for multi-plate exports.</p><p id="bambuTemplateStatus" class="note" role="status">Default.3mf</p><button id="resetBambuTemplate" type="button" disabled>Use Default.3mf</button></div><details class="fittuning"><summary>Reserved areas and brim clearance</summary><div class="field"><label for="bedSafetyProfile">Bed protection</label><select id="bedSafetyProfile"><option value="auto" selected>Automatic - saved printer project</option><option value="x1c">X1 Carbon - protected 256 mm bed</option><option value="custom">Custom - imported zones and manual reserves</option></select></div><div class="field"><label for="reservedFront">Front calibration / priming strip (mm)</label><input id="reservedFront" type="number" min="0" max="80" step="1" value="20"></div><div class="field"><label for="exclusionClearance">Clearance around reserved zones (mm)</label><input id="exclusionClearance" type="number" min="1" max="10" step="0.5" value="2"></div><div class="field"><label for="extraBrim">Extra brim / skirt allowance per part (mm)</label><input id="extraBrim" type="number" min="0" max="30" step="0.5" value="0"></div><p class="hint">Saved brim settings are included automatically. Extra allowance can increase, but never reduce, that reserve. X1C cutter and calibration reserves cannot be disabled by reducing outer margins.</p></details><p id="bedSafetyStatus" class="settingsnote" role="status"></p><div class="field"><label for="partSpacing">Spacing between parts <span class="labelunit">(mm)</span></label><div class="inputunit"><input id="partSpacing" type="number" min="0" max="30" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div><p class="hint">For arranged 3MF plates. Saved brim widths and reserved printer areas are included automatically. Larger values add part spacing.</p></div><div id="usableArea" class="bedresult">Area before reserves: 250 x 250 mm</div><p class="hint">Reserved zones and brim clearance are shown in Print plates and enforced on all arranged exports. Parts rotate in the bed plane only; their print face stays down.</p></div>
-</div><div class="sidebarfooter"><div id="err" class="error" role="alert"></div><div id="stats" class="summary" aria-live="polite"></div><div class="formatrow"><label for="exportFormat">File format</label><select id="exportFormat"><option value="step" selected>STEP CAD (.step)</option><option value="stl">STL print files (.stl)</option><option value="3mf">Arranged plates / project (.3mf)</option></select></div><p id="plateExportNotice" role="status" hidden></p><button class="primary" id="download" disabled>Download print files</button><div class="footerbuttons"><button id="fitTest" disabled>Fit test files</button><button id="moreExports" type="button">Export options</button></div><button id="openPrintPlates" class="platequick" type="button">Print plates</button><p id="plateSummary" class="plate-summary">Complete model sets include the selected 3MF export.</p><div id="downloadNotice" class="downloadnotice" role="status"></div></div></section>
+</div>
+<div id="settingsFrame" class="settingspanel" role="tabpanel" aria-labelledby="tabFrame" hidden>
+<div id="borderlessSettings" class="cardstack" hidden>
+<section class="card">
+<h2 class="cardtitle">Border and rear base</h2>
+<div class="field">
+<label for="borderlessRim">Outer rim width <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="borderlessRim" type="number" value="1.2" min="1" max="2.4" step="0.1"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="borderlessOverlap">Retaining edge overlap <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="borderlessOverlap" type="number" value="0.25" min="0.2" max="0.6" step="0.05"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="borderlessBack">Frame-section connector thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="borderlessBack" type="number" value="3.2" min="3.2" max="5" step="0.2"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="borderlessWall">Rear wall thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="borderlessWall" type="number" value="1.2" min="0.8" max="2.4" step="0.1"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="borderlessBase">Rear base thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="borderlessBase" type="number" value="1.6" min="0.8" max="3.2" step="0.2"><span aria-hidden="true">mm</span></div></div>
+<label class="checkline" id="frameSpringsGroup"><input id="frameSpringsEnabled" type="checkbox" checked>Enable frame springs (rear printed face)</label>
+<p class="hint" id="frameSpringsHelp">Enabled: the rear perimeter has spring relief slots for easier front insertion. Disabled: a solid rear perimeter without these flexure slots. The front lip, mounting connections and stand remain unchanged. A solid perimeter can make panel insertion harder; print the fit test first.</p>
+<p id="borderlessHint" class="settingsnote">Continuous retaining border with a common front plane. The frame prints rear-face-down. Test the closed-border coupon before the full frame.</p>
+</section>
+<section class="card">
+<h2 class="cardtitle">Hanger and easel</h2>
+<div class="field">
+<label for="borderlessStandAngle">Stand tilt <span class="labelunit">(deg)</span></label>
+<div class="inputunit"><input id="borderlessStandAngle" type="number" value="12" min="8" max="15" step="1"><span aria-hidden="true">deg</span></div></div>
+<div class="field">
+<label for="hangerThickness">Hanger total thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="hangerThickness" type="number" value="1.6" min="0.8" max="5" step="0.1"><span aria-hidden="true">mm</span></div></div>
+<button id="matchHangerBase" type="button" class="small">Match hanger to rear base</button>
+<p class="hint">Total receiver thickness, not added thickness. Matching the rear base removes the raised hanger pad. The stand hooks follow this value. Frame-section joints remain independent.</p>
+<label class="checkline"><input id="matchEaselBase" type="checkbox" checked>Match easel body to rear base</label>
+<div class="field">
+<label for="easelThickness">Easel body web thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="easelThickness" type="number" value="1.6" min="0.8" max="3.2" step="0.2"><span>mm</span></div>
+<p class="hint keep">Only the broad web follows this thickness. Perimeter, cross brace, foot edge, head and latch retain 3.2 mm reinforcement. Thin settings are not load-rated.</p></div>
+<div class="field">
+<label for="sacrificialTabThickness">Sacrificial tab thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="sacrificialTabThickness" type="number" value="0.4" min="0.2" max="1" step="0.1"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="sacrificialTabWidth">Sacrificial tab width <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="sacrificialTabWidth" type="number" value="0.8" min="0.4" max="2" step="0.1"><span aria-hidden="true">mm</span></div></div>
+<p class="hint">Tab thickness is perpendicular to the build plate. Choose a multiple of your layer height; 0.4 mm is two 0.2 mm layers. Width changes only the breakaway bridges, not the spring.</p>
+</section>
+<section class="card">
+<h2 class="cardtitle">Corners and latch</h2>
+<div class="field">
+<label for="borderlessCorner">Corner lip relief length <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="borderlessCorner" type="number" value="12" min="4" max="30" step="1"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="latchArm">Latch arm thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="latchArm" type="number" value="1.8" min="1.2" max="2.4" step="0.1"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="latchEngagement">Latch engagement depth <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="latchEngagement" type="number" value="1.6" min="1" max="2" step="0.1"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="latchSpringBias">Latch spring bias <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="latchSpringBias" type="number" value="0.50" min="0" max="0.60" step="0.05"><span aria-hidden="true">mm</span></div></div>
+<p class="settingsnote">The thin rear base keeps local frame-joint pads. Shared hanger thickness is independent, and the matching stand follows it. Corner relief removes only the retaining lip. Reprint both receiver and stand after a mechanical change. Spring bias changes the free arm-tip offset toward the receiver, not a block. Zero is straight. Start with the mounting fit test.</p>
+</section>
+</div>
+<section class="card">
+<h2 class="cardtitle">Frame border</h2>
+<div class="row" id="legacyBezelFields">
+<div class="field">
+<label for="b">Bezel width <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="b" type="number" min="10" max="32" step="0.5" value="12" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Full visible border width.</p></div>
+<div class="field">
+<label for="ov">Artwork overlap <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="ov" type="number" min="0.5" max="5" step="0.1" value="2" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Artwork covered at each edge.</p></div></div>
+<div class="settingsnote" id="legacyBezelNote">A wider bezel does not cover more artwork unless you also increase the overlap.</div>
+<div class="faceplatesettings" id="legacyFaceplateFields">
+<div class="field">
+<label for="faceplateStyle">Optional joint faceplates</label>
+<select id="faceplateStyle" data-segmented data-short="none=None;plain=Plain;chamfered=Clipped;stepped=Stepped"><option value="none" selected>None</option><option value="plain">Plain</option><option value="chamfered">Clipped corners</option><option value="stepped">Stepped edge</option></select>
+<p id="faceplateHint" class="hint">For the original slotted frame only.</p></div>
+<div class="field" id="faceplateFitGroup" hidden>
+<label for="faceplateFit">Faceplate peg grip <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="faceplateFit" type="number" min="0" max="0.20" step="0.02" value="0.10"><span aria-hidden="true">mm</span></div>
+<p class="hint">Total elastic interference across each split peg. Start with the fit test.</p></div></div>
+</section>
+<section class="card">
+<h2 class="cardtitle">Display and stand</h2>
+<div class="field">
+<label for="displayOrientation">Display orientation</label>
+<select id="displayOrientation" data-segmented><option value="portrait" selected>Portrait</option><option value="landscape">Landscape</option></select>
+<p id="mountOrientationHint" class="hint">Move the same feet between the two socket pairs to change orientation. Both hanger directions are included.</p></div>
+<div class="field">
+<label for="standType">Shelf stand</label>
+<select id="standType" data-segmented data-short="none=None;rigid=Rigid;fold=Fold-flat;breakaway=Breakaway easel"><option value="none">None - wall display</option><option value="rigid" selected>Rigid rear supports</option><option value="fold">Fold-flat rear supports</option><option value="breakaway" hidden disabled>Integrated breakaway easel</option></select>
+<p id="standHint" class="hint">Two rear supports. The frame rests directly on the shelf.</p></div>
+<div id="foldSettings" class="field" hidden>
+<label for="standHinge">Flexible fold thickness <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="standHinge" type="number" min="0.25" max="0.60" step="0.05" value="0.40"><span aria-hidden="true">mm</span></div>
+<p class="hint">Print a fold test with your intended filament and layer height.</p></div>
+<p class="hint">Use the rear keyholes for wall mounting or select a shelf stand.</p>
+</section>
+<details class="fittuning card">
+<summary>Frame fit adjustments</summary>
+<div class="detailscontent">
+<div class="field">
+<label for="pc">Panel clearance per edge <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="pc" type="number" min="0.2" max="0.75" step="0.05" value="0.35" inputmode="decimal"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="kc">Frame-joint clearance <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="kc" type="number" min="0.04" max="0.35" step="0.01" value="0.16" inputmode="decimal"><span aria-hidden="true">mm</span></div></div>
+<div class="field" id="retainerClearanceGroup">
+<label for="retainerClearance">Retaining-clip clearance <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="retainerClearance" type="number" min="0.05" max="0.30" step="0.05" value="0.10" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Clearance at the panel edge beneath the retaining clips. Lower values reduce play. Print a retainer test after adjusting.</p></div>
+<div class="field" id="frameRampClearanceGroup">
+<label for="frameRampClearance">Connector underside clearance <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="frameRampClearance" type="number" min="0.15" max="0.45" step="0.05" value="0.40" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Vertical clearance between the connector ramps. Increase if the underside binds. Side fit is controlled by Frame-joint clearance. Export both mating parts after adjusting.</p></div>
+<div class="field" id="frameBaseReliefGroup">
+<label for="frameBaseRelief">Ramp base relief <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="frameBaseRelief" type="number" min="0" max="0.30" step="0.05" value="0.25" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Extra clearance under the ramp near its base. Increase if the joint binds near full seating. The connector length and locking catch stay fixed. Export both mating parts after adjusting.</p></div>
+<div class="field" id="jointGripGroup">
+<label for="jointGrip">Frame joint seating grip <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="jointGrip" type="number" min="0" max=".12" step=".005" value="0" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">Per-side compression at the seating ribs. Test before increasing; do not force a binding joint.</p></div>
+<div class="field">
+<label for="rg">Clearance behind panel <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="rg" type="number" min="0.1" max="0.6" step="0.05" value="0.2" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div></details>
+</div>
+<div id="settingsPrinter" class="settingspanel" role="tabpanel" aria-labelledby="tabPrinter" hidden>
+<section id="sectionSettings" class="card" hidden>
+<h2 class="cardtitle">Frame sections</h2>
+<div class="field">
+<label for="sectionMode">Frame sections</label>
+<select id="sectionMode" data-segmented data-short="auto=Auto;1=1;2=2;4=4 (2 x 2)"><option value="auto">Automatic - fewest valid sections</option><option value="1">One piece</option><option value="2">Two pieces</option><option value="4">Four pieces - 2 x 2</option></select></div>
+<div class="field">
+<label for="twoPartDirection">Two-piece split direction</label>
+<select id="twoPartDirection" data-segmented data-short="auto=Auto;horizontal=Horizontal;vertical=Vertical"><option value="auto">Automatic</option><option value="horizontal">Horizontal seam</option><option value="vertical">Vertical seam</option></select>
+<p class="hint keep">Available for every frame style. Manual choices never silently change the frame count. Projection, joints and reserved areas are checked. UV panel splitting remains independent.</p></div></section>
+<section class="card">
+<h2 class="cardtitle">Printer bed &amp; margins</h2>
+<div class="field">
+<label for="bedPreset">Bed size</label>
+<select id="bedPreset"><option value="180,180">180 x 180 mm</option><option value="220,220">220 x 220 mm</option><option value="256,256" selected>256 x 256 mm</option><option value="300,300">300 x 300 mm</option><option value="350,350">350 x 350 mm</option><option value="360,360">360 x 360 mm</option><option value="custom">Custom / rectangular bed</option></select></div>
+<div class="row">
+<div class="field">
+<label for="bedX">Width X <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="bedX" type="number" min="100" max="1200" step="1" value="256" inputmode="decimal"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="bedY">Depth Y <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="bedY" type="number" min="100" max="1200" step="1" value="256" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div>
+<div id="uniformMargin">
+<div class="field">
+<label for="margin">Margin on each edge <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="margin" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div>
+<label class="checkline"><input id="customMargins" type="checkbox">Different margins on each edge</label>
+<div id="individualMargins" class="innerstack" hidden>
+<div class="row">
+<div class="field">
+<label for="marginLeft">Left <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="marginLeft" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="marginRight">Right <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="marginRight" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div>
+<div class="row">
+<div class="field">
+<label for="marginFront">Front <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="marginFront" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="marginBack">Back <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="marginBack" type="number" min="0" max="250" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div></div></div></div>
+<div id="usableArea" class="bedresult">Area before reserves: 250 x 250 mm</div>
+<p id="bedSafetyStatus" class="settingsnote" role="status"></p>
+</section>
+<section class="card">
+<h2 class="cardtitle">Print plates</h2>
+<div class="field">
+<label for="platePackaging">3MF export</label>
+<select id="platePackaging" data-segmented data-short="portable=Separate plates;project=Multi-plate project"><option value="portable">Separate plates - current settings</option><option value="project" selected>Multi-plate - saved settings</option></select>
+<p id="platePackagingHint" class="hint">Multi-plate exports use the saved printer, process and filament settings from the selected base project.</p></div>
+<p id="platePackagingNotice" class="settingsnote" role="status" hidden></p>
+<div id="bambuTemplateGroup" class="field" hidden>
+<label for="bambuTemplateFile">Bambu Studio settings project (.3mf)</label><input id="bambuTemplateFile" type="file" accept=".3mf">
+<p class="hint keep">Default.3mf is included. To use different settings, save a project in Bambu Studio and select it here. Its printer bed and profiles will be used for multi-plate exports.</p>
+<p id="bambuTemplateStatus" class="note" role="status">Default.3mf</p>
+<button id="resetBambuTemplate" type="button" class="small" disabled>Use Default.3mf</button></div>
+<div class="field">
+<label for="partSpacing">Spacing between parts <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="partSpacing" type="number" min="0" max="30" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<p class="hint">For arranged 3MF plates. Saved brim widths and reserved printer areas are included automatically. Larger values add part spacing.</p></div>
+<p class="hint">Reserved zones and brim clearance are shown in Print plates and enforced on all arranged exports. Parts rotate in the bed plane only; their print face stays down.</p>
+</section>
+<details class="fittuning card">
+<summary>Reserved areas and brim clearance</summary>
+<div class="detailscontent">
+<div class="field">
+<label for="bedSafetyProfile">Bed protection</label>
+<select id="bedSafetyProfile" data-segmented data-short="auto=Automatic;x1c=X1 Carbon;custom=Custom"><option value="auto" selected>Automatic - saved printer project</option><option value="x1c">X1 Carbon - protected 256 mm bed</option><option value="custom">Custom - imported zones and manual reserves</option></select></div>
+<div class="field">
+<label for="reservedFront">Front calibration / priming strip <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="reservedFront" type="number" min="0" max="80" step="1" value="20"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="exclusionClearance">Clearance around reserved zones <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="exclusionClearance" type="number" min="1" max="10" step="0.5" value="2"><span aria-hidden="true">mm</span></div></div>
+<div class="field">
+<label for="extraBrim">Extra brim / skirt allowance per part <span class="labelunit">(mm)</span></label>
+<div class="inputunit"><input id="extraBrim" type="number" min="0" max="30" step="0.5" value="0"><span aria-hidden="true">mm</span></div></div>
+<p class="settingsnote">Saved brim settings are included automatically. Extra allowance can increase, but never reduce, that reserve. X1C cutter and calibration reserves cannot be disabled by reducing outer margins.</p></div></details>
+</div>
+</div>
+<div class="sidebarfooter">
+<div id="err" class="error" role="alert"></div>
+<div id="stats" class="summary" aria-live="polite"></div>
+<div class="formatrow">
+<label for="exportFormat">File format</label>
+<select id="exportFormat" data-segmented data-short="step=STEP;stl=STL;3mf=3MF"><option value="step" selected>STEP CAD (.step)</option><option value="stl">STL print files (.stl)</option><option value="3mf">Arranged plates / project (.3mf)</option></select></div>
+<p id="plateExportNotice" role="status" hidden></p>
+<button class="primary" id="download" disabled>Download print files</button>
+<div class="footerbuttons">
+<button id="fitTest" disabled>Fit test files</button>
+<button id="moreExports" type="button">Export options</button>
+<button id="openPrintPlates" class="platequick" type="button">Print plates</button></div>
+<p id="plateSummary" class="plate-summary">Complete model sets include the selected 3MF export.</p>
+<div id="downloadNotice" class="downloadnotice" role="status"></div></div></section>
 <div id="sidebarResize" class="splitter splitter-column" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="settingsSidebar" aria-label="Resize settings sidebar" aria-describedby="panelResizeHelp" aria-valuemin="272" aria-valuemax="640" aria-valuenow="326" title="Drag left or right to resize settings. Double-click to reset."></div>
 <section class="stage" id="previewStage" aria-label="Preview and output"><section class="viewercard" id="viewerCard"><div id="viewerHome"><div id="viewerPane" class="viewerpane" role="region" aria-labelledby="viewerTitle">
 <div class="viewerhead"><div class="viewertitlebar"><div class="viewertitle"><h2 id="viewerTitle">3D preview</h2><span id="previewStatus" class="previewstatus" data-state="updating" role="status">Updating</span></div><div class="windowactions"><button id="expandViewer" type="button" aria-expanded="false" title="Expand the 3D viewer">Expand</button><button id="detachViewer" type="button" title="Move the live viewer to a separate window">Detach</button></div></div><small id="viewerSize" aria-live="polite">Building model...</small><div id="viewerMessage" class="viewermessage" role="status" hidden></div></div>
@@ -113,6 +796,8 @@ body.viewer-expanded .splitter{visibility:hidden}
 </div></section></div>
 </div></section></section></main>
 <p id="panelResizeHelp" class="visually-hidden">Drag a divider to resize its panel. Use the arrow keys for small adjustments, or hold Shift for larger steps. Home and End set the minimum and maximum. Double-click or press Enter to reset that panel. Escape cancels a drag. On narrow screens, the details divider is below the panel.</p>
+<dialog class="dialog" id="appDialog" aria-labelledby="dlgTitle"><div class="dlg-head"><h2 id="dlgTitle"></h2><p id="dlgSubtitle" hidden></p></div><div class="dlg-body" id="dlgBody"></div><div class="dlg-actions" id="dlgActions"></div></dialog>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 <script id="frameGeometrySource">
 /*
 Copyright (c) 2011 Evan Wallace (http://madebyevan.com/)
@@ -3365,6 +4050,14 @@ let program=null,meshes=[],softCtx=null,activeMode='rotate',drag=null;
 const pointers=new Map();
 const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
 const colors={frameKey:[88,137,148],faceplate:[176,146,105],frame:[55,65,73],clip:[106,121,133],key:[209,145,60],panel:[214,202,181],panelKey:[71,132,147],foot:[55,65,73],spacer:[106,121,133]};
+// Screen colors follow the app theme (3.52). Exported files never use these.
+const darkColors={frame:[124,136,150],foot:[124,136,150],clip:[156,168,180],spacer:[156,168,180]};
+let viewBackground=[233,235,240],darkView=false;
+function readViewTheme(){
+  try{const d=canvas.ownerDocument,v=(d.defaultView||window).getComputedStyle(d.documentElement).getPropertyValue('--view').trim(),m=/^#([0-9a-f]{6})$/i.exec(v);
+    if(m){const n=parseInt(m[1],16);viewBackground=[n>>16&255,n>>8&255,n&255];darkView=viewBackground[0]+viewBackground[1]+viewBackground[2]<300;}}catch(_){}
+}
+function meshColor(type){return (darkView&&darkColors[type])||colors[type]||colors.frame;}
 canvas.dataset.renderer=gl?'webgl':'software-depth-buffer';
 function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
 if(gl){
@@ -3464,11 +4157,11 @@ function paintSoftware(){
   const r=canvas.getBoundingClientRect(),W=Math.max(1,Math.round(r.width)),H=Math.max(1,Math.round(r.height));
   if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;
   const image=softCtx.createImageData(W,H),pixels=image.data,depth=new Float32Array(W*H);depth.fill(Infinity);
-  for(let i=0;i<pixels.length;i+=4){pixels[i]=232;pixels[i+1]=237;pixels[i+2]=240;pixels[i+3]=255;}
+  for(let i=0;i<pixels.length;i+=4){pixels[i]=viewBackground[0];pixels[i+1]=viewBackground[1];pixels[i+2]=viewBackground[2];pixels[i+3]=255;}
   const scale=baseScale*zoom,perspective=projection==='perspective';
   for(const obj of SCENE){
     if(!visible(obj))continue;
-    const vertices=obj.vertices.map(p=>{const q=turn(p.map((v,a)=>v-sceneCenter[a])),factor=perspective?cameraDistance/(cameraDistance+q[2]):1;return [W/2+q[0]*scale*factor+panX,H/2-q[1]*scale*factor+panY,perspective?-1/(cameraDistance+q[2]):q[2]];}),base=colors[obj.type]||colors.frame;
+    const vertices=obj.vertices.map(p=>{const q=turn(p.map((v,a)=>v-sceneCenter[a])),factor=perspective?cameraDistance/(cameraDistance+q[2]):1;return [W/2+q[0]*scale*factor+panX,H/2-q[1]*scale*factor+panY,perspective?-1/(cameraDistance+q[2]):q[2]];}),base=meshColor(obj.type);
     for(let fi=0;fi<obj.faces.length;fi++){
       const f=obj.faces[fi],a=vertices[f[0]],b=vertices[f[1]],c=vertices[f[2]],den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<1e-7)continue;
       const xmin=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),xmax=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),ymin=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),ymax=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));if(xmin>xmax||ymin>ymax)continue;
@@ -3486,11 +4179,11 @@ function paint(){
   raf=0;rafWindow=null;if(!gl){paintSoftware();return;}
   const r=canvas.getBoundingClientRect(),dpr=Math.min((canvas.ownerDocument.defaultView||window).devicePixelRatio||1,2),W=Math.max(1,r.width),H=Math.max(1,r.height);
   const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
-  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.91,.93,.94,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(viewBackground[0]/255,viewBackground[1]/255,viewBackground[2]/255,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
   const scale=baseScale*zoom;gl.uniform4f(locations.uRot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
   gl.uniform2f(locations.uScale,2*scale/W,2*scale/H);gl.uniform2f(locations.uPan,2*panX/W,-2*panY/H);gl.uniform3f(locations.uCenter,...sceneCenter);gl.uniform1f(locations.uDepth,depthRange);gl.uniform3f(locations.uCamera,cameraDistance,cameraNear,cameraFar);gl.uniform1f(locations.uPerspective,projection==='perspective'?1:0);
   gl.enableVertexAttribArray(attributes.position);gl.enableVertexAttribArray(attributes.normal);
-  for(const m of meshes){if(!visible(m))continue;const c=colors[m.type]||colors.frame;gl.uniform3f(locations.uColor,c[0]/255,c[1]/255,c[2]/255);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.vertexAttribPointer(attributes.position,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(attributes.normal,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,m.count);}
+  for(const m of meshes){if(!visible(m))continue;const c=meshColor(m.type);gl.uniform3f(locations.uColor,c[0]/255,c[1]/255,c[2]/255);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.vertexAttribPointer(attributes.position,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(attributes.normal,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,m.count);}
 }
 function cancelViewerFrame(){if(raf&&rafWindow)rafWindow.cancelAnimationFrame(raf);raf=0;rafWindow=null;}
 function redraw(){if(!raf){rafWindow=canvas.ownerDocument.defaultView||window;raf=rafWindow.requestAnimationFrame(paint);}}
@@ -3564,6 +4257,7 @@ function observeViewport(){
 observeViewport();
 selectMode('rotate');selectProjection('orthographic');update();
 // Read-only diagnostics for support and regression testing.
+readViewTheme();window.addEventListener('frame-theme-change',()=>{readViewTheme();redraw();});
 window.CanvasFrameViewer=Object.freeze({version:'3.51.0',geometryVersion:'3.51.0',getState:()=>({viewerLocation:canvas.ownerDocument===document?($('viewerPane').classList.contains('is-expanded')?'expanded':'embedded'):'detached',yaw,pitch,zoom,panX,panY,mode:activeMode,projection,cameraDistance,cameraNear,cameraFar,renderer:canvas.dataset.renderer,previewEngine:canvas.dataset.previewEngine,status:canvas.dataset.previewStatus,params:lastPreview?{...lastPreview}:null,parts:SCENE.length,triangles:SCENE.reduce((n,o)=>n+o.faces.length,0),center:[...sceneCenter],baseScale,frameParts:MODEL?MODEL.params.count:0,stlBounds:RAW.map(p=>({name:p.name,size:p.printBounds.size,rotation:p.rotation})),inspected:$('partSelect').value,explode:Number($('explode').value),loading:isLoading}),getModel:()=>MODEL,getMeshes:()=>RAW.map(p=>({name:p.name,type:p.type,mesh:p.mesh,bounds:p.bounds,printMesh:p.printMesh,printBounds:p.printBounds,rotation:p.rotation})),getScene:()=>SCENE.map(p=>({name:p.name,type:p.type,vertices:p.vertices,faces:p.faces}))});
 
 /* V3.1: expand or detach the existing live viewer without copying geometry.
@@ -3575,6 +4269,9 @@ window.CanvasFrameViewer=Object.freeze({version:'3.51.0',geometryVersion:'3.51.0
  let popup=null,closedWatch=0,expanded=false,returning=false,mainClosing=false;
  let modalOutside=[],previousFocus=null;
  const focusOptions={preventScroll:true};
+ // The detached window uses the builder's theme and follows later changes.
+ function themeOf(){return document.documentElement.getAttribute('data-theme')||'system';}
+ window.addEventListener('frame-theme-change',()=>{try{if(popup&&!popup.closed)popup.document.documentElement.setAttribute('data-theme',themeOf());}catch(_){}});
  function message(text=''){$('viewerMessage').textContent=text;$('viewerMessage').hidden=!text;}
  function clearGesture(){
   for(const id of pointers.keys()){try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch(_){}}
@@ -3629,6 +4326,7 @@ window.CanvasFrameViewer=Object.freeze({version:'3.51.0',geometryVersion:'3.51.0
    const meta=d.createElement('meta');meta.name='viewport';meta.content='width=device-width,initial-scale=1';d.head.appendChild(meta);
    for(const original of document.querySelectorAll('style')){const style=d.createElement('style');style.textContent=original.textContent;d.head.appendChild(style);}
    d.body.className='detached-viewer';
+   d.documentElement.setAttribute('data-theme',themeOf());
    if(expanded)setExpanded(false,false);
    cancelViewerFrame();clearGesture();popup=next;
    d.body.appendChild(pane);placeholder.hidden=false;
@@ -3833,6 +4531,343 @@ window.CanvasFrameViewer=Object.freeze({version:'3.51.0',geometryVersion:'3.51.0
    preferredSidebarWidth:preferredWidth,preferredDetailsHeight:preferredHeight,detailsOpen:open(),detailTab:selectedTab(),
    mobile:mobile.matches,storageAvailable,limits:{...limits},dragging:!!dragState})
  });
+})();
+
+</script>
+<script>
+// Frame Builder 3.52 interface shell: theme, segmented choices, parameter rows,
+// tips and themed dialogs in the same style as Cable Buddy Builder. It only
+// changes how the existing controls look and are operated. Every original
+// control keeps its id, value, default, limits and events, so model geometry
+// and exported files are unchanged.
+(()=>{
+'use strict';
+const doc=document,byId=id=>doc.getElementById(id);
+const THEME_KEY='frame-builder.theme',THEMES=['system','light','dark'],THEME_NAMES={system:'System',light:'Light',dark:'Dark'};
+const media=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+const settingsSections=[];
+let settingsDialogOpen=false;
+
+function el(tag,props,...children){
+ const node=doc.createElement(tag);
+ for(const [key,value] of Object.entries(props||{})){
+  if(value==null||value===false)continue;
+  if(key==='class')node.className=value;
+  else if(key==='text')node.textContent=value;
+  else if(key==='dataset')Object.assign(node.dataset,value);
+  else if(key.startsWith('on')&&typeof value==='function')node.addEventListener(key.slice(2),value);
+  else if(key in node&&!key.includes('-')&&key!=='role')node[key]=value;
+  else node.setAttribute(key,value===true?'':String(value));
+ }
+ for(const child of children.flat()){if(child==null||child===false)continue;node.append(child.nodeType?child:doc.createTextNode(String(child)));}
+ return node;
+}
+
+// ---------------------------------------------------------------- theme
+function storedTheme(){try{const t=localStorage.getItem(THEME_KEY);return THEMES.includes(t)?t:'system';}catch(_){return 'system';}}
+function currentTheme(){const t=doc.documentElement.getAttribute('data-theme');return THEMES.includes(t)?t:'system';}
+function isDark(theme=currentTheme()){return theme==='dark'||(theme==='system'&&!!media&&media.matches);}
+function applyTheme(theme,save){
+ if(!THEMES.includes(theme))theme='system';
+ doc.documentElement.setAttribute('data-theme',theme);
+ if(save){try{localStorage.setItem(THEME_KEY,theme);}catch(_){}}
+ const button=byId('themeButton');
+ if(button){const next=THEMES[(THEMES.indexOf(theme)+1)%THEMES.length];button.title='Theme: '+THEME_NAMES[theme]+'. Select for '+THEME_NAMES[next]+'.';button.setAttribute('aria-label',button.title);}
+ for(const group of doc.querySelectorAll('[data-theme-choice]'))syncChoiceGroup(group,theme);
+ window.dispatchEvent(new CustomEvent('frame-theme-change',{detail:{theme,dark:isDark(theme)}}));
+}
+function cycleTheme(){applyTheme(THEMES[(THEMES.indexOf(currentTheme())+1)%THEMES.length],true);}
+if(media){const onChange=()=>{if(currentTheme()==='system')applyTheme('system',false);};if(media.addEventListener)media.addEventListener('change',onChange);else if(media.addListener)media.addListener(onChange);}
+window.addEventListener('storage',e=>{if(e.key===THEME_KEY)applyTheme(storedTheme(),false);});
+
+// A small segmented group that is not tied to a select (theme choice in Settings).
+function choiceGroup(options,value,onPick,label){
+ const group=el('div',{class:'segmented',role:'radiogroup','aria-label':label});
+ for(const [key,text] of options){
+  group.append(el('button',{type:'button',role:'radio',dataset:{value:key},text,onclick:()=>{onPick(key);syncChoiceGroup(group,key);}}));
+ }
+ group.addEventListener('keydown',e=>moveInGroup(e,group,b=>b.click()));
+ syncChoiceGroup(group,value);
+ return group;
+}
+function syncChoiceGroup(group,value){for(const b of group.querySelectorAll('[role=radio]')){const on=b.dataset.value===value;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;}}
+function moveInGroup(e,group,activate){
+ const keys={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1};
+ if(!(e.key in keys)&&e.key!=='Home'&&e.key!=='End')return;
+ const items=[...group.querySelectorAll('[role=radio]')].filter(b=>!b.hidden&&!b.disabled);if(!items.length)return;
+ const index=Math.max(0,items.indexOf(doc.activeElement));
+ const target=e.key==='Home'?items[0]:e.key==='End'?items[items.length-1]:items[(index+keys[e.key]+items.length)%items.length];
+ e.preventDefault();target.focus();activate(target);
+}
+
+// ---------------------------------------------------------------- segmented selects
+const selectValue=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+const selectIndex=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
+function fire(node,type){node.dispatchEvent(new Event(type,{bubbles:true}));}
+function enhanceSelect(select){
+ if(select.dataset.enhanced)return;select.dataset.enhanced='1';
+ const short=Object.fromEntries((select.dataset.short||'').split(';').filter(Boolean).map(pair=>{const i=pair.indexOf('=');return [pair.slice(0,i),pair.slice(i+1)];}));
+ const group=el('div',{class:'segmented'+(select.dataset.segmented==='grid2'?' grid2':''),role:'radiogroup',dataset:{for:select.id}});
+ const label=doc.querySelector('label[for="'+select.id+'"]');
+ if(label){if(!label.id)label.id=select.id+'Label';group.setAttribute('aria-labelledby',label.id);label.addEventListener('click',e=>{e.preventDefault();const b=group.querySelector('[aria-checked=true]:not(:disabled)')||group.querySelector('button:not(:disabled):not([hidden])');if(b)b.focus();});}
+ const hint=select.parentElement&&[...select.parentElement.children].find(n=>n.matches('p.hint[id]'));
+ if(hint)group.setAttribute('aria-describedby',hint.id);
+ const buttons=[...select.options].map(option=>{
+  const text=short[option.value]||option.textContent;
+  const button=el('button',{type:'button',role:'radio',dataset:{value:option.value},text});
+  if(text!==option.textContent)button.dataset.tip=option.textContent;
+  button.addEventListener('click',()=>choose(option.value));
+  return button;
+ });
+ group.append(...buttons);
+ group.addEventListener('keydown',e=>moveInGroup(e,group,b=>choose(b.dataset.value)));
+ function choose(value){
+  const option=[...select.options].find(o=>o.value===value);if(!option||option.disabled||select.disabled)return;
+  if(selectValue.get.call(select)!==value){selectValue.set.call(select,value);sync();fire(select,'input');fire(select,'change');}
+  else sync();
+ }
+ function sync(){
+  const value=selectValue.get.call(select);let focusable=null;
+  buttons.forEach((button,i)=>{
+   const option=select.options[i];if(!option)return;
+   const on=option.value===value;
+   button.hidden=option.hidden;button.disabled=option.disabled||select.disabled;
+   button.setAttribute('aria-checked',String(on));button.tabIndex=-1;
+   if(on&&!button.disabled&&!button.hidden)focusable=button;
+  });
+  if(!focusable)focusable=buttons.find(b=>!b.hidden&&!b.disabled);
+  if(focusable)focusable.tabIndex=0;
+  group.setAttribute('aria-disabled',String(select.disabled));
+ }
+ Object.defineProperty(select,'value',{configurable:true,enumerable:true,get(){return selectValue.get.call(this);},set(v){selectValue.set.call(this,v);sync();}});
+ Object.defineProperty(select,'selectedIndex',{configurable:true,enumerable:true,get(){return selectIndex.get.call(this);},set(v){selectIndex.set.call(this,v);sync();}});
+ select.addEventListener('change',sync);
+ new MutationObserver(sync).observe(select,{subtree:true,attributes:true,attributeFilter:['disabled','hidden','selected']});
+ select.classList.add('enhanced-select');select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+ select.after(group);sync();
+ select.segmentedSync=sync;
+}
+
+// ---------------------------------------------------------------- number fields
+const inputValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+function num(v){const n=Number(v);return v===''||!Number.isFinite(n)?String(v):String(n);}
+function plainLabel(label){const copy=label.cloneNode(true);for(const n of copy.querySelectorAll('.labelunit,.tip'))n.remove();return copy.textContent.replace(/\s+/g,' ').trim();}
+function enhanceNumber(input){
+ const field=input.closest('.field'),box=input.closest('.inputunit');
+ if(!field||!box||field.dataset.enhanced)return;
+ const label=field.querySelector('label[for="'+input.id+'"]');if(!label)return;
+ field.dataset.enhanced='1';field.classList.add('param');
+ const name=plainLabel(label),unit=(box.querySelector('span')||{}).textContent||'';
+ const inRow=!!field.closest('.row'),noReset=inRow||input.hasAttribute('data-no-reset');
+ const head=el('div',{class:'paramhead'});label.replaceWith(head);head.append(label);
+ const hint=[...field.children].find(n=>n.matches('p.hint:not([id]):not(.keep)'));
+ if(hint){
+  hint.id=input.id+'Help';hint.classList.add('visually-hidden');
+  input.setAttribute('aria-describedby',[input.getAttribute('aria-describedby'),hint.id].filter(Boolean).join(' '));
+  head.append(tipButton(hint.textContent,name));
+ }
+ let reset=null;
+ if(!noReset){
+  reset=el('button',{type:'button',class:'reset',text:'Reset','aria-label':'Reset '+name});
+  reset.addEventListener('click',()=>{setValue(input.defaultValue);fire(input,'input');fire(input,'change');input.focus();});
+  head.append(reset);
+ }
+ const ctl=el('div',{class:'paramctl'});box.replaceWith(ctl);ctl.append(box);
+ const min=Number(input.min),max=Number(input.max),step=Number(input.step)||1;
+ let range=null,defaults=null;
+ if(!inRow&&Number.isFinite(min)&&Number.isFinite(max)&&max>min&&(max-min)/step<=400){
+  range=el('input',{type:'range','aria-label':name,tabIndex:-1});
+  range.addEventListener('input',()=>{setValue(range.value);fire(input,'input');});
+  range.addEventListener('change',()=>fire(input,'change'));
+  ctl.append(range);
+  defaults=el('div',{class:'paramdefault'});ctl.after(defaults);
+ }
+ function setValue(v){inputValue.set.call(input,String(v));sync();}
+ function sync(){
+  const raw=inputValue.get.call(input),value=Number(raw);
+  if(range){range.min=input.min;range.max=input.max;range.step=input.step||'any';if(raw!==''&&Number.isFinite(value))range.value=String(value);range.disabled=input.disabled;}
+  if(defaults){const u=unit&&unit!=='deg'?' '+unit:unit==='deg'?' deg':'';defaults.textContent='Default '+num(input.defaultValue)+u+'. Range '+num(input.min)+' to '+num(input.max)+'.';}
+  const changed=!noReset&&raw!==''&&Number(raw)!==Number(input.defaultValue);
+  field.classList.toggle('changed',changed);
+  if(reset){reset.disabled=input.disabled;reset.title='Back to '+num(input.defaultValue)+(unit?' '+unit:'');}
+  const bad=raw===''||!Number.isFinite(value)||(input.min!==''&&value<Number(input.min)-1e-9)||(input.max!==''&&value>Number(input.max)+1e-9);
+  field.classList.toggle('bad',bad&&!input.disabled);
+ }
+ Object.defineProperty(input,'value',{configurable:true,enumerable:true,get(){return inputValue.get.call(this);},set(v){inputValue.set.call(this,v);sync();}});
+ input.addEventListener('input',sync);input.addEventListener('change',sync);
+ new MutationObserver(sync).observe(input,{attributes:true,attributeFilter:['min','max','step','disabled','value']});
+ sync();
+}
+
+// ---------------------------------------------------------------- tips
+function tipButton(text,name){
+ const b=el('button',{type:'button',class:'tip',text:'?','aria-label':name?'About '+name:'More information',dataset:{tip:text}});
+ return b;
+}
+function bindTooltips(){
+ const tip=byId('tooltip');if(!tip)return;
+ const show=node=>{
+  tip.textContent=node.dataset.tip;tip.hidden=false;
+  const r=node.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+  tip.style.top=(r.bottom+h+12>window.innerHeight?r.top-h-8:r.bottom+8)+'px';
+ };
+ const hide=()=>{tip.hidden=true;};
+ doc.addEventListener('mouseover',e=>{const n=e.target.closest&&e.target.closest('[data-tip]');if(n)show(n);});
+ doc.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))hide();});
+ doc.addEventListener('focusin',e=>{const n=e.target.closest&&e.target.closest('.tip[data-tip]');if(n)show(n);else hide();});
+ doc.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tip'))e.preventDefault();});
+ doc.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+ doc.addEventListener('scroll',hide,true);
+}
+
+// ---------------------------------------------------------------- dialogs
+// One themed dialog for help, settings, confirmations and errors. No system message boxes.
+let dialogDone=null;
+function dialog({title,subtitle,body,actions,wide,onClose}={}){
+ const box=byId('appDialog');if(!box)return Promise.resolve(null);
+ if(box.open){finishDialog(null);}
+ byId('dlgTitle').textContent=title||'';
+ const sub=byId('dlgSubtitle');sub.textContent=subtitle||'';sub.hidden=!subtitle;
+ const bodyHost=byId('dlgBody');bodyHost.replaceChildren(...[].concat(body||[]).map(n=>n.nodeType?n:el('p',{text:String(n)})));
+ const actionHost=byId('dlgActions');actionHost.replaceChildren();
+ box.classList.toggle('wide',!!wide);
+ const list=actions&&actions.length?actions:[{label:'Close',kind:'primary',value:'close'}];
+ const ctx={dialog:box,body:bodyHost,close:value=>finishDialog(value),setBusy,showError};
+ let first=null;
+ for(const action of list){
+  const button=el('button',{type:'button',class:[action.kind||'',action.lead?'lead':''].join(' ').trim(),text:action.label});
+  if(action.id)button.id=action.id;
+  if(action.dataset)Object.assign(button.dataset,action.dataset);
+  button.addEventListener('click',async()=>{
+   if(action.run){
+    let keep=false;
+    try{setBusy(true,button,action.busyLabel);keep=(await action.run(ctx))===false;}
+    catch(error){keep=true;showError(error&&error.message?error.message:String(error));}
+    finally{if(box.open)setBusy(false,button);}
+    if(keep)return;
+   }
+   finishDialog(action.value!==undefined?action.value:action.label);
+  });
+  actionHost.append(button);
+  if(action.kind==='primary'&&!first)first=button;
+ }
+ function setBusy(on,button,label){
+  for(const b of actionHost.querySelectorAll('button'))b.disabled=!!on;
+  if(button){if(on){button.dataset.label=button.textContent;if(label)button.textContent=label;}else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label;}}
+ }
+ function showError(message){
+  let alert=bodyHost.querySelector('.dlg-alert');
+  if(!message){if(alert)alert.remove();return;}
+  if(!alert){alert=el('p',{class:'dlg-alert',role:'alert'});bodyHost.prepend(alert);}
+  alert.textContent=message;
+ }
+ return new Promise(resolve=>{
+  dialogDone={resolve,onClose};
+  box.showModal();
+  bodyHost.scrollTop=0;
+  (first||actionHost.querySelector('button')).focus();
+ });
+}
+function finishDialog(value){
+ const box=byId('appDialog'),done=dialogDone;dialogDone=null;
+ if(box&&box.open)box.close();
+ if(done){if(done.onClose)try{done.onClose(value);}catch(_){}done.resolve(value);}
+}
+function bindDialog(){
+ const box=byId('appDialog');if(!box)return;
+ box.addEventListener('cancel',e=>{e.preventDefault();const busy=[...byId('dlgActions').querySelectorAll('button')].some(b=>b.disabled&&b.dataset.label);if(!busy)finishDialog(null);});
+ box.addEventListener('click',e=>{if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.dispatchEvent(new Event('cancel',{cancelable:true}));}});
+}
+
+// Click-to-copy line with a per-item "Copied" indicator; retries a busy clipboard.
+function copyLine(text,label){
+ const line=el('div',{class:'copy',role:'button',tabIndex:0,title:'Copy',ariaLabel:(label?label+': ':'')+text+'. Select to copy.'},el('span',{text}),el('em',{'aria-live':'polite'}));
+ const flag=line.querySelector('em');
+ const copy=async()=>{
+  for(let attempt=0;attempt<3;attempt++){
+   try{await navigator.clipboard.writeText(text);flag.textContent='Copied';setTimeout(()=>{flag.textContent='';},1600);return;}
+   catch(_){await new Promise(r=>setTimeout(r,120*(attempt+1)));}
+  }
+  flag.textContent='Copy failed';
+ };
+ line.addEventListener('click',copy);
+ line.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();copy();}});
+ return line;
+}
+
+// ---------------------------------------------------------------- help and settings
+const KEYS=[
+ ['Left drag','Use the selected tool: Rotate or Pan'],
+ ['Right, middle or Shift drag','Pan the view'],
+ ['Wheel, + or -','Zoom'],
+ ['Arrow keys','Pan while the 3D view has focus'],
+ ['F or 0','Fit the model to the view'],
+ ['R / P','Rotate or Pan tool'],
+ ['O','Switch Ortho and Perspective camera'],
+ ['Escape','Restore an expanded viewer, or close a dialog'],
+ ['F1','Open this help']
+];
+function keyCell(text){const cell=el('td');text.split(/(, | or | \/ )/).forEach(part=>{if(/^(, | or | \/ )$/.test(part))cell.append(part);else cell.append(el('kbd',{text:part}));});return cell;}
+function showHelp(){
+ const steps=el('ol',{},
+  el('li',{text:'Pick a frame style at the top of the settings.'}),
+  el('li',{text:'On Panel, choose the panel size and finished thickness.'}),
+  el('li',{text:'On Frame, set the border, display orientation, stand and fit.'}),
+  el('li',{text:'On Printer, enter your bed size and margins. Large models split into joined sections that fit.'}),
+  el('li',{text:'Choose STEP, STL or 3MF and select Export. Print the fit test files before a complete model.'})
+ );
+ const keys=el('table',{class:'keys'},el('tbody',{},KEYS.map(([k,v])=>el('tr',{},keyCell(k),el('td',{text:v})))));
+ return dialog({title:'How to use Frame Builder',subtitle:'Design a printable frame and UV base, check it in 3D, then export.',wide:true,
+  body:[el('h3',{text:'Steps'}),steps,el('h3',{text:'In the 3D view'}),keys,el('p',{class:'muted',text:'Your settings are saved automatically and come back next time. The Assembly tab under the viewer has the full print and assembly guide.'})],
+  actions:[{label:'Assembly guide',kind:'ghost',lead:true,value:'assembly',run:()=>{finishDialog('assembly');if(typeof window.showDetail==='function')window.showDetail('Assembly',true);return false;}},{label:'Close',kind:'primary',value:'close'}]});
+}
+function themeChoice(){const g=choiceGroup(THEMES.map(t=>[t,THEME_NAMES[t]]),currentTheme(),t=>applyTheme(t,true),'Theme');g.setAttribute('data-theme-choice','');return g;}
+function settingsGroup(title,headExtra,...content){
+ return el('section',{class:'settingsgroup'},el('div',{class:'grouphead'},el('h3',{text:title}),headExtra||null),...content);
+}
+function renderSettingsBody(){
+ const groups=[
+  settingsGroup('Appearance',null,el('div',{class:'settingrow'},el('span',{text:'Theme'}),themeChoice()))
+ ];
+ for(const section of settingsSections){try{const node=section.render();if(node)groups.push(node);}catch(_){}}
+ groups.push(settingsGroup('Layout',null,el('div',{class:'settingrow'},el('span',{class:'muted',text:'Restore the default sidebar and details sizes. The model does not change.'}),el('button',{type:'button',class:'small',text:'Reset layout',onclick:()=>{const b=byId('resetLayout');if(b)b.click();}}))));
+ return groups;
+}
+function showSettings(){
+ settingsDialogOpen=true;
+ const result=dialog({title:'Settings',subtitle:'Appearance, app updates and layout.',wide:true,body:renderSettingsBody(),actions:[{label:'Close',kind:'primary',value:'close'}],onClose:()=>{settingsDialogOpen=false;}});
+ for(const group of byId('dlgBody').querySelectorAll('[data-theme-choice]'))syncChoiceGroup(group,currentTheme());
+ return result;
+}
+// Desktop builds add their own sections (App updates). Sections re-render in place
+// while Settings is open; open expanders and the focused control are kept.
+function registerSettingsSection(section){settingsSections.push(section);return {refresh:()=>refreshSettings()};}
+function refreshSettings(){
+ if(!settingsDialogOpen)return;
+ const body=byId('dlgBody');if(!body)return;
+ const openIds=[...body.querySelectorAll('details[id][open]')].map(d=>d.id);
+ const focusId=doc.activeElement&&body.contains(doc.activeElement)?doc.activeElement.id:'';
+ const scroll=body.scrollTop;
+ body.replaceChildren(...renderSettingsBody());
+ for(const id of openIds){const d=byId(id);if(d)d.open=true;}
+ if(focusId){const f=byId(focusId);if(f&&!f.disabled)f.focus({preventScroll:true});}
+ body.scrollTop=scroll;
+}
+
+// ---------------------------------------------------------------- start
+function start(){
+ for(const select of doc.querySelectorAll('select[data-segmented]'))enhanceSelect(select);
+ for(const input of doc.querySelectorAll('.settingsscroll input[type=number]'))enhanceNumber(input);
+ bindTooltips();bindDialog();
+ const help=byId('helpButton');if(help)help.onclick=()=>showHelp();
+ const gear=byId('settingsButton');if(gear)gear.onclick=()=>showSettings();
+ const theme=byId('themeButton');if(theme)theme.onclick=cycleTheme;
+ doc.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();if(!byId('appDialog').open)showHelp();}});
+ applyTheme(storedTheme(),false);
+}
+window.FrameUI=Object.freeze({el,dialog,closeDialog:finishDialog,copyLine,tipButton,showHelp,showSettings,registerSettingsSection,refreshSettings,settingsGroup,isDark,currentTheme,applyTheme});
+start();
 })();
 
 </script><script src="desktop-ui.js"></script>
