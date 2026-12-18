@@ -1,12 +1,24 @@
 # Frame Builder development handoff
 
-## Pending 3.51.19 organization-move bridge (2026-12-05, not yet released)
+## Pending 3.52.0 modern UI and signed releases (2026-12-18, not yet released)
 
-- Version 3.51.19 prepares for transferring the repository to the TechSavageWorks organization. The updater accepts release, asset and release-notes URLs under TechSavage1989 or TechSavageWorks for Frame-Builder only; the API redirect target is host-checked, so the /repositories/<id> redirect is followed. Feed and manifest URLs stay on TechSavage1989.
-- release-validation.json previousVersion is 3.51.18, so the release's actual UI test runs 3.51.18 against the live feed. Release and promote this version before the transfer. After the transfer, previousVersion for later releases must be 3.51.19 or later.
-- Local source checks pass on Linux (layout, desktop and updater tests including new owner/redirect cases). Hosted Windows CI and release verification have not run for this version yet.
+- Owner request: rebuild in the same modern UI/UX as Cable Buddy Builder (and the Ruckus Mount Builder spec, which follows the same runbook design). Owner approved merge plus a signed release. Scope is recorded in issue #19.
+- New screen-only sources: cad_source/ui_theme.css (Cable Buddy tokens and components, teal accent, light/dark/system) and cad_source/ui_shell.js (theme cycle, segmented choices over the hidden selects, parameter rows with slider/Reset/? tip, tooltips, themed dialog helper, F1 help, Settings). build_html.py inlines them as STYLE and UI_SHELL. interface.html now groups settings into cards; every control id, value, default, limit and option is unchanged (checked by parsing old and new markup).
+- renderer.js takes its background and dark-theme part colours from the theme; viewer_workspace.js passes the theme to the detached window. Exports never use these colours.
+- app/desktop-ui.js draws the runbook section 11 update design: bottom-right notice, Settings > App updates section and an in-app install review dialog. app/main.cjs no longer shows a native confirmation box, follows the theme for the window background and Windows title bar (ui-theme.json in the existing user-data folder), and keeps every busy/active-export guard.
+- Signing: scripts/sign-windows.cjs (electron-builder sign hook, FB_SIGN=1), release.yml signing steps and docs/CODE_SIGNING.md, copied from Cable Buddy Builder's configuration. The release job needs the `release` environment with AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID. Without them it stops at Azure sign-in before anything is published.
+- release-validation.json previousVersion is 3.51.19 (the release's actual UI test drives the 3.51 banner and its native prompt; hosted-update-integration.cjs also supports the 3.52 notice for later releases).
+- Verified locally on Linux (Chromium, 1440 x 900): layout check, 32 source tests, negative control; STL bytes from the old and new pages are identical for all four frame styles and the embedded geometry source is byte-identical; update UI browser checks (notice without Settings, progress value and percentage, focus kept during progress, safe notes with an img onerror line, install review, inline error and retry) in light and dark; no page errors.
+- Not yet run: hosted Windows CI (including the new native update-UI checks), the signed build and release verification.
+- Documentation exception: README and screenshots are refreshed in a follow-up docs PR after the signed release is published and verified (standing release rule: ship Windows first). scripts/capture-screenshots.cjs is updated in that PR.
+- Settings has no automatic-check off switch: AGENTS.md rule 6 requires automatic checks.
 
-## Current verified state (2026-11-07)
+## 3.51.19 organization-move bridge (released 2026-12-05)
+
+- Tag v3.51.19 at 5cc72700a446929dd131b5e3937b309211877f58, exact-source CI 47545605935 and release run 47549335639 (push to release/3.51.19) passed; the release is stable. A workflow_dispatch attempt (47545614010) failed first; its cause is not recorded here. The repository then moved to TechSavageWorks/Frame-Builder.
+- The updater accepts release, asset and release-notes URLs under TechSavage1989 or TechSavageWorks for Frame-Builder only and follows the API redirect. Feed and manifest URLs stay on TechSavage1989.
+
+## Previous 3.51.18 verification (2026-11-07)
 
 - Latest validated desktop release: 3.51.18, tag v3.51.18, immutable source e6c18fd566ef7c1b506e85c13070c9c1586d136b. The public stable feed points to this release.
 - Owner reported an unwanted .frame-builder-update-<nonce> folder beside the Desktop executable during the 3.51.17 update.
@@ -88,6 +100,7 @@ npm run build:windows
 
 - Legacy packaging helpers under cad_source are retained for baseline provenance. Desktop releases use the top-level npm/Electron build and release workflow; do not ship a legacy CAD ZIP as a desktop update.
 - Runtime: "app/main.cjs", "app/preload.cjs", "app/desktop-ui.js", "app/update-*.cjs", "app/update-install.ps1".
+- Screen design: "cad_source/ui_theme.css" and "cad_source/ui_shell.js" (inlined by build_html.py). Signing: "scripts/sign-windows.cjs" and docs/CODE_SIGNING.md.
 - "scripts/sync-builder.cjs" generates desktop HTML from the preserved standalone model and updates only desktop-specific integration, title and installed-version label.
 - 26 source checks pass, including staging location, redirected-volume selection, legacy cleanup, corrupted downloads, unsafe URLs/identity/version, retry/backoff, ETag persistence, cleanup ownership and real short-duration scheduler checks.
 - Historical timeout and ETag-cache failures have negative controls. The Windows PowerShell missing-hash-command failure was reproduced in run 40178833753; corrected preflight passed in run 40178981099.
@@ -141,7 +154,7 @@ The hosted manifest and checksum file, and the stable-named EXE inside the ZIP, 
 
 ## Remaining limitations
 
-- Not code signed. SHA-256 verifies integrity against the trusted release manifest, not publisher signing.
+- Releases up to 3.51.19 are not code signed. From 3.52.0 the release workflow signs the EXE, the app inside it and the update helper, and refuses unsigned output. SHA-256 still verifies integrity against the trusted release manifest; the app does not check the publisher signature itself.
 - Hosted Windows validation passed. The user's own Windows PC has not been tested by this session. Windows x64 portable is the supported target; macOS/Linux packaging was not performed.
 - Offline/errors and Retry-After throttling are injected at the request layer and checked through native IPC/UI. No live shared-IP API limit or OS-wide network disconnect was forced.
 - Mechanical geometry is unchanged; no new physical print/fit/load testing was performed.

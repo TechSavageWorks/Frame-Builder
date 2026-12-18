@@ -7,6 +7,9 @@
  let popup=null,closedWatch=0,expanded=false,returning=false,mainClosing=false;
  let modalOutside=[],previousFocus=null;
  const focusOptions={preventScroll:true};
+ // The detached window uses the builder's theme and follows later changes.
+ function themeOf(){return document.documentElement.getAttribute('data-theme')||'system';}
+ window.addEventListener('frame-theme-change',()=>{try{if(popup&&!popup.closed)popup.document.documentElement.setAttribute('data-theme',themeOf());}catch(_){}});
  function message(text=''){$('viewerMessage').textContent=text;$('viewerMessage').hidden=!text;}
  function clearGesture(){
   for(const id of pointers.keys()){try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch(_){}}
@@ -61,6 +64,7 @@
    const meta=d.createElement('meta');meta.name='viewport';meta.content='width=device-width,initial-scale=1';d.head.appendChild(meta);
    for(const original of document.querySelectorAll('style')){const style=d.createElement('style');style.textContent=original.textContent;d.head.appendChild(style);}
    d.body.className='detached-viewer';
+   d.documentElement.setAttribute('data-theme',themeOf());
    if(expanded)setExpanded(false,false);
    cancelViewerFrame();clearGesture();popup=next;
    d.body.appendChild(pane);placeholder.hidden=false;

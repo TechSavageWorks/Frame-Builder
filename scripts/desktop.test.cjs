@@ -85,7 +85,8 @@ test('desktop exports use the native chooser and report completion or cancellati
     static getAllWindows() { return windows; }
   }
   const electron = { ipcMain:{handle(){}}, app, BrowserWindow: Window, session: { defaultSession: session },
-    Menu: { buildFromTemplate: x => x, setApplicationMenu() {} }, dialog: { showErrorBox() {} } };
+    Menu: { buildFromTemplate: x => x, setApplicationMenu() {} }, dialog: { showErrorBox() {} },
+    nativeTheme: { themeSource: 'system', shouldUseDarkColors: false } };
   const context = { module:{exports:{}}, setInterval:()=>0,clearInterval:()=>{}, __dirname: path.join(root, 'app'), process: { platform: 'win32' },
     require: id => id === 'electron' ? electron : id === './update-housekeeping.cjs' ? {finishInstallJobs:async()=>null} : id.startsWith('./') ? require(path.join(root,'app',id)) : require(id) };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'app/main.cjs'), 'utf8'), context);

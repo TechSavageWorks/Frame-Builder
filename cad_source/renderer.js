@@ -7,6 +7,14 @@ let program=null,meshes=[],softCtx=null,activeMode='rotate',drag=null;
 const pointers=new Map();
 const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
 const colors={frameKey:[88,137,148],faceplate:[176,146,105],frame:[55,65,73],clip:[106,121,133],key:[209,145,60],panel:[214,202,181],panelKey:[71,132,147],foot:[55,65,73],spacer:[106,121,133]};
+// Screen colors follow the app theme (3.52). Exported files never use these.
+const darkColors={frame:[124,136,150],foot:[124,136,150],clip:[156,168,180],spacer:[156,168,180]};
+let viewBackground=[233,235,240],darkView=false;
+function readViewTheme(){
+  try{const d=canvas.ownerDocument,v=(d.defaultView||window).getComputedStyle(d.documentElement).getPropertyValue('--view').trim(),m=/^#([0-9a-f]{6})$/i.exec(v);
+    if(m){const n=parseInt(m[1],16);viewBackground=[n>>16&255,n>>8&255,n&255];darkView=viewBackground[0]+viewBackground[1]+viewBackground[2]<300;}}catch(_){}
+}
+function meshColor(type){return (darkView&&darkColors[type])||colors[type]||colors.frame;}
 canvas.dataset.renderer=gl?'webgl':'software-depth-buffer';
 function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
 if(gl){
@@ -106,11 +114,11 @@ function paintSoftware(){
   const r=canvas.getBoundingClientRect(),W=Math.max(1,Math.round(r.width)),H=Math.max(1,Math.round(r.height));
   if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;
   const image=softCtx.createImageData(W,H),pixels=image.data,depth=new Float32Array(W*H);depth.fill(Infinity);
-  for(let i=0;i<pixels.length;i+=4){pixels[i]=232;pixels[i+1]=237;pixels[i+2]=240;pixels[i+3]=255;}
+  for(let i=0;i<pixels.length;i+=4){pixels[i]=viewBackground[0];pixels[i+1]=viewBackground[1];pixels[i+2]=viewBackground[2];pixels[i+3]=255;}
   const scale=baseScale*zoom,perspective=projection==='perspective';
   for(const obj of SCENE){
     if(!visible(obj))continue;
-    const vertices=obj.vertices.map(p=>{const q=turn(p.map((v,a)=>v-sceneCenter[a])),factor=perspective?cameraDistance/(cameraDistance+q[2]):1;return [W/2+q[0]*scale*factor+panX,H/2-q[1]*scale*factor+panY,perspective?-1/(cameraDistance+q[2]):q[2]];}),base=colors[obj.type]||colors.frame;
+    const vertices=obj.vertices.map(p=>{const q=turn(p.map((v,a)=>v-sceneCenter[a])),factor=perspective?cameraDistance/(cameraDistance+q[2]):1;return [W/2+q[0]*scale*factor+panX,H/2-q[1]*scale*factor+panY,perspective?-1/(cameraDistance+q[2]):q[2]];}),base=meshColor(obj.type);
     for(let fi=0;fi<obj.faces.length;fi++){
       const f=obj.faces[fi],a=vertices[f[0]],b=vertices[f[1]],c=vertices[f[2]],den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<1e-7)continue;
       const xmin=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),xmax=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),ymin=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),ymax=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));if(xmin>xmax||ymin>ymax)continue;
@@ -128,11 +136,11 @@ function paint(){
   raf=0;rafWindow=null;if(!gl){paintSoftware();return;}
   const r=canvas.getBoundingClientRect(),dpr=Math.min((canvas.ownerDocument.defaultView||window).devicePixelRatio||1,2),W=Math.max(1,r.width),H=Math.max(1,r.height);
   const pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
-  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.91,.93,.94,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(viewBackground[0]/255,viewBackground[1]/255,viewBackground[2]/255,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
   const scale=baseScale*zoom;gl.uniform4f(locations.uRot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
   gl.uniform2f(locations.uScale,2*scale/W,2*scale/H);gl.uniform2f(locations.uPan,2*panX/W,-2*panY/H);gl.uniform3f(locations.uCenter,...sceneCenter);gl.uniform1f(locations.uDepth,depthRange);gl.uniform3f(locations.uCamera,cameraDistance,cameraNear,cameraFar);gl.uniform1f(locations.uPerspective,projection==='perspective'?1:0);
   gl.enableVertexAttribArray(attributes.position);gl.enableVertexAttribArray(attributes.normal);
-  for(const m of meshes){if(!visible(m))continue;const c=colors[m.type]||colors.frame;gl.uniform3f(locations.uColor,c[0]/255,c[1]/255,c[2]/255);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.vertexAttribPointer(attributes.position,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(attributes.normal,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,m.count);}
+  for(const m of meshes){if(!visible(m))continue;const c=meshColor(m.type);gl.uniform3f(locations.uColor,c[0]/255,c[1]/255,c[2]/255);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.vertexAttribPointer(attributes.position,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(attributes.normal,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,m.count);}
 }
 function cancelViewerFrame(){if(raf&&rafWindow)rafWindow.cancelAnimationFrame(raf);raf=0;rafWindow=null;}
 function redraw(){if(!raf){rafWindow=canvas.ownerDocument.defaultView||window;raf=rafWindow.requestAnimationFrame(paint);}}
@@ -206,4 +214,5 @@ function observeViewport(){
 observeViewport();
 selectMode('rotate');selectProjection('orthographic');update();
 // Read-only diagnostics for support and regression testing.
+readViewTheme();window.addEventListener('frame-theme-change',()=>{readViewTheme();redraw();});
 window.CanvasFrameViewer=Object.freeze({version:'3.51.0',geometryVersion:'3.51.0',getState:()=>({viewerLocation:canvas.ownerDocument===document?($('viewerPane').classList.contains('is-expanded')?'expanded':'embedded'):'detached',yaw,pitch,zoom,panX,panY,mode:activeMode,projection,cameraDistance,cameraNear,cameraFar,renderer:canvas.dataset.renderer,previewEngine:canvas.dataset.previewEngine,status:canvas.dataset.previewStatus,params:lastPreview?{...lastPreview}:null,parts:SCENE.length,triangles:SCENE.reduce((n,o)=>n+o.faces.length,0),center:[...sceneCenter],baseScale,frameParts:MODEL?MODEL.params.count:0,stlBounds:RAW.map(p=>({name:p.name,size:p.printBounds.size,rotation:p.rotation})),inspected:$('partSelect').value,explode:Number($('explode').value),loading:isLoading}),getModel:()=>MODEL,getMeshes:()=>RAW.map(p=>({name:p.name,type:p.type,mesh:p.mesh,bounds:p.bounds,printMesh:p.printMesh,printBounds:p.printBounds,rotation:p.rotation})),getScene:()=>SCENE.map(p=>({name:p.name,type:p.type,vertices:p.vertices,faces:p.faces}))});

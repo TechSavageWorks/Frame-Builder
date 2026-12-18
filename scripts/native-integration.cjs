@@ -37,6 +37,33 @@ async function run(win){
   assert.equal(cooldown.state,'cooldown');assert(updater.nextAllowed>=now+120000);
   assert(!(await evaluate("document.getElementById('frame-update-banner').textContent")).includes('up to date'));
   console.log('Native progress:',new Date().toISOString());checks.push({name:'native IPC banner reports failed check and Retry-After cooldown',passed:true});
+  // Runbook section 11 update design, driven through the real preload bridge and IPC.
+  const version=require('../package.json').version,send=state=>win.webContents.send('frame:update-status',state);
+  send({state:'available',checkedAt:Date.now(),info:{installedVersion:version,latestVersion:'99.0.0',asset:{size:123456789,sha256:'0'.repeat(64)},notes:['**Bold** release note','<img src=x onerror="window.__updateInjected=1">'],readMore:null}});
+  await waitFor(()=>evaluate("document.getElementById('frame-update-banner').textContent.includes('Available 99.0.0') && !document.getElementById('appDialog').open"),'update notice without opening settings',5000);
+  assert.equal(await evaluate("document.querySelectorAll('#frame-update-banner img, #frame-update-banner [onerror]').length"),0);
+  send({state:'downloading',percent:37});
+  await waitFor(()=>evaluate("document.querySelector('#frame-update-banner progress')?.value===37"),'download progress value',5000);
+  assert(await evaluate("document.querySelector('#frame-update-banner .update-progress-label').textContent.includes('37%')"));
+  await evaluate("document.querySelector('#frame-update-banner [data-update-action=download]').focus()");
+  send({state:'downloading',percent:38});
+  await waitFor(()=>evaluate("document.querySelector('#frame-update-banner progress')?.value===38"),'progress re-render',5000);
+  assert.equal(await evaluate('document.activeElement.dataset.updateAction'),'download');
+  send({state:'downloaded',version:'99.0.0',installedVersion:version});
+  await waitFor(()=>evaluate("document.getElementById('frame-update-banner').textContent.includes('is ready to install')"),'ready notice',5000);
+  await evaluate("document.querySelector('#frame-update-banner [data-update-action=review]').click()");
+  await waitFor(()=>evaluate("document.getElementById('appDialog').open && document.getElementById('dlgTitle').textContent==='Install Frame Builder 99.0.0?'"),'install review dialog',5000);
+  assert.equal(await evaluate("document.querySelectorAll('#appDialog img').length"),0);
+  // Nothing was downloaded in this test, so the real main process refuses the install.
+  // The dialog must stay open with an inline alert and a usable retry button.
+  await evaluate("document.getElementById('updateInstallButton').click()");
+  await waitFor(()=>evaluate("(document.querySelector('#appDialog .dlg-alert[role=alert]')?.textContent||'').includes('Download and verify an update first')"),'inline install error',5000);
+  assert(await evaluate("document.getElementById('appDialog').open && !document.getElementById('updateInstallButton').disabled"));
+  assert.equal(await evaluate('window.__updateInjected'),undefined);
+  await evaluate('FrameUI.closeDialog(null)');
+  send({state:'current',manual:false,info:{installedVersion:version}});
+  await waitFor(()=>evaluate("document.getElementById('frame-update-banner').hidden"),'quiet automatic up-to-date result',5000);
+  console.log('Native progress:',new Date().toISOString());checks.push({name:'update notice, progress, focus, safe notes, install review and inline retry through real IPC',passed:true});
   // Restore no automatic network test state. Normal source runs have no packaged schedule.
   for(const style of ['original','solid','light','borderless']){
     await evaluate("document.getElementById('frameStyle').value="+JSON.stringify(style)+";document.getElementById('frameStyle').dispatchEvent(new Event('change'))");

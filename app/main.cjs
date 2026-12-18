@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, Menu, session, dialog, ipcMain, net, screen } = require('electron');
+const { app, BrowserWindow, Menu, session, dialog, ipcMain, net, screen, nativeTheme } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
@@ -21,6 +21,21 @@ app.setName('Frame Builder');
 app.setPath('userData', path.join(app.getPath('appData'), 'Canvas Frame Builder'));
 app.setAppUserModelId(APP_ID);
 const storage = () => path.join(app.getPath('userData'), 'updates');
+// The page keeps its theme choice in localStorage; this copy lets the window open
+// with the matching background and Windows title bar before the page loads.
+const THEMES = ['system', 'light', 'dark'];
+const themeFile = () => path.join(app.getPath('userData'), 'ui-theme.json');
+function savedTheme() {
+  try { const t = JSON.parse(fs.readFileSync(themeFile(), 'utf8')).theme; return THEMES.includes(t) ? t : 'system'; } catch { return 'system'; }
+}
+const windowBackground = () => nativeTheme.shouldUseDarkColors ? '#12141a' : '#f3f4f7';
+function setTheme(theme) {
+  if (!THEMES.includes(theme)) return false;
+  nativeTheme.themeSource = theme;
+  try { if (savedTheme() !== theme) { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(themeFile(), JSON.stringify({ theme })); } } catch {}
+  for (const win of BrowserWindow.getAllWindows()) if (!win.isDestroyed()) win.setBackgroundColor(windowBackground());
+  return true;
+}
 function reportUpdate(state) {
   presentation = state;
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('frame:update-status', state);
@@ -82,12 +97,8 @@ async function installUpdate() {
   installPromise = (async () => {
     let job;
     try {
+      // The in-app review dialog (desktop-ui.js) is the confirmation; no system message box.
       if (await operationBusy()) throw Error('Finish the active model or export before restarting');
-      const result = await dialog.showMessageBox(mainWindow, {
-        type: 'warning', buttons: ['Cancel', 'Install and restart'], defaultId: 0, cancelId: 0,
-        message: 'Save your work before installing.',
-      });
-      if (result.response !== 1) return false;
       if (process.platform !== 'win32' || !app.isPackaged || !process.env.PORTABLE_EXECUTABLE_FILE) throw Error('Use the packaged Windows portable application to install updates');
       if (await operationBusy()) throw Error('Finish the active model or export before restarting');
       updatePhase = 'installing'; reportUpdate({ state: 'installing' });
@@ -128,6 +139,7 @@ function registerUpdater() {
   ipcMain.handle('frame:download-update', event => local(event, downloadUpdate));
   ipcMain.handle('frame:install-update', event => local(event, installUpdate));
   ipcMain.handle('frame:get-update-status', event => local(event, () => presentation));
+  ipcMain.handle('frame:set-theme', (event, theme) => local(event, () => setTheme(theme)));
   ipcMain.handle('frame:open-release', (event, url) => local(event, async () => {
     const tag = typeof url === 'string' ? url.split('/').pop() : '';
     if (!/^v\d+\.\d+\.\d+$/.test(tag) || !releaseUrl(url, tag)) return false;
@@ -144,7 +156,7 @@ function attachNavigationRules(contents) {
   contents.setWindowOpenHandler(({ url }) => url !== 'about:blank' ? { action: 'deny' } : {
     action: 'allow', overrideBrowserWindowOptions: {
       title: 'Canvas Frame | 3D viewer', width: 1100, height: 800,
-      backgroundColor: '#eef2f4', autoHideMenuBar: true, icon: path.join(__dirname, '../assets/icon.png'),
+      backgroundColor: windowBackground(), autoHideMenuBar: true, icon: path.join(__dirname, '../assets/icon.png'),
       webPreferences: windowPreferences(preload),
     },
   });
@@ -193,7 +205,7 @@ function loadWindowState() {
 function createWindow() {
   const saved = loadWindowState();
   mainWindow = new BrowserWindow({ title: 'Frame Builder', width: 1440, height: 960, minWidth: 760, minHeight: 600,
-    ...saved, backgroundColor: '#eef2f4', show: false, icon: path.join(__dirname, '../assets/icon.png'), webPreferences: windowPreferences(preload) });
+    ...saved, backgroundColor: windowBackground(), show: false, icon: path.join(__dirname, '../assets/icon.png'), webPreferences: windowPreferences(preload) });
   attachNavigationRules(mainWindow.webContents);
   mainWindow.once('ready-to-show', () => mainWindow?.show());
   mainWindow.on('close', () => {
@@ -232,6 +244,7 @@ app.on('second-instance', () => {
   }
 });
 if (primaryInstance) app.whenReady().then(() => {
+  nativeTheme.themeSource = savedTheme();
   configureDownloads(); registerUpdater();
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: 'File', submenu: [{ role: 'close' }, { role: 'quit' }] },

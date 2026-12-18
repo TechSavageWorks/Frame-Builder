@@ -7,6 +7,7 @@ const updateAPI={
  downloadUpdate:()=>ipcRenderer.invoke('frame:download-update'),
  installUpdate:()=>ipcRenderer.invoke('frame:install-update'),
  openReleaseInfo:url=>ipcRenderer.invoke('frame:open-release',url),
+ setTheme:theme=>ipcRenderer.invoke('frame:set-theme',theme),
  onUpdateStatus:callback=>{const fn=(_e,s)=>callback(s);ipcRenderer.on('frame:update-status',fn);return ()=>ipcRenderer.removeListener('frame:update-status',fn)}
 };
 
@@ -16,6 +17,7 @@ contextBridge.exposeInMainWorld('CanvasFrameDesktop', Object.freeze({
   downloadUpdate: updateAPI.downloadUpdate,
   installUpdate: updateAPI.installUpdate,
   openReleaseInfo: updateAPI.openReleaseInfo,
+  setTheme: updateAPI.setTheme,
   onUpdateStatus: updateAPI.onUpdateStatus,
   onExportStatus(callback) {
     if (typeof callback !== 'function') throw new TypeError('A callback is required.');
