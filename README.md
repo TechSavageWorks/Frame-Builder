@@ -10,6 +10,7 @@
   <a href="https://github.com/TechSavageWorks/Frame-Builder/releases/latest"><img src="https://img.shields.io/github/v/release/TechSavageWorks/Frame-Builder?label=latest&color=1765c5" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Windows-x64%20portable-0b1f43" alt="Windows x64 portable">
   <img src="https://img.shields.io/badge/exports-STL%20%7C%20STEP%20%7C%203MF-ff8b17" alt="Exports STL, STEP and 3MF">
+  <img src="https://img.shields.io/badge/code--signed-Azure%20Artifact%20Signing-126d78" alt="Code-signed with Azure Artifact Signing">
 </p>
 
 <p align="center">
@@ -17,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" width="900" alt="Frame Builder main window with a Lightweight frame in the 3D preview">
+  <img src="docs/images/hero.png" width="900" alt="Frame Builder main window in the light theme, with a Lightweight frame in the 3D preview">
 </p>
 
 ## Features
@@ -33,7 +34,7 @@ For makers who 3D print frames for UV-printed panels and want parts that fit the
   <tr>
     <td valign="top"><h3>🖨️ Plan the print</h3>Fit-test parts, plates arranged for your bed, and Bambu X1C bed exclusions.</td>
     <td valign="top"><h3>📦 Export</h3>STL print files, STEP CAD solids and bed-arranged 3MF plates.</td>
-    <td valign="top"><h3>🔄 Safe updates</h3>Checks for new versions, but downloads and restarts only when you say so.</td>
+    <td valign="top"><h3>🔄 Signed, safe updates</h3>Code-signed releases. It checks for new versions, but downloads and restarts only when you say so.</td>
   </tr>
 </table>
 
@@ -48,12 +49,39 @@ For makers who 3D print frames for UV-printed panels and want parts that fit the
 - **Responsive editing:** background preview generation cancels superseded builds while you keep adjusting settings. The last valid preview stays visible, and exports become available when the current model is ready.
 - **Live 3D preview:** rotate, pan, zoom, inspect an individual part, show an exploded assembly with the parts list, or **Detach** the viewer into a second window.
 
+### Look and feel
+
+- **Light, dark or system theme:** use the sun/moon button in the top bar or **Settings > Appearance**. The 3D viewer, the detached viewer and the drawings follow it.
+- **Grouped settings:** cards with one-click choices. Number settings show their default and range, with a slider where it helps, a **Reset** button and a **?** tip where there is more to explain.
+- **Help and Settings in the top bar:** **?** (or F1) shows the steps and 3D shortcuts; the gear holds the theme, app updates and layout reset.
+
 ### Print and export
 
 - **Plan the print:** fit-test parts, arranged plates and Bambu X1C bed exclusions.
 - **Export:** STL for print geometry, STEP for CAD solids, or 3MF for arranged plates. Exports do not contain G-code.
 
 ## Screenshots
+
+<details>
+<summary>Dark theme, with a Front Snap Borderless frame</summary>
+
+<img src="docs/images/dark-theme.png" alt="Frame Builder in the dark theme with a Front Snap Borderless frame in the 3D preview">
+
+</details>
+
+<details>
+<summary>Settings: theme, app updates and layout</summary>
+
+<img src="docs/images/settings.png" alt="Settings dialog with the theme choice, the App updates section showing Frame Builder is up to date, and Reset layout">
+
+</details>
+
+<details>
+<summary>Help: steps and 3D view shortcuts</summary>
+
+<img src="docs/images/help.png" alt="Help dialog with the five steps to a printable frame and the 3D view shortcuts">
+
+</details>
 
 <details>
 <summary>Front Snap Borderless frame with its assembly guidance</summary>
@@ -146,7 +174,7 @@ The gallery covers each main feature; the Lightweight style appears in the hero 
 
 | File | What it is |
 | --- | --- |
-| `Frame_Builder_<version>_Windows_x64.zip` | The portable app (for example `Frame_Builder_3.51.19_Windows_x64.zip`). Extract it and run `Frame Builder.exe`. **Start here.** |
+| `Frame_Builder_<version>_Windows_x64.zip` | The portable app (for example `Frame_Builder_3.52.0_Windows_x64.zip`). Extract it and run `Frame Builder.exe`. **Start here.** |
 | `Frame_Builder_<version>_Windows_x64.exe` | The app on its own, the file the in-app updater downloads. The versioned name is only the download name. |
 | `SHA256SUMS.txt` | SHA-256 hashes of the release files. |
 | `update-manifest.json` | The update manifest the app reads. |
@@ -159,24 +187,26 @@ GitHub's **Source code** archives are for development. Release notes are on the 
 - A writable local folder for the app and a slicer to prepare exported models.
 - Internet access for downloading the app and checking for updates.
 
-The application is **not code signed**. Release checksums verify integrity against the trusted repository, not publisher identity. macOS/Linux desktop packaging is not provided.
+From 3.52.0, `Frame Builder.exe`, the portable download and the bundled update script are **code-signed** with Azure Artifact Signing (publisher: James Paull); see [code signing](docs/CODE_SIGNING.md). Earlier releases are unsigned. The updater also checks every download against the release's SHA-256 digest. macOS/Linux desktop packaging is not provided.
 
 ## Getting started
 
 1. **Extract the ZIP** and run `Frame Builder.exe`. Keep this folder if you create a shortcut.
-2. **Choose a frame style.** In **Panel**, set the size and finished thickness, then choose an existing panel or generate a printable UV base.
+2. **Choose a frame style** at the top of the settings. In **Panel**, set the size and finished thickness, then choose **Existing panel** or **Printed UV base**.
 3. **Review Frame and Printer settings**, including section planning and your printer's bed limits.
 4. **Inspect the preview** and choose **Print plates** to check the layout.
-5. **Print a fit test first:** select a file format and use **Fit test files**. Once the fit is right, choose the main **Export** button for the complete model.
+5. **Print a fit test first:** choose **STEP**, **STL** or **3MF** under **File format** and use **Fit test files**. Once the fit is right, choose the main export button (for example **Export STEP set**) for the complete model.
 
-> Check alignment, retention and release before printing a full model. Review **Assembly & help**, use 100% scale and the supplied orientations, and verify printer/filament profiles in your slicer. Exports do not contain G-code.
+> Check alignment, retention and release before printing a full model. Read the **Assembly** tab under the viewer, use 100% scale and the supplied orientations, and verify printer/filament profiles in your slicer. Exports do not contain G-code.
 
 ## How to use
 
 - **Explore the 3D preview:** rotate, pan, zoom or inspect an individual part. Camera, visibility and exploded views do not change exported geometry.
 - **Use a second window:** choose **Detach** for the live viewer. Keep the builder open; closing the detached window returns the viewer.
 - **Choose an output:** STL for print geometry, STEP for CAD solids, or 3MF for arranged plates. Review the selected 3MF packaging before slicing.
-- **Find assembly guidance:** use **Assembly & help** and the model's **Assembly** details.
+- **Find assembly guidance:** open the **Assembly** tab under the viewer. **?** (or F1) shows the steps and shortcuts.
+- **Change the look:** the sun/moon button cycles **System**, **Light** and **Dark**; **Settings > Appearance** sets it directly. The theme never changes exported files.
+- **Tune a value:** most numbers show their default and range, a slider where it helps, and **Reset** to go back to the default. Hover or focus **?** for an explanation.
 
 With the 3D preview focused:
 
@@ -187,17 +217,18 @@ With the 3D preview focused:
 | F or 0 | Fit the model to the view |
 | R / P | Rotate mode / pan mode |
 | O | Switch between orthographic and perspective |
-| Esc | Stop the current drag, or leave the expanded viewer |
+| Esc | Stop the current drag, leave the expanded viewer, or close a dialog |
+| F1 | Open Help |
 
 ## Updates and settings
 
-Open **Help > Check for updates**. If a newer stable release is available, choose **Download**, save your work, then **Install and restart** and confirm the restart prompt. The installed version appears beside the builder title.
+When a newer stable release is available, a notice appears at the bottom right. Choose **Download update**; once it is downloaded and verified, choose **Review and restart**, read what's new, save your work and choose **Install and restart**. **Later** hides the notice for that version. To check now, open **Settings** (the gear) **> App updates > Check for updates**. The installed version appears beside the builder title.
 
 Checks run at startup, every five minutes while online, and on a focus return after at least two minutes since the last check. **Downloads and restarts require your action.** Active model/export work blocks restart; failed/offline checks leave online status unknown.
 
 | What | Where |
 | --- | --- |
-| Preferences and window bounds | `%APPDATA%\Canvas Frame Builder` |
+| Preferences, theme and window bounds | `%APPDATA%\Canvas Frame Builder` |
 | Update downloads and one rollback backup | Per-user update storage under `%APPDATA%\Canvas Frame Builder` |
 | The app | `Frame Builder.exe` in the folder you extracted it to (a custom filename is kept) |
 
@@ -207,6 +238,7 @@ Checks run at startup, every five minutes while online, and on a focus return af
 - Coming from **3.51.6 or a preview through 3.51.12**? Install the portable ZIP manually first.
 - From 3.51.18, temporary installation files stay in per-user update storage on the same volume. Apps on another volume use a hidden temporary directory at that volume's root. Updating from an older version may still briefly create its old staging folder beside the EXE.
 - From 3.51.19, updates keep working after this repository's move to the TechSavageWorks organization. Versions 3.51.18 and earlier need a manual ZIP replacement after the move.
+- From 3.52.0, releases are code-signed and the app confirms an install in its own review dialog. Updating from 3.51.19 still uses that version's banner and Windows prompt.
 - The updater replaces "Frame Builder.exe" in its existing folder. It also preserves custom filenames and shortcut targets, and keeps one rollback backup in per-user storage. If a new version fails to open properly, the updater restores and restarts the previous executable.
 </details>
 
@@ -214,6 +246,7 @@ Checks run at startup, every five minutes while online, and on a focus return af
 
 - **Export or restart unavailable:** wait for the model/export operation to finish and check any visible validation message.
 - **Update check failed:** check connectivity and retry when the app's cooldown permits. A failed check does not mean you are current.
+- **The update notice went away:** **Later** hides it for that version. Open **Settings > App updates** to download it.
 - **Installation failed:** the updater checks the new window's health and attempts to restore the previous EXE. See the [handoff](DEVELOPMENT_HANDOFF.md) for logs and recovery storage.
 
 Hosted Windows tests do not replace checking the app on your PC or physically testing printed parts.
@@ -230,7 +263,15 @@ npm run check
 npm run build:windows
 ```
 
-`Build_Windows.cmd` is the Windows shortcut; output goes to `dist`.
+`Build_Windows.cmd` is the Windows shortcut; output goes to `dist`. After editing `cad_source/`, regenerate the pages, and after a visible change, recapture the README images (needs Playwright):
+
+```sh
+python cad_source/build_html.py
+node scripts/sync-builder.cjs
+node scripts/capture-screenshots.cjs
+```
+
+Releases are signed in the release workflow; see [code signing](docs/CODE_SIGNING.md).
 
 <details>
 <summary><b>Source layout and validation</b></summary>
@@ -240,7 +281,7 @@ npm run build:windows
 - `browser/Canvas_Frame_v3_51_6_Builder_and_3D_Viewer.html`: standalone browser baseline, not the current desktop updater.
 - `assets/` holds branding; `scripts/` holds build and test tooling; `validation/` holds evidence. See the [release notes](docs/releases/RELEASE_NOTES.md).
 
-[Release 3.51.16 verification](https://github.com/TechSavageWorks/Frame-Builder/actions/runs/42344566211) covers the actual 3.51.15 to 3.51.16 update, Windows installation/rollback, saved preferences and shortcut continuity. Exact source, hashes and remaining limits are recorded in the handoff. No new physical print/fit/load testing is claimed.
+[Release 3.52.0 verification](https://github.com/TechSavageWorks/Frame-Builder/actions/runs/50391451099) covers the signed build, the actual 3.51.19 to 3.52.0 update, Windows installation/rollback, saved preferences and shortcut continuity. Exact source, hashes and remaining limits are in [validation/RELEASE_VERIFICATION_3.52.0.json](validation/RELEASE_VERIFICATION_3.52.0.json) and the handoff. No new physical print/fit/load testing is claimed.
 
 The desktop preserves the accepted Canvas Frame Builder 3.51.6 geometry. Fusion Builder is separate; rejected later Borderless fold-flat prototypes are excluded.
 </details>
