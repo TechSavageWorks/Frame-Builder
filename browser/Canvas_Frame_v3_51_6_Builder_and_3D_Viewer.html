@@ -528,7 +528,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <p class="hint">Clearance along the wide tabs and around the outer locking arms. Lower values tighten the fit; higher values ease insertion. Default: 0.12 mm.</p></div>
 <div class="field">
 <label for="panelPostLength">Outer locking arm length <span class="labelunit">(mm)</span></label>
-<div class="inputunit"><input id="panelPostLength" type="number" min="32" max="72" step="2" value="40" inputmode="decimal"><span aria-hidden="true">mm</span></div>
+<div class="inputunit"><input id="panelPostLength" type="number" min="36" max="72" step="2" value="40" inputmode="decimal"><span aria-hidden="true">mm</span></div>
 <p class="hint">Length of the hooked arms at the outside ends of each seam. Default 40 mm. Longer arms may need more sections on a small bed. Print matching fit tests.</p></div>
 <div class="field" id="panelGripGroup">
 <label for="panelGrip">UV hook engagement adjustment <span class="labelunit">(mm)</span></label>
@@ -1082,7 +1082,7 @@ const FrameV3 = (() => {
   o.sectionSafety=typeof FrameBedSafety!=='undefined'?FrameBedSafety.resolve({...o,...p},o.sectionTemplateInfo):null;
   if(!['auto','single'].includes(o.panelSplit))throw Error('Select a valid printed-panel splitting mode.');
   if(o.panelJoint<.04||o.panelJoint>.35)throw Error('Panel joint clearance must be 0.04 to 0.35 mm.');
-  if(o.panelPostLength<32||o.panelPostLength>72)throw Error('Outer locking arm length must be 32 to 72 mm.');
+  if(o.panelPostLength<36||o.panelPostLength>72)throw Error('Outer locking arm length must be 36 to 72 mm.');
   o.panelCenterClearance=Number(o.panelCenterClearance);
   if(!Number.isFinite(o.panelCenterClearance)||o.panelCenterClearance<.06||o.panelCenterClearance>.20)
    throw Error('Flat tongue vertical clearance must be 0.06 to 0.20 mm per face.');
@@ -1980,23 +1980,23 @@ const FrameV3 = (() => {
   // past square, behind a matching step in the other tile, so pulling the seam
   // draws the hook in. A springing arm also swings slightly toward its own tile
   // as it returns, so this lean needs no travel beyond the closed seam.
-  const edgeHookProjection=1.57+Math.max(0,Math.min(grip,.12)),hookLean=Math.tan(8*Math.PI/180);
-  const hookShoulder=edgePostLength-4.6,hookCrestEnd=edgePostLength-3.6,hookAxialClear=.09; // the owner's .25 and .17 mm prints were a bit loose
+  const edgeHookProjection=1.97+Math.max(0,Math.min(grip,.12)),hookLean=.18;
+  const hookShoulder=edgePostLength-5,hookCrestEnd=edgePostLength-4,hookAxialClear=.05; // the owner's pick from a three-fit print
   // Corners are rounded for a 0.4 mm nozzle, which cannot print them sharp.
   const hookRound=.30,hookRootRound=.20;
   // The arm's outer face is set back so printed variation stays inside the edge.
   const armSetback=.35;
-  // Side room for the arm, relative to the clearance setting. The owner's prints
-  // at +.13 left the hooks a bit loose.
-  const armSideRoom=-.02,armVerticalClear=.02;
+  // Side room for the arm, relative to the clearance setting: .06 mm in all at
+  // the default, the owner's pick, and never less than .03 mm.
+  const armSideRoom=Math.max(-.06,.03-g),armVerticalClear=.02;
   // The arm tip slopes in thickness like the tab ends, so its gap shows no
   // daylight. It also leans back slightly toward the inside, so the bent arm
   // clears the end of its channel as it swings home.
-  const armTipNose=.8,armTipSlant=.05;
+  const armTipNose=.8,armTipSlant=.1;
   // Every 0.01 mm a printed tab grows per side holds the seam open 0.05 mm, and
   // the hooks can only snap in when the seam closes. The owner's prints left
   // seams open at 0.05 and 0.10 mm per side and felt a bit loose at 0.14 mm.
-  const tabClearance=g,endClearance=.05,armTipClearance=.06,hookEngagement=edgeHookProjection-g-armSideRoom;
+  const tabClearance=g,endClearance=.05,armTipClearance=.04,hookEngagement=edgeHookProjection-g-armSideRoom;
   const rootCornerRadius=1.50,rootCornerSegments=24;
   // A continuous captured bevel replaces the discrete center spring and guides.
   // Clearances and radii are not thin solid features. The blunt lip is >=0.4 mm.
