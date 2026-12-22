@@ -1,14 +1,15 @@
 # Frame Builder 3.52.1
 
-Stronger corners on larger printed UV bases, and settings that stay put.
+A sturdier joint for printed UV bases, and settings that stay put.
 
-- Larger printed UV bases no longer print with a loose piece at the inner corners. Shorter posts there also let the 11 x 14 in STEP set export again.
+- Printed UV base tiles now join with wide wedge tabs along every seam, in place of narrow posts, for a tighter and sturdier fit.
+- Larger printed UV bases no longer print with a loose piece at the inner corners, and the 11 x 14 in STEP set exports again.
 - Your model and printer settings are kept when you close and reopen the app.
 - Settings has a Reset model button that returns every panel, frame and printer setting to its default.
 - Every preset size is now checked automatically for loose pieces before a release.
 
-**Reprint the whole base if yours is affected.** The fix changes tiles where the base is split in both directions, such as 11 x 14, 12 x 16, 16 x 20 and 18 x 24 in at the default bed size. New tiles for these layouts do not fit tiles printed from an earlier version, so do not mix them. Bases split in one direction only, or not split at all, are unchanged, and so are the frames, joints and stands.
+**Do not mix old and new tiles.** The joint changed on every UV base that prints in more than one tile, including 8 x 10 in at the default bed size. New tiles do not fit tiles printed from an earlier version, so reprint the whole base. One-piece bases, frames, frame joints and stands are unchanged.
 
 To update from 3.52.0, choose Download update in the notice or in Settings > App updates, then Review and restart. For a manual installation, extract the Windows ZIP and replace your existing Frame Builder.exe while the app is closed.
 
-Windows x64 portable. The new corner posts are checked in software only. No physical print testing is included, so print a fit test first.
+Windows x64 portable. The new joint is checked in software only. No physical print testing is included, so print a fit test first.

@@ -53,7 +53,7 @@ const FrameV3 = (() => {
   if(p?.frameStyle==='borderless')return borderlessDerive(p);
   let o={w:203.2,h:254,t:3,b:12,ov:2,pc:.35,kc:.16,rg:.20,sectionMode:'auto',twoPartDirection:'auto',
     bedX:256,bedY:256,margin:3,customMargins:false,marginLeft:3,marginRight:3,marginFront:3,marginBack:3,
-    printedPanel:false,panelSplit:'auto',panelJoint:.12,panelCenterClearance:.08,panelPostLength:56,includeStand:true,standType:'rigid',standHinge:.4,frameStyle:'original',structure:'reinforced',jointGrip:0,panelGrip:.08,faceplateStyle:'none',faceplateFit:.10,retainerClearance:.10,frameRampClearance:.40,frameBaseRelief:.25,...p};
+    printedPanel:false,panelSplit:'auto',panelJoint:.12,panelCenterClearance:.08,panelPostLength:40,includeStand:true,standType:'rigid',standHinge:.4,frameStyle:'original',structure:'reinforced',jointGrip:0,panelGrip:.08,faceplateStyle:'none',faceplateFit:.10,retainerClearance:.10,frameRampClearance:.40,frameBaseRelief:.25,...p};
   if(p&&p.standType===undefined&&p.includeStand===false)o.standType='none';
   if(!['none','rigid','fold'].includes(o.standType))throw Error('Select a valid shelf stand.');
   o.includeStand=o.standType!=='none';o.standHinge=Number(o.standHinge);
@@ -130,7 +130,7 @@ const FrameV3 = (() => {
   // The top-loading entrance strip uses its own local front height.
   if(o.reinforced)o.d=clean(Math.max(o.d,o.isLight?8:11));
   o.frameJointDepth=o.d;
-  o.depthMode=o.reinforced?'panel_fit_reinforced':'panel_fit';o.connectionRevision=o.closedFront?'V347_FULL_HEIGHT_FRAME':'ORIGINAL_SNAP';o.panelConnectionRevision='V337_ADJUSTABLE_TONGUE_CLEARANCE';o.standMountRevision='V347_LATCH_SEATING_ALLOWANCE';
+  o.depthMode=o.reinforced?'panel_fit_reinforced':'panel_fit';o.connectionRevision=o.closedFront?'V347_FULL_HEIGHT_FRAME':'ORIGINAL_SNAP';o.panelConnectionRevision='V3521_WEDGE_TABS';o.standMountRevision='V347_LATCH_SEATING_ALLOWANCE';
   o.jointDescription=o.closedFront?'Press-lock head with ramp base relief and 2 mm socket sidewalls':'Original integrated snap';
   o.weightRating_kg=null;
 
@@ -737,45 +737,37 @@ const FrameV3 = (() => {
   if(y<=o.usableX+1e-6&&x<=o.usableY+1e-6)return 90;
   return null;
  }
- // V3.37 split UV panels use three connection zones per seam.
- // Two long structural post arms sit at the seam ends. At the outside perimeter
- // they start exactly at the panel edge; at internal grid intersections they are
- // moved inward only enough to avoid colliding with an orthogonal seam joint.
- // Stronger split panel: longer outer-edge locking rails and deeper captured center tongue.
- // Only the posts on the true outside perimeter have locking hooks: they can
- // flex outward into free space. Internal grid posts remain solid alignment
- // rails. The perimeter locks retain the joined rows/columns as a whole.
+ // Split UV panels are joined along the whole seam by broad wedge tabs, with a
+ // locking arm at each end that lies on the outside perimeter. A tab narrows
+ // toward its tip, so it slides in freely and only closes to its fit clearance
+ // as the seam shuts. Its beveled sides are captured above and below, which
+ // carries bending across the seam. Only perimeter arms have hooks: they flex
+ // outward into free space and hold the joined rows and columns together.
  // A continuous captured seam aligns the faces and backs the butt seam.
  // The selected finished thickness is authoritative and is never changed.
- const PANEL_INNER_POST=16; // mm; leaves about 11 mm of solid tile at each inner corner
+ const PANEL_TAB={length:24,halfWidth:13,taper:.2,tipRadius:2,rootSpan:15,pitch:36}; // mm
+ // Tab centers along one seam. At an inner corner the tile also has tab slots
+ // from the crossing seam, so the first tab starts beyond their full depth.
+ function panelTabCenters(start,end,outerStart,outerEnd){
+  const a=start+(outerStart?11:PANEL_TAB.length+7)+PANEL_TAB.rootSpan,b=end-(outerEnd?11:6)-PANEL_TAB.rootSpan;
+  if(b<a-1e-7)return [];
+  const n=1+Math.floor((b-a)/PANEL_TAB.pitch+1e-7);
+  return n===1?[clean((a+b)/2)]:Array.from({length:n},(_,i)=>clean(a+(b-a)*i/(n-1)));
+ }
+ // One seam runs along Y at x=seam (axis x) or along X at y=seam (axis y).
+ function panelSeamConnectors(axis,seam,start,end,outerStart,outerEnd){
+  const at=v=>axis==='x'?{x:seam,y:clean(v),at:[seam,clean(v)]}:{x:clean(v),y:seam,at:[clean(v),seam]},side=axis==='x'?1:-1;
+  const common={axis,assemblyStage:'slide_then_edge_hooks_lock'},result=[];
+  if(outerStart)result.push({...at(start),...common,role:'edge_start',sideSign:side,lockingPost:true});
+  result.push({...at((start+end)/2),...common,role:'center',seamLength:end-start,sideSign:0,lockingPost:false});
+  for(const v of panelTabCenters(start,end,outerStart,outerEnd))result.push({...at(v),...common,role:'tab',sideSign:0,lockingPost:false});
+  if(outerEnd)result.push({...at(end),...common,role:'edge_end',sideSign:-side,lockingPost:true});
+  return result;
+ }
  function panelConnectorLayout(l,o){
-  const result=[],w=o.w/l.nx,h=o.h/l.ny,d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
-  const internalInset=24.0; // Keep the interior crossover posts clear of orthogonal seams; only perimeter posts are long.
-  // Where four tiles meet, two posts enter the same tile corner at right angles.
-  // At full length they would cross: the posts would occupy the same space and
-  // their two through-slots would cut the tile corner loose. Stop both short of
-  // the crossing. On small tiles the far pair can cross too, so stop it as well.
-  const crossing=internalInset+d.edgeRailWidth,wall=2.5,farClear=n=>n-crossing-wall;
-  const farCross=l.nx>2&&l.ny>2&&o.panelPostLength>farClear(w)&&o.panelPostLength>farClear(h);
-  const innerStart={postLength:PANEL_INNER_POST};
-  const innerEnd=along=>farCross?{postLength:clean(farClear(along))}:{};
-  const pushSeam=(axis,seam,row,col,start,end)=>{
-   const outerStart=axis==='x'?row===0:col===0;
-   const outerEnd=axis==='x'?row===l.ny-1:col===l.nx-1;
-   const a0=start+(outerStart?0:internalInset),a1=end-(outerEnd?0:internalInset),mid=(start+end)/2;
-   const startPost=outerStart?{}:innerStart,endPost=outerEnd?{}:innerEnd(axis==='x'?w:h);
-   if(axis==='x'){
-    result.push({x:seam,y:clean(a0),axis,at:[seam,clean(a0)],role:'edge_start',sideSign:1,lockingPost:outerStart,...startPost,assemblyStage:'slide_then_edge_hooks_lock'});
-    result.push({x:seam,y:clean(mid),axis,at:[seam,clean(mid)],role:'center',seamLength:end-start,sideSign:0,lockingPost:false,assemblyStage:'slide_then_edge_hooks_lock'});
-    result.push({x:seam,y:clean(a1),axis,at:[seam,clean(a1)],role:'edge_end',sideSign:-1,lockingPost:outerEnd,...endPost,assemblyStage:'slide_then_edge_hooks_lock'});
-   }else{
-    result.push({x:clean(a0),y:seam,axis,at:[clean(a0),seam],role:'edge_start',sideSign:-1,lockingPost:outerStart,...startPost,assemblyStage:'slide_then_edge_hooks_lock'});
-    result.push({x:clean(mid),y:seam,axis,at:[clean(mid),seam],role:'center',seamLength:end-start,sideSign:0,lockingPost:false,assemblyStage:'slide_then_edge_hooks_lock'});
-    result.push({x:clean(a1),y:seam,axis,at:[clean(a1),seam],role:'edge_end',sideSign:1,lockingPost:outerEnd,...endPost,assemblyStage:'slide_then_edge_hooks_lock'});
-   }
-  };
-  for(let row=0;row<l.ny;row++)for(let col=1;col<l.nx;col++)pushSeam('x',clean(col*w),row,col,clean(row*h),clean((row+1)*h));
-  for(let row=1;row<l.ny;row++)for(let col=0;col<l.nx;col++)pushSeam('y',clean(row*h),row,col,clean(col*w),clean((col+1)*w));
+  const result=[],w=o.w/l.nx,h=o.h/l.ny;
+  for(let row=0;row<l.ny;row++)for(let col=1;col<l.nx;col++)result.push(...panelSeamConnectors('x',clean(col*w),clean(row*h),clean((row+1)*h),row===0,row===l.ny-1));
+  for(let row=1;row<l.ny;row++)for(let col=0;col<l.nx;col++)result.push(...panelSeamConnectors('y',clean(row*h),clean(col*w),clean((col+1)*w),col===0,col===l.nx-1));
   return result;
  }
  function choosePanelLayout(o){
@@ -788,11 +780,6 @@ const FrameV3 = (() => {
    if(nx>1&&w<o.panelPostLength+10-1e-7)continue;
    if(ny>1&&h<o.panelPostLength+10-1e-7)continue;
    const pd=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
-   // Preserve the minimum web between the widened center socket and the
-   // nearest rounded post-root socket, including their independent gaps.
-   const innerInset=24.0;
-   const halfReserve=innerInset+pd.edgeRailWidth+pd.rootCornerRadius+pd.g+pd.minWall;
-   if(nx>1&&ny>1&&(w<2*halfReserve||h<2*halfReserve))continue;
    for(let row=0;row<ny;row++)for(let col=0;col<nx;col++)cells.push({x:col*w,y:row*h,w,h,col,row,nx,ny,dx:w+(col<nx-1?pd.edgePostLength:0),dy:h+(row<ny-1?pd.edgePostLength:0)});
    if(cells.some(c=>bedRotation(c.dx,c.dy,o)===null))continue;
    const seams=ny*(nx-1)+nx*(ny-1),jointCount=seams*3;
@@ -988,7 +975,7 @@ const FrameV3 = (() => {
  }
 
  // V3.37: the posts provide both alignment and positive retention.
- // The 24 mm free cantilevers flex OUTWARD during insertion. Inward-facing
+ // The free cantilever arms flex OUTWARD during insertion. Inward-facing
  // square hook shoulders then catch the receiver's continuous wall. There is
  // no slit through the post and no bonded-to-skin pseudo-spring. Hooks exist
  // only at the true outside perimeter, where outward spring travel is free.
@@ -997,13 +984,15 @@ const FrameV3 = (() => {
  // Both UV faces remain on the bed. V3.28 hook and channel fit is unchanged.
  // Male post roots use 1.50 mm XY rounds; receivers use 1.70 mm rounds.
  // The full seam is captured above and below, with locally relieved entrances.
- function panelRailDetails({H,g=.12,grip=.08,centerGap=.08,postLength=56}){
+ function panelRailDetails({H,g=.12,grip=.08,centerGap=.08,postLength=40}){
   const minWall=.8,frontSkin=.8,rearLedge=.8;
   if(H<3-1e-8)return {H,g,grip,minWall,frontSkin,rearLedge,error:'Split locking-post joints require at least 3.0 mm finished thickness.'};
-  const edgePostLength=postLength,edgeRootDepth=8.0,edgeWeb=2.4,edgeFlange=.8,edgeRailWidth=edgeWeb+edgeFlange;
+  const edgePostLength=postLength,edgeRootDepth=8.0,edgeWeb=5.2,edgeFlange=.8,edgeRailWidth=edgeWeb+edgeFlange;
   const flangeZ0=.8,flangeZ1=H-.8;
   const edgeHookProjection=.8+Math.max(0,Math.min(grip,.12));
-  const hookShoulder=edgePostLength-4.0,hookCrestEnd=edgePostLength-3.2,hookAxialClear=.12;
+  const hookShoulder=edgePostLength-4.0,hookCrestEnd=edgePostLength-3.2,hookAxialClear=.08;
+  // Tabs run tighter than the free-flexing perimeter arms.
+  const tabClearance=clean(Math.max(.02,g-.07));
   const hookEngagement=edgeHookProjection-g;
   const rootCornerRadius=1.50,rootCornerSegments=24;
   // A continuous captured bevel replaces the discrete center spring and guides.
@@ -1015,7 +1004,7 @@ const FrameV3 = (() => {
   const seamMouthClearance=Math.max(.20,seamClearance+seamMouthRelief);
   const femaleRootCornerRadius=1.70,seamMinimumTip=.40;
   return {H,g,grip,minWall,frontSkin,rearLedge,edgePostLength,edgeRootDepth,edgeWeb,edgeFlange,edgeRailWidth,flangeZ0,flangeZ1,
-   edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
+   tabClearance,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
    seamProjection,seamRootDepth,seamRootBevel,seamNoseBevel,seamLow,seamHigh,seamTopSlope,seamClearance,seamSocketDepth,seamMouthRelief,seamMouthClearance,seamMinimumTip,
    frontFloor_mm:frontSkin,minimumStructuralWidth_mm:minWall,minimumWallTarget_mm:minWall,
    flexibleArmWidth_mm:edgeWeb,stationLength_mm:edgePostLength,railProjection_mm:edgePostLength,edgePostWidth_mm:edgeRailWidth,
@@ -1024,7 +1013,7 @@ const FrameV3 = (() => {
    centerRole:'continuous captured bevel and light-blocking overlap; no spring preload',
    assemblyMotion:'join tiles into full rows first, then slide complete rows together with UV faces coplanar until both outside hooks seat',
    edgePostSystem:true,frontSeamShape:'nominal zero-gap butt seam backed by continuous captured overlap',rearSurface:'flat closed back',
-   lockingGeometryBaseline:'V3.51.5 long outer rails and deep captured center tongue',
+   lockingGeometryBaseline:'V3.52.1 wedge tabs, stiff perimeter hooks and V3.51.5 captured center tongue',
    rootCornerRadius_mm:rootCornerRadius,femaleRootCornerRadius_mm:femaleRootCornerRadius,
    rootCornerTreatment:'1.50 mm male and 1.70 mm receiver rounds, with 0.20 mm receiver-root setback and existing straight-land clearance',postTipClearance_mm:g+.10,
    seamProjection_mm:seamProjection,seamMinimumTip_mm:seamMinimumTip,seamSocketDepth_mm:seamSocketDepth,
@@ -1074,7 +1063,7 @@ const FrameV3 = (() => {
    [-clear,d.flangeZ0-clear,d.flangeZ1+clear,d.H+clear]),matrix:panelRailMatrix(c)};
  }
  function panelEdgePostMale(o,c){
-  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:c.postLength||o.panelPostLength}),sign=c.sideSign||1;
+  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength}),sign=c.sideSign||1;
   const plain=edgePostSection(d,sign),rail=roundedEdgeRail(d,c,0,-d.edgeRootDepth,d.edgePostLength);
   if(!c.lockingPost)return rail;
   const hook=edgePostSection(d,sign,0,d.edgeHookProjection);
@@ -1082,7 +1071,7 @@ const FrameV3 = (() => {
    panelAxialLoft(c,hook,d.hookCrestEnd,plain,d.edgePostLength));
  }
  function panelEdgePostSocket(o,c){
-  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:c.postLength||o.panelPostLength}),sign=c.sideSign||1;
+  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength}),sign=c.sideSign||1;
   const plain=edgePostSection(d,sign,d.g),end=d.edgePostLength+d.g+.10;
   // The larger female root radius adds clearance locally. Straight bearing
   // lands, hook shoulders, axial play and tip depth preserve the established fit.
@@ -1091,6 +1080,25 @@ const FrameV3 = (() => {
   const hook=edgePostSection(d,sign,d.g,d.edgeHookProjection),start=d.hookShoulder-d.hookAxialClear,crest=d.hookCrestEnd+d.g;
   // The pocket starts behind a solid retaining shoulder, not at the seam mouth.
   return union(channel,panelLocalPrism(c,hook,start,crest-start,'x'),panelAxialLoft(c,hook,crest,plain,end));
+ }
+ // Plan of a wedge tab in local coordinates: x across the seam, y along it.
+ // The root has a tangent fillet and the tip has rounded corners.
+ function panelTabPlan(half,start,end,R){
+  const k=PANEL_TAB.taper,s=Math.sqrt(1+k*k),n=6,side=[[start,half-k*R+R*s]];
+  const arc=(cx,cy,radius,a0,a1)=>{for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;side.push([clean(cx+radius*Math.cos(a)),clean(cy+radius*Math.sin(a))]);}};
+  arc(R,half-k*R+R*s,R,Math.PI,2*Math.PI-Math.atan2(1,k));
+  const r=PANEL_TAB.tipRadius,cx=end-r;
+  arc(cx,half-k*cx-r*s,r,Math.atan2(1,k),0);
+  return [...side.map(([x,y])=>[x,clean(-y)]),...side.reverse()];
+ }
+ function panelTab(o,c,socket=false){
+  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
+  const g=socket?d.tabClearance:0,gz=.02,half=PANEL_TAB.halfWidth+g*Math.sqrt(1+PANEL_TAB.taper**2);
+  const plan=inset=>panelTabPlan(half-inset,socket?-.05:-d.edgeRootDepth,PANEL_TAB.length+(socket?.30:0),socket?d.femaleRootCornerRadius:d.rootCornerRadius);
+  // The male bed edge is set back slightly more, so a spread first layer still enters.
+  const profiles=socket?[plan(.8),plan(0),plan(0),plan(.8)]:[plan(.9),plan(.55),plan(0),plan(0),plan(.8)];
+  const zs=socket?[-.05,.8-gz,d.H-.8+gz,d.H+.05]:[0,.25,.8,d.H-.8,d.H];
+  return {op:'transform',base:profileStack(profiles,zs),matrix:panelRailMatrix(c)};
  }
  // Bevel both opposing section corners without fine circular tessellation.
  function bevelSection(points,radii){
@@ -1130,8 +1138,8 @@ const FrameV3 = (() => {
   const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
   return [intersect(panelContinuousSeam(o,x,false,d.seamProjection),panelContinuousSeam(o,y,false,d.seamProjection))];
  }
- function panelRailMale(o,c){return c.role==='center'?panelContinuousSeam(o,c):panelEdgePostMale(o,c);}
- function panelRailSocket(o,c){return c.role==='center'?panelContinuousSeam(o,c,true):panelEdgePostSocket(o,c);}
+ function panelRailMale(o,c){return c.role==='tab'?panelTab(o,c):c.role==='center'?panelContinuousSeam(o,c):panelEdgePostMale(o,c);}
+ function panelRailSocket(o,c){return c.role==='tab'?panelTab(o,c,true):c.role==='center'?panelContinuousSeam(o,c,true):panelEdgePostSocket(o,c);}
  function panelCellJoints(o,c){
   const out=[];
   for(const j of o.panelConnectors){
@@ -1162,11 +1170,7 @@ const FrameV3 = (() => {
   const o=derive(oInput),parts=[];
   if(o.printedPanel&&o.panelCount>1){
    const w=Math.max(105,o.panelPostLength+35),h=110,seam=0;
-   const conns=[
-    {x:seam,y:0,axis:'x',at:[seam,0],role:'edge_start',sideSign:1,lockingPost:true},
-    {x:seam,y:h/2,axis:'x',at:[seam,h/2],role:'center',seamLength:h,sideSign:0},
-    {x:seam,y:h,axis:'x',at:[seam,h],role:'edge_end',sideSign:-1,lockingPost:true}
-   ];
+   const conns=panelSeamConnectors('x',seam,0,h,true,true);
    let male=box(-w,0,0,w,h,o.t),female=box(0,0,0,w,h,o.t);
    male=union(male,conns.map(c=>panelRailMale(o,c)));
    female=cut(female,conns.map(c=>panelRailSocket(o,c)));

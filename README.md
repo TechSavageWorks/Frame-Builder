@@ -249,7 +249,7 @@ Checks run at startup, every five minutes while online, and on a focus return af
 - **Export or restart unavailable:** wait for the model/export operation to finish and check any visible validation message.
 - **Update check failed:** check connectivity and retry when the app's cooldown permits. A failed check does not mean you are current.
 - **The update notice went away:** **Later** hides it for that version. Open **Settings > App updates** to download it.
-- **A UV base corner came off as a loose piece, or tiles from two versions don't fit:** versions before 3.52.1 cut a corner loose on bases split in both directions, such as 11 x 14 in. Print the whole base again from 3.52.1 or later; do not mix old and new tiles.
+- **A UV base corner came off as a loose piece, or tiles from two versions don't fit:** 3.52.1 has a new, sturdier joint on every base that prints in more than one tile. Earlier versions also cut a corner loose on bases split in both directions, such as 11 x 14 in. Print the whole base again from 3.52.1 or later; do not mix old and new tiles.
 - **Installation failed:** the updater checks the new window's health and attempts to restore the previous EXE. See the [handoff](DEVELOPMENT_HANDOFF.md) for logs and recovery storage.
 
 Hosted Windows tests do not replace checking the app on your PC or physically testing printed parts.
