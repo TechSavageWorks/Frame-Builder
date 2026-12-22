@@ -174,7 +174,7 @@ The gallery covers each main feature; the Lightweight style appears in the hero 
 
 | File | What it is |
 | --- | --- |
-| `Frame_Builder_<version>_Windows_x64.zip` | The portable app (for example `Frame_Builder_3.52.0_Windows_x64.zip`). Extract it and run `Frame Builder.exe`. **Start here.** |
+| `Frame_Builder_<version>_Windows_x64.zip` | The portable app (for example `Frame_Builder_3.52.1_Windows_x64.zip`). Extract it and run `Frame Builder.exe`. **Start here.** |
 | `Frame_Builder_<version>_Windows_x64.exe` | The app on its own, the file the in-app updater downloads. The versioned name is only the download name. |
 | `SHA256SUMS.txt` | SHA-256 hashes of the release files. |
 | `update-manifest.json` | The update manifest the app reads. |
@@ -208,6 +208,8 @@ From 3.52.0, `Frame Builder.exe`, the portable download and the bundled update s
 - **Change the look:** the sun/moon button cycles **System**, **Light** and **Dark**; **Settings > Appearance** sets it directly. The theme never changes exported files.
 - **Tune a value:** most numbers show their default and range, a slider where it helps, and **Reset** to go back to the default. Hover or focus **?** for an explanation.
 
+- **Pick up where you left off:** panel, frame and printer settings are saved automatically once the preview is valid. **Settings > Model > Reset model** returns them to the defaults.
+
 With the 3D preview focused:
 
 | Keys | What they do |
@@ -228,7 +230,7 @@ Checks run at startup, every five minutes while online, and on a focus return af
 
 | What | Where |
 | --- | --- |
-| Preferences, theme and window bounds | `%APPDATA%\Canvas Frame Builder` |
+| Model and printer settings, preferences, theme and window bounds | `%APPDATA%\Canvas Frame Builder` |
 | Update downloads and one rollback backup | Per-user update storage under `%APPDATA%\Canvas Frame Builder` |
 | The app | `Frame Builder.exe` in the folder you extracted it to (a custom filename is kept) |
 
@@ -247,6 +249,7 @@ Checks run at startup, every five minutes while online, and on a focus return af
 - **Export or restart unavailable:** wait for the model/export operation to finish and check any visible validation message.
 - **Update check failed:** check connectivity and retry when the app's cooldown permits. A failed check does not mean you are current.
 - **The update notice went away:** **Later** hides it for that version. Open **Settings > App updates** to download it.
+- **A UV base corner came off as a loose piece, or tiles from two versions don't fit:** versions before 3.52.1 cut a corner loose on bases split in both directions, such as 11 x 14 in. Print the whole base again from 3.52.1 or later; do not mix old and new tiles.
 - **Installation failed:** the updater checks the new window's health and attempts to restore the previous EXE. See the [handoff](DEVELOPMENT_HANDOFF.md) for logs and recovery storage.
 
 Hosted Windows tests do not replace checking the app on your PC or physically testing printed parts.

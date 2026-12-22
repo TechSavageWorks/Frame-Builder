@@ -80,6 +80,7 @@ async function run(win){
   await evaluate('exportBusy=false');
   console.log('Native progress:',new Date().toISOString());checks.push({name:'spring option and active-operation guard',passed:true});
   checks.push(...await require('./preview-integration.cjs')(evaluate,waitFor));
+  checks.push(...await require('./settings-integration.cjs')(evaluate,waitFor,()=>win.webContents.reload()));
   console.log('Native preview responsiveness checks passed:',new Date().toISOString());
   await evaluate("document.getElementById('detachViewer').click()");
   await waitFor(()=>evaluate("CanvasFrameWorkspace.getState().mode==='detached'"),'detached viewer',10000);

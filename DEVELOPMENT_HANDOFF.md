@@ -1,5 +1,15 @@
 # Frame Builder development handoff
 
+## In progress: 3.52.1 loose corners and saved settings (not released)
+
+- Scope approved by the owner on 2026-12-22: fix the loose corner on larger UV bases, keep model settings between launches, and add an automatic loose-piece check. Merging and publishing wait for the owner's test print and go-ahead.
+- Cause of the loose corner: at each inner corner two full-length edge posts crossed at right angles in the same space, and their sockets cut a 24 mm block out of the tile. Present since the first commit. Confirmed in 3.52.0 at 11 x 14, 12 x 16 and 16 x 20 in; the 11 x 14 in STEP set also failed to export.
+- Fix: inner posts at the start of an edge are 16 mm long. Posts at the far end are shortened only when small tiles would make them cross. Tiles for layouts split in both directions changed and do not fit tiles from older versions. Specs for 4 x 6, 5 x 7, 8 x 10 and 9 x 12 in are identical to 3.52.0.
+- cad_source/check_loose_pieces.cjs passes on 55 models (304 parts) and fails on the 3.52.0 geometry, as it should.
+- Settings are saved after each valid preview and restored at startup, with a fallback to the defaults. Settings > Model > Reset model clears them.
+- Not physically tested. Known and unchanged: check_centered_splits.cjs fails (hanger inset 14, expects 22; cause not established), and CI does not run the other cad_source checks.
+- release-validation.json previousVersion is 3.52.0, so the release's UI update test drives the 3.52 notice for the first time.
+
 ## Current verified state: 3.52.0 modern UI and signed releases (released 2026-12-18)
 
 - Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.52.0. Tag v3.52.0 points at fe2f4a1bf36b2fe80cc9c91192933079c05bf1cd. It is stable and latest.

@@ -1734,21 +1734,31 @@ const FrameV3 = (() => {
  // rails. The perimeter locks retain the joined rows/columns as a whole.
  // A continuous captured seam aligns the faces and backs the butt seam.
  // The selected finished thickness is authoritative and is never changed.
+ const PANEL_INNER_POST=16; // mm; leaves about 11 mm of solid tile at each inner corner
  function panelConnectorLayout(l,o){
   const result=[],w=o.w/l.nx,h=o.h/l.ny,d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
   const internalInset=24.0; // Keep the interior crossover posts clear of orthogonal seams; only perimeter posts are long.
+  // Where four tiles meet, two posts enter the same tile corner at right angles.
+  // At full length they would cross: the posts would occupy the same space and
+  // their two through-slots would cut the tile corner loose. Stop both short of
+  // the crossing. On small tiles the far pair can cross too, so stop it as well.
+  const crossing=internalInset+d.edgeRailWidth,wall=2.5,farClear=n=>n-crossing-wall;
+  const farCross=l.nx>2&&l.ny>2&&o.panelPostLength>farClear(w)&&o.panelPostLength>farClear(h);
+  const innerStart={postLength:PANEL_INNER_POST};
+  const innerEnd=along=>farCross?{postLength:clean(farClear(along))}:{};
   const pushSeam=(axis,seam,row,col,start,end)=>{
    const outerStart=axis==='x'?row===0:col===0;
    const outerEnd=axis==='x'?row===l.ny-1:col===l.nx-1;
    const a0=start+(outerStart?0:internalInset),a1=end-(outerEnd?0:internalInset),mid=(start+end)/2;
+   const startPost=outerStart?{}:innerStart,endPost=outerEnd?{}:innerEnd(axis==='x'?w:h);
    if(axis==='x'){
-    result.push({x:seam,y:clean(a0),axis,at:[seam,clean(a0)],role:'edge_start',sideSign:1,lockingPost:outerStart,assemblyStage:'slide_then_edge_hooks_lock'});
+    result.push({x:seam,y:clean(a0),axis,at:[seam,clean(a0)],role:'edge_start',sideSign:1,lockingPost:outerStart,...startPost,assemblyStage:'slide_then_edge_hooks_lock'});
     result.push({x:seam,y:clean(mid),axis,at:[seam,clean(mid)],role:'center',seamLength:end-start,sideSign:0,lockingPost:false,assemblyStage:'slide_then_edge_hooks_lock'});
-    result.push({x:seam,y:clean(a1),axis,at:[seam,clean(a1)],role:'edge_end',sideSign:-1,lockingPost:outerEnd,assemblyStage:'slide_then_edge_hooks_lock'});
+    result.push({x:seam,y:clean(a1),axis,at:[seam,clean(a1)],role:'edge_end',sideSign:-1,lockingPost:outerEnd,...endPost,assemblyStage:'slide_then_edge_hooks_lock'});
    }else{
-    result.push({x:clean(a0),y:seam,axis,at:[clean(a0),seam],role:'edge_start',sideSign:-1,lockingPost:outerStart,assemblyStage:'slide_then_edge_hooks_lock'});
+    result.push({x:clean(a0),y:seam,axis,at:[clean(a0),seam],role:'edge_start',sideSign:-1,lockingPost:outerStart,...startPost,assemblyStage:'slide_then_edge_hooks_lock'});
     result.push({x:clean(mid),y:seam,axis,at:[clean(mid),seam],role:'center',seamLength:end-start,sideSign:0,lockingPost:false,assemblyStage:'slide_then_edge_hooks_lock'});
-    result.push({x:clean(a1),y:seam,axis,at:[clean(a1),seam],role:'edge_end',sideSign:1,lockingPost:outerEnd,assemblyStage:'slide_then_edge_hooks_lock'});
+    result.push({x:clean(a1),y:seam,axis,at:[clean(a1),seam],role:'edge_end',sideSign:1,lockingPost:outerEnd,...endPost,assemblyStage:'slide_then_edge_hooks_lock'});
    }
   };
   for(let row=0;row<l.ny;row++)for(let col=1;col<l.nx;col++)pushSeam('x',clean(col*w),row,col,clean(row*h),clean((row+1)*h));
@@ -2051,7 +2061,7 @@ const FrameV3 = (() => {
    [-clear,d.flangeZ0-clear,d.flangeZ1+clear,d.H+clear]),matrix:panelRailMatrix(c)};
  }
  function panelEdgePostMale(o,c){
-  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength}),sign=c.sideSign||1;
+  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:c.postLength||o.panelPostLength}),sign=c.sideSign||1;
   const plain=edgePostSection(d,sign),rail=roundedEdgeRail(d,c,0,-d.edgeRootDepth,d.edgePostLength);
   if(!c.lockingPost)return rail;
   const hook=edgePostSection(d,sign,0,d.edgeHookProjection);
@@ -2059,7 +2069,7 @@ const FrameV3 = (() => {
    panelAxialLoft(c,hook,d.hookCrestEnd,plain,d.edgePostLength));
  }
  function panelEdgePostSocket(o,c){
-  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength}),sign=c.sideSign||1;
+  const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:c.postLength||o.panelPostLength}),sign=c.sideSign||1;
   const plain=edgePostSection(d,sign,d.g),end=d.edgePostLength+d.g+.10;
   // The larger female root radius adds clearance locally. Straight bearing
   // lands, hook shoulders, axial play and tip depth preserve the established fit.
@@ -3400,6 +3410,40 @@ function updateExportLabels(){
  $('fitTest').title='Export one matching sample of each connection at the current settings.';
 }
 
+// Model and printer settings come back after a reload, restart or update. Only
+// settings that produced a valid preview are stored, and stored settings that no
+// longer work fall back to the defaults, so a saved model can never stop the app
+// from opening. The export format, part spacing and 3MF options save themselves.
+const ModelSettingsKey='frame-builder.model-settings.v1';
+const savedControls=['preset','bedPreset','panelSource','panelSplit','frameStyle','standType','faceplateStyle','displayOrientation','sectionMode','twoPartDirection','bedSafetyProfile','frameSpringsEnabled','matchEaselBase','customMargins',...fields];
+let restoredSettings=false;
+function saveModelSettings(){
+ restoredSettings=false;
+ try{localStorage.setItem(ModelSettingsKey,JSON.stringify(Object.fromEntries(savedControls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))));}catch(_){}
+}
+function restoreModelSettings(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(ModelSettingsKey)||'null');}catch(_){}
+ if(!saved||typeof saved!=='object')return;
+ for(const id of savedControls){
+  const el=$(id),value=saved[id];
+  if(el.type==='checkbox'){if(typeof value==='boolean')el.checked=value;}
+  else if(typeof value!=='string')continue;
+  else if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===value))el.value=value;}
+  else if(value.trim()!==''&&Number.isFinite(Number(value)))el.value=value;
+ }
+ restoredSettings=true;
+}
+function resetModelSettings(){
+ restoredSettings=false;
+ for(const id of savedControls){
+  const el=$(id);
+  if(el.type==='checkbox')el.checked=el.defaultChecked;
+  else if(el.tagName==='SELECT')el.value=([...el.options].find(o=>o.defaultSelected)||el.options[0]).value;
+  else el.value=el.defaultValue;
+ }
+ setTemplateBed();updatePlatePackaging();update();
+}
+
 let legacyStandChoice='rigid';
 function update(){
  $('explode').value='0';$('explodeValue').textContent='0 mm';
@@ -4116,7 +4160,7 @@ function cancelPreview(){
 function schedulePreview(input){
  cancelPreview();setStatus('updating','Updating model...');canvas.setAttribute('aria-busy','true');
  const revision=previewRevision;
- const fail=error=>{if(revision!==previewRevision)return;previewBusy=false;current=null;$('err').textContent=error.message;setStatus('invalid','Check settings');canvas.setAttribute('aria-busy','false');$('viewerSize').textContent='Check the settings. The last valid model is shown.';setExports(false);};
+ const fail=error=>{if(revision!==previewRevision)return;if(restoredSettings){resetModelSettings();return;}previewBusy=false;current=null;$('err').textContent=error.message;setStatus('invalid','Check settings');canvas.setAttribute('aria-busy','false');$('viewerSize').textContent='Check the settings. The last valid model is shown.';setExports(false);};
  const accept=({model,raw})=>{
   if(revision!==previewRevision)return;
   previewBusy=false;
@@ -4126,7 +4170,7 @@ function schedulePreview(input){
    if(sizeChanged){zoom=1;panX=0;panY=0;}calculateFit();lastPreview=next;
    $('viewerSize').textContent='Panel: '+fmt(next.w)+' x '+fmt(next.h)+' x '+fmt(next.t)+' mm | Frame: '+fmt(next.ow)+' x '+fmt(next.oh)+' mm';
    canvas.dataset.panelSize=[next.w,next.h,next.t].join(',');canvas.dataset.partCount=String(next.count);canvas.dataset.panelParts=String(next.panelCount);canvas.dataset.usableBed=[next.usableX,next.usableY].join(',');
-   setStatus('ready','Ready');canvas.setAttribute('aria-busy','false');setExports(true);redraw();
+   setStatus('ready','Ready');canvas.setAttribute('aria-busy','false');setExports(true);redraw();saveModelSettings();
   }catch(error){fail(error);}
  };
  const fallback=()=>{
@@ -4254,7 +4298,7 @@ function observeViewport(){
  viewportObserver.observe(canvas.parentElement);
 }
 observeViewport();
-selectMode('rotate');selectProjection('orthographic');update();
+selectMode('rotate');selectProjection('orthographic');restoreModelSettings();updatePlatePackaging();update();
 // Read-only diagnostics for support and regression testing.
 readViewTheme();window.addEventListener('frame-theme-change',()=>{readViewTheme();redraw();});
 window.CanvasFrameViewer=Object.freeze({version:'3.51.0',geometryVersion:'3.51.0',getState:()=>({viewerLocation:canvas.ownerDocument===document?($('viewerPane').classList.contains('is-expanded')?'expanded':'embedded'):'detached',yaw,pitch,zoom,panX,panY,mode:activeMode,projection,cameraDistance,cameraNear,cameraFar,renderer:canvas.dataset.renderer,previewEngine:canvas.dataset.previewEngine,status:canvas.dataset.previewStatus,params:lastPreview?{...lastPreview}:null,parts:SCENE.length,triangles:SCENE.reduce((n,o)=>n+o.faces.length,0),center:[...sceneCenter],baseScale,frameParts:MODEL?MODEL.params.count:0,stlBounds:RAW.map(p=>({name:p.name,size:p.printBounds.size,rotation:p.rotation})),inspected:$('partSelect').value,explode:Number($('explode').value),loading:isLoading}),getModel:()=>MODEL,getMeshes:()=>RAW.map(p=>({name:p.name,type:p.type,mesh:p.mesh,bounds:p.bounds,printMesh:p.printMesh,printBounds:p.printBounds,rotation:p.rotation})),getScene:()=>SCENE.map(p=>({name:p.name,type:p.type,vertices:p.vertices,faces:p.faces}))});
@@ -4830,12 +4874,17 @@ function renderSettingsBody(){
   settingsGroup('Appearance',null,el('div',{class:'settingrow'},el('span',{text:'Theme'}),themeChoice()))
  ];
  for(const section of settingsSections){try{const node=section.render();if(node)groups.push(node);}catch(_){}}
+ groups.push(settingsGroup('Model',null,el('div',{class:'settingrow'},el('span',{class:'muted',text:'Your model and printer settings are saved automatically..'}),el('button',{type:'button',class:'small',id:'resetModelButton',text:'Reset model',onclick:confirmModelReset}))));
  groups.push(settingsGroup('Layout',null,el('div',{class:'settingrow'},el('span',{class:'muted',text:'Restore the default sidebar and details sizes. The model does not change.'}),el('button',{type:'button',class:'small',text:'Reset layout',onclick:()=>{const b=byId('resetLayout');if(b)b.click();}}))));
  return groups;
 }
+function confirmModelReset(){
+ return dialog({title:'Reset the model?',subtitle:'This cannot be undone',body:['Every panel, frame and printer setting goes back to its default. Your theme, layout and imported printer project are kept.'],
+  actions:[{label:'Cancel',value:'cancel'},{label:'Reset model',kind:'primary',id:'confirmModelReset',value:'reset',run:()=>{resetModelSettings();}}]});
+}
 function showSettings(){
  settingsDialogOpen=true;
- const result=dialog({title:'Settings',subtitle:'Appearance, app updates and layout.',wide:true,body:renderSettingsBody(),actions:[{label:'Close',kind:'primary',value:'close'}],onClose:()=>{settingsDialogOpen=false;}});
+ const result=dialog({title:'Settings',subtitle:'Appearance, app updates, model and layout.',wide:true,body:renderSettingsBody(),actions:[{label:'Close',kind:'primary',value:'close'}],onClose:()=>{settingsDialogOpen=false;}});
  for(const group of byId('dlgBody').querySelectorAll('[data-theme-choice]'))syncChoiceGroup(group,currentTheme());
  return result;
 }

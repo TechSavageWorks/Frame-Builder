@@ -30,6 +30,40 @@ function updateExportLabels(){
  $('fitTest').title='Export one matching sample of each connection at the current settings.';
 }
 
+// Model and printer settings come back after a reload, restart or update. Only
+// settings that produced a valid preview are stored, and stored settings that no
+// longer work fall back to the defaults, so a saved model can never stop the app
+// from opening. The export format, part spacing and 3MF options save themselves.
+const ModelSettingsKey='frame-builder.model-settings.v1';
+const savedControls=['preset','bedPreset','panelSource','panelSplit','frameStyle','standType','faceplateStyle','displayOrientation','sectionMode','twoPartDirection','bedSafetyProfile','frameSpringsEnabled','matchEaselBase','customMargins',...fields];
+let restoredSettings=false;
+function saveModelSettings(){
+ restoredSettings=false;
+ try{localStorage.setItem(ModelSettingsKey,JSON.stringify(Object.fromEntries(savedControls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))));}catch(_){}
+}
+function restoreModelSettings(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(ModelSettingsKey)||'null');}catch(_){}
+ if(!saved||typeof saved!=='object')return;
+ for(const id of savedControls){
+  const el=$(id),value=saved[id];
+  if(el.type==='checkbox'){if(typeof value==='boolean')el.checked=value;}
+  else if(typeof value!=='string')continue;
+  else if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===value))el.value=value;}
+  else if(value.trim()!==''&&Number.isFinite(Number(value)))el.value=value;
+ }
+ restoredSettings=true;
+}
+function resetModelSettings(){
+ restoredSettings=false;
+ for(const id of savedControls){
+  const el=$(id);
+  if(el.type==='checkbox')el.checked=el.defaultChecked;
+  else if(el.tagName==='SELECT')el.value=([...el.options].find(o=>o.defaultSelected)||el.options[0]).value;
+  else el.value=el.defaultValue;
+ }
+ setTemplateBed();updatePlatePackaging();update();
+}
+
 let legacyStandChoice='rigid';
 function update(){
  $('explode').value='0';$('explodeValue').textContent='0 mm';
