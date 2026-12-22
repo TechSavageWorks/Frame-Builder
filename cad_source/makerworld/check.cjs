@@ -20,7 +20,7 @@ let seed=Number(option('seed',1));
 function load(change){
  const context={TextEncoder};vm.createContext(context);
  const read=(name,file)=>{const text=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');return change?patched(name,text):text;};
- vm.runInContext(['bed_safety.js','frame_geometry.js'].map(n=>read(n,path.join(SOURCE,n))).join('\n')+'\n'+read('customizer.js',path.join(__dirname,'customizer.js'))+';globalThis.answer=(...a)=>{const M=MakerWorldFrame,[input,what,gap,explode,most,n]=a;return {all:M.build(input,what,gap,explode,most),plate:M.plate(input,what,gap,most,n),limit:M.plateLimit(input,what,most)};};',context);
+ vm.runInContext(['bed_safety.js','frame_geometry.js'].map(n=>read(n,path.join(SOURCE,n))).join('\n')+'\n'+read('customizer.js',path.join(__dirname,'customizer.js'))+';globalThis.answer=(...a)=>{const M=MakerWorldFrame,[input,what,gap,explode,most,n]=a;return {all:M.build(input,what,gap,explode,most),plate:M.plate(input,what,gap,most,n),limit:M.plateLimit(input,what,most),frames:M.frameLimit(input)};};',context);
  return context.answer;
 }
 const random=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648,pick=list=>list[Math.floor(random()*list.length)];
@@ -57,7 +57,7 @@ const literal=v=>v&&typeof v==='object'?`["@",[${Object.keys(v).map(k=>JSON.stri
 const plain=v=>Array.isArray(v)?v[0]==='n'?v[1]*(v[2]*1000+v[3]+(v[4]*1000+v[5])/1e6):v.map(plain):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,plain(x)])):v;
 function runScad(library,folder,input,what,n){
  const file=path.join(folder,'part.scad'),out=path.join(folder,'part.echo');
- fs.writeFileSync(file,library+DUMP+`S=${literal(input)};echo(str(_dump(["@",["all","plate","limit"],[f_build(S,"${what}",3,0,${MOST}),f_plate(S,"${what}",3,${MOST},${n}),f_plateLimit(S,"${what}",${MOST})]])));`);fs.rmSync(out,{force:true});
+ fs.writeFileSync(file,library+DUMP+`S=${literal(input)};echo(str(_dump(["@",["all","plate","limit","frames"],[f_build(S,"${what}",3,0,${MOST}),f_plate(S,"${what}",3,${MOST},${n}),f_plateLimit(S,"${what}",${MOST}),f_frameLimit(S)]])));`);fs.rmSync(out,{force:true});
  const run=spawnSync(openscad,['-o',out,file],{encoding:'utf8',timeout:120000}),text=(fs.existsSync(out)?fs.readFileSync(out,'utf8'):'')+(run.stderr||'');
  const line=text.match(/^ECHO: "(.*)"$/m);
  if(!line)throw Error('OpenSCAD gave no result: '+(run.error?.message||text.split('\n').filter(l=>/ERROR|WARNING/.test(l)).slice(0,3).join(' ')));
@@ -70,9 +70,12 @@ const start=Date.now();let count=0,made=0;
 while(Date.now()-start<seconds*1000||count<20){
  const input=settings(),what=pick(['all','frame','base','tests']),n=1+Math.floor(random()*12),expected=json(app(input,what,3,0,MOST,n)),plates=expected.all.plates;
  if(plates.length>expected.limit)throw Error(`plateLimit is ${expected.limit}, but there are ${plates.length} plates (${what}): ${JSON.stringify(input)}`);
+ const frames=what==='tests'?0:plates.filter(p=>p.group!==1).length;
+ if(frames>expected.frames)throw Error(`frameLimit is ${expected.frames}, but there are ${frames} frame plates (${what}): ${JSON.stringify(input)}`);
  // Without a preview message, plate n is the same plate as in the complete list.
  if(!expected.all.message&&difference(plates[n-1]||{group:0,items:[]},expected.plate)!==null)throw Error(`Plate ${n} differs from the complete list (${what}): ${JSON.stringify(input)}`);
  for(const [name,result] of [['patched source',json(short(input,what,3,0,MOST,n))],...(openscad?[['OpenSCAD',runScad(library,folder,input,what,n)]]:[])]){
+  if(expected.all.message)result.plate=expected.plate; // the preview shows the message instead
   const at=difference(expected,result);
   if(at!==null)throw Error(`${name} differs from the app at ${at||'the start'} (${what}): ${JSON.stringify(input)}`);
  }

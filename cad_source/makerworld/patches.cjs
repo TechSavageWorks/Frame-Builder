@@ -8,6 +8,11 @@
  * the build, so a changed function is always reviewed here.
  */
 const HELPERS=`
+ function scadPanels(o){
+  o.panelLayout=o.printedPanel?choosePanelLayout(o):null;o.panelCount=o.panelLayout?o.panelLayout.cells.length:0;
+  o.panelConnectors=o.panelCount>1?panelConnectorLayout(o.panelLayout,o):[];
+  return o;
+ }
  // Section grids in order of part count. A grid is left out when a plain corner
  // section, without its joints, already exceeds the bed. Borderless seams move by
  // up to "shift" from an even grid.
@@ -134,7 +139,10 @@ const PATCHES={
    '   const parking=o.includeStand?borderlessParking({...o,layout},false):null;\n   if(o.includeStand&&!parking&&parkingFailed)continue;\n   try{borderlessValidateLayout(o,layout);}catch(_){continue;}\n   if(o.includeStand){if(!parking)'],
   [/const legal=\[\];[^\n]*\n\s*let best=null;\n[\s\S]*?\n  \}\n(  if\(!best\)throw Error\('Two-orientation)/,
    'const best=scadHangers(o,blocked);\n$1'],
-  [/\n function make\(oInput\)\{/,HELPERS+'\n function make(oInput){']
+  // A backing panel plate does not need the frame, its joints or its stand.
+  [/  o\.rejectedSeamShifts=rejected;o\.layout=seen\.layout=chooseLayout\(o\);|  o\.layout=chooseLayout\(o\);/,"  if(o.panelsOnly)return scadPanels(o);\n$&"],
+  [/  o\.layout=borderlessLayout\(o\);/,"  if(o.panelsOnly)return scadPanels(o);\n$&"],
+  [/\n function make\(oInput\)\{\n  const o=derive\(oInput\);/,HELPERS+'\n function make(oInput){\n  const o=derive(oInput);if(o.panelsOnly)return {params:o,parts:o.panelNumber===0?panelParts(o):panelParts({...o,panelLayout:{...o.panelLayout,cells:o.panelLayout.cells.filter((c,i)=>i===o.panelNumber-1)}}),panel:null};\n  ']
  ]
 };
 function patched(name,source){
