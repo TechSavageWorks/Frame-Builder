@@ -9,8 +9,8 @@ const F=require('./export_stl.cjs').load();
 const volume=solid=>{let v=0;for(const p of solid.polygons){const a=p.vertices[0].arr();for(let i=1;i<p.vertices.length-1;i++){const b=p.vertices[i].arr(),c=p.vertices[i+1].arr();v+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;}}return Math.abs(v);};
 // Largest allowed play and smallest allowed bearing area, per joint.
 const LIMITS={
- light:[{play:.2,pull:4,lift:1.2}],
- solid:[{play:.2,pull:6,lift:1.2},{play:.2,pull:2,lift:.7}],
+ light:[{play:.2,pull:4,lift:1.2,up:.45}],
+ solid:[{play:.2,pull:6,lift:1.2,up:.45},{play:.2,pull:2,lift:.7}],
  original:[{play:.2,pull:7,lift:7},{play:.2,pull:2,lift:7}],
  borderless:[{play:.2,pull:2.5,lift:7}]};
 for(const [frameStyle,limits] of Object.entries(LIMITS)){
@@ -23,7 +23,7 @@ for(const [frameStyle,limits] of Object.entries(LIMITS)){
   const area=(x,z,dx,dz)=>(hit(x+dx,z+dz)-hit(x,z))/.02;
   A(hit(0,0)<1e-3,male.name+' overlaps its socket when closed');
   const touch=[.05,.1,.15,.2,.25,.3,.4,.5].find(x=>hit(-x,0)>.01)??Infinity;
-  const pull=area(-.3,0,-.02,0),lift=area(-.01,.25,0,.02);
+  const pull=area(-.3,0,-.02,0),lift=area(-.01,limit.up??.25,0,.02);
   console.log(frameStyle,male.name,'touches by',touch,'mm; bearing',pull.toFixed(1),'mm2 pulling,',lift.toFixed(1),'mm2 lifting');
   A(touch<=limit.play+1e-9,male.name+' pulls apart too far');A(pull>=limit.pull,male.name+' has too little pull bearing');A(lift>=limit.lift,male.name+' has too little catch');
  });
@@ -44,6 +44,7 @@ for(const frameStyle of ['light','solid'])for(const b of [12,14,18])for(const kc
   const d=F.blindFrameDetails({H,width,g:kc,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
   const walls={spring:d.post,'cheek at the neck':d.neck-d.sideGap-d.half,'cheek at the head':d.head-d.sideGap-d.hookHalf,'socket side':d.femaleSideWall,'socket lip':d.start+kc*d.shoulderRun/d.shoulder-d.seamSlack,'spring width':2*d.half};
   for(const [name,v] of Object.entries(walls))if(v<.8-1e-6)throw Error(`${frameStyle} bezel ${b} clearance ${kc} height ${H}: ${name} is only ${v.toFixed(2)} mm`);
+  if(H-d.lockZ-d.shoulderGap<.45-1e-6)throw Error(frameStyle+': the ledge above the snap barb is too thin');
   if(d.stopX+d.stopRun>d.L)throw Error(frameStyle+': no room for the level stops');
   if(Math.min(d.sideGap,d.relief)<.3)throw Error(frameStyle+': spring slot is too narrow to print open');
  }

@@ -1918,7 +1918,10 @@ const FrameV3 = (() => {
  //    bending. Their slack along the rail equals the running clearance.
  //  - a spring in the middle of the tongue snaps a barb below a ledge
  //    in the receiver, so the tongue cannot lift back out.
- function blindFrameDetails({H,width,g,seamSlack=g,latchSlack=.12,rampClearance=.40,baseRelief=.25}){
+ // latchSlack is the room above the barb. The owner printed 0.12 and 0.32 mm on
+ // the Lightweight joint; both snapped well and 0.32 sat more flush. The thin top
+ // rail keeps 0.12 because more would leave its ledge too thin.
+ function blindFrameDetails({H,width,g,seamSlack=g,latchSlack=H>=6?.32:.12,rampClearance=.40,baseRelief=.25}){
   const deep=H>=6,floor=deep?1.0:.8,rampSlope=1;
   // The ramps never touch: pressing on a 45-degree ramp also drives the halves
   // apart. The flat stops below set the depth instead.
