@@ -3,7 +3,9 @@
 ## In progress: 3.53.0 frame joints, seams and easel (not released)
 
 - Owner approved on 2026-12-22: fix the Lightweight and Top-loading joints, the Top-loading top rail, frame seams that sit on UV tile seams, and the broken Borderless easel; then update the app and exported files. Stacked on the 3.52.1 branch. Publishing waits for a test print.
-- Measured on the generated joints at 0.16 mm clearance. Pull-apart play: 0.16 mm (was 0.30). Fold before the joint resists: Lightweight 2.0 degrees (was 4.1), Top-loading 1.2 (was 2.7). Snap catch: 0.50 mm (was 0.29).
+- Measured on the generated joints at 0.16 mm clearance. Pull-apart play: 0.16 mm (was 0.30). Fold before the joint resists: Lightweight 1.3 degrees (was 4.1), Top-loading 0.9 (was 2.7), its top rail 2.3. Snap catch: 0.50 mm (was 0.29).
+- Owner's first Lightweight print (2026-12-22): snap feel is right. The tongue half sat about 0.25 mm proud, the socket walls bulged beside the seam, and there was nothing to release the catch with. Changes: flat stops under the cheeks (the 45-degree ramps never touch), nearly square shoulders (45 degrees wedged the walls apart; likely cause, not yet confirmed by print), a 0.80 mm release tab behind deep rails, and no wall under 0.8 mm. frameLatchSlack (default 0.12, not in the interface) sets the room above the barb.
+- Known: with a 180 mm bed at 16x20 in, a rigid stand passes just behind one release tab. It does not touch.
 - Top-loading top rail: tongue 2.2 mm (was 0.85), catch 0.26 mm (was 0.12). The front depth grew from 3.6 to 4.6 mm to make room; total depth is unchanged for 3 mm panels.
 - Frame seams now sit at least 30 mm from a UV tile seam where the bed allows (18 mm for Borderless).
 - borderlessEaselWeb inverted when the easel's reach was long for its fixed height. The pocket now stops early and the rest stays solid.

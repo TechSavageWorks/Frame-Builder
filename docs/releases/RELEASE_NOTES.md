@@ -2,7 +2,8 @@
 
 Sturdier frame joints, and a Borderless easel that works on large frames.
 
-- Lightweight and Top-loading frames have a new joint. Dovetail shoulders resist pulling and bending, and a snap barb with an undercut face catches 0.5 mm behind a ledge (was 0.29 mm).
+- Lightweight and Top-loading frames have a new joint. Shoulders on the tongue resist pulling and bending, and a snap barb catches 0.5 mm behind a ledge (was 0.29 mm). Flat stops hold both halves level.
+- To take a Lightweight or Top-loading joint apart, push the small tab that sticks out 0.8 mm behind the frame. The Top-loading top rail stays flush there so the picture can slide in.
 - The Top-loading top rail has a much longer joint. The front border is now 4.6 mm deep (was 3.6 mm), so the picture sits 1 mm further back.
 - Frame seams no longer line up with the seams of a printed UV base, so each tile helps brace the frame.
 - The Front Snap Borderless easel is now a proper solid part on frames of about 20 x 30 in and larger, and on 18 x 24 in with a steep stand angle.

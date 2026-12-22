@@ -36,4 +36,17 @@ for(const bed of [180,256])for(const frameStyle of Object.keys(LIMITS))for(const
   for(const f of frame)for(let i=1;i<n;i++)A(Math.abs(f-edge-i*size/n)>=17.9,[frameStyle,a+'x'+b,bed,k,'frame seam',f.toFixed(1),'is on a tile seam'].join(' '));
  }
 }
+// Nothing in these joints may be finer than a 0.4 mm nozzle prints: a wall needs
+// two lines (0.8 mm) and an open slot needs 0.3 mm.
+for(const frameStyle of ['light','solid'])for(const b of [12,14,18])for(const kc of [.08,.16,.32]){
+ const o=F.derive({frameStyle,w:406.4,h:508,t:3,standType:'none',b,kc});
+ for(const [H,width] of [[o.frameJointDepth,o.q],...(frameStyle==='solid'?[[4.6,o.b]]:[])]){
+  const d=F.blindFrameDetails({H,width,g:kc,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
+  const walls={spring:d.post,'cheek at the neck':d.neck-d.sideGap-d.half,'cheek at the head':d.head-d.sideGap-d.hookHalf,'socket side':d.femaleSideWall,'socket lip':d.start+kc*d.shoulderRun/d.shoulder-d.seamSlack,'spring width':2*d.half};
+  for(const [name,v] of Object.entries(walls))if(v<.8-1e-6)throw Error(`${frameStyle} bezel ${b} clearance ${kc} height ${H}: ${name} is only ${v.toFixed(2)} mm`);
+  if(d.stopX+d.stopRun>d.L)throw Error(frameStyle+': no room for the level stops');
+  if(Math.min(d.sideGap,d.relief)<.3)throw Error(frameStyle+': spring slot is too narrow to print open');
+ }
+}
+console.log('PASS: every joint wall and slot suits a 0.4 mm nozzle');
 console.log('PASS: frame joints hold and every frame seam clears the tile seams');
