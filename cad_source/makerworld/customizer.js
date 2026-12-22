@@ -1,0 +1,139 @@
+/* Turns the MakerWorld choices into arranged print plates.
+ * build.cjs compiles this file to OpenSCAD together with the frame geometry.
+ */
+const MakerWorldFrame=(()=>{
+ const IDENTITY=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ function multiply(a,b){
+  return [0,1,2,3].flatMap(r=>[0,1,2,3].map(c=>a[r*4]*b[c]+a[r*4+1]*b[4+c]+a[r*4+2]*b[8+c]+a[r*4+3]*b[12+c]));
+ }
+ function box(points,m){
+  const at=points.map(p=>[0,1,2].map(r=>m[r*4]*p[0]+m[r*4+1]*p[1]+m[r*4+2]*p[2]+m[r*4+3]));
+  return {min:[0,1,2].map(i=>Math.min(...at.map(p=>p[i]))),max:[0,1,2].map(i=>Math.max(...at.map(p=>p[i])))};
+ }
+ function overlap(a,b){
+  if(!a||!b)return null;
+  const min=[0,1,2].map(i=>Math.max(a.min[i],b.min[i])),max=[0,1,2].map(i=>Math.min(a.max[i],b.max[i]));
+  return min.some((v,i)=>v>max[i]-1e-6)?null:{min,max};
+ }
+ // What remains of a size after a box is cut away: smaller only when the box
+ // removes one complete end.
+ function trim(size,hole){
+  const open=[0,1,2].filter(i=>hole.min[i]>size.min[i]+1e-6||hole.max[i]<size.max[i]-1e-6);
+  if(open.length!==1)return size;
+  const i=open[0],{min,max}=size;
+  if(hole.min[i]<=min[i]+1e-6&&hole.max[i]>min[i])return {min:min.map((v,k)=>k===i?hole.max[i]:v),max};
+  if(hole.max[i]>=max[i]-1e-6&&hole.min[i]<max[i])return {min,max:max.map((v,k)=>k===i?hole.min[i]:v)};
+  return size;
+ }
+ // Size of a solid inside clip (null: everywhere). Only box-shaped cuts are
+ // followed, so a result can be too large but never too small.
+ function extent(s,m,clip){
+  if(s.op==='transform')return extent(s.base,multiply(m,s.matrix),clip);
+  if(s.op==='cut'){
+   let size=extent(s.base,m,clip);
+   const square=[0,1,2].every(r=>[0,1,2].filter(c=>Math.abs(m[r*4+c])>1e-9).length===1);
+   if(size&&square)for(const hole of s.items.filter(i=>i.op==='box'))size=trim(size,leaf(hole,m));
+   return size;
+  }
+  if(s.op==='union'){
+   const all=s.items.map(i=>extent(i,m,clip)).filter(Boolean);
+   if(!all.length)return null;
+   return {min:[0,1,2].map(i=>Math.min(...all.map(b=>b.min[i]))),max:[0,1,2].map(i=>Math.max(...all.map(b=>b.max[i])))};
+  }
+  if(s.op==='intersect'){
+   // Simple solids first: they limit the search in the others.
+   let size=clip;
+   for(const simple of [true,false])for(const i of s.items)if((i.op==='box')===simple){
+    size=extent(i,m,size);
+    if(!size)return null;
+   }
+   return size;
+  }
+  return clip?overlap(leaf(s,m),clip):leaf(s,m);
+ }
+ function leaf(s,m){
+  if(s.op==='box'){
+   const [x,y,z]=s.min,[a,b,c]=s.size;
+   return box([[x,y,z],[x+a,y,z],[x,y+b,z],[x+a,y+b,z],[x,y,z+c],[x+a,y,z+c],[x,y+b,z+c],[x+a,y+b,z+c]],m);
+  }
+  if(s.op==='loft')return box([...s.points0.map(p=>[p[0],p[1],s.z0]),...s.points1.map(p=>[p[0],p[1],s.z1])],m);
+  const outline=s.op==='prism'?s.points:FrameV3.curvePoints(s),axis=s.axis||'z';
+  const at=(p,z)=>axis==='y'?[p[0],z,p[1]]:axis==='x'?[z,p[0],p[1]]:[p[0],p[1],z];
+  return box([...outline.map(p=>at(p,s.start)),...outline.map(p=>at(p,s.start+s.length))],m);
+ }
+ // The part in its print position, resting on the bed with its corner at 0,0.
+ function printPose(part,o){
+  const flip=part.printFlip?[1,0,0,0,0,-1,0,0,0,0,-1,0,0,0,0,1]:IDENTITY,b=extent(part.spec,flip,null);
+  const w=b.max[0]-b.min[0],h=b.max[1]-b.min[1],angle=FrameV3.bedRotation(w,h,o);
+  if(angle===null)throw Error('A part is larger than the usable print area. Choose a larger bed.');
+  const down=multiply([1,0,0,-b.min[0],0,1,0,-b.min[1],0,0,1,-b.min[2],0,0,0,1],flip);
+  const turn=[0,-1,0,h,1,0,0,0,0,0,1,0,0,0,0,1];
+  return {part,w:angle===90?h:w,h:angle===90?w:h,matrix:angle===90?multiply(turn,down):down};
+ }
+ function printPoses(parts,o){
+  const poses=[];
+  for(const part of parts)poses.push(printPose(part,o));
+  return poses;
+ }
+ // Different colors stay on different plates.
+ function plateGroup(part){
+  if(part.type==='panel'||part.testGroup==='uv_joint')return 1;
+  return part.type==='faceplate'?2:0;
+ }
+ // Rows of parts, deepest first. A part that needs the whole bed gets its own plate.
+ function arrange(poses,o,gap){
+  const reserved=o.sectionSafety?FrameBedSafety.inflatedRegions(o.sectionSafety):[];
+  const front=Math.max(o.margins.front,...reserved.filter(r=>r.rect.maxY<o.bedY/2).map(r=>r.rect.maxY));
+  const side=Math.max(o.margins.left,...reserved.filter(r=>r.rect.maxY>=o.bedY/2).map(r=>r.rect.maxX));
+  const W=o.bedX-side-o.margins.right,H=o.bedY-front-o.margins.back,plates=[];
+  for(const group of [0,1,2]){
+   const list=poses.filter(p=>plateGroup(p.part)===group).sort((a,b)=>b.h-a.h);
+   let items=[],x=0,y=0,row=0;
+   for(const p of list){
+    if(items.length&&x+p.w>W){x=0;y+=row+gap;row=0;}
+    if(items.length&&(x+p.w>W||y+p.h>H)){plates.push({group,items});items=[];x=0;y=0;row=0;}
+    items.push({part:p.part,x,y,w:p.w,h:p.h,matrix:p.matrix});
+    x+=p.w+gap;row=Math.max(row,p.h);
+   }
+   if(items.length)plates.push({group,items});
+  }
+  return plates.map(q=>{
+   const w=Math.max(...q.items.map(i=>i.x+i.w)),h=Math.max(...q.items.map(i=>i.y+i.h));
+   return {group:q.group,items:q.items.map(i=>({spec:i.part.spec,matrix:multiply([1,0,0,i.x-w/2,0,1,0,i.y-h/2,0,0,1,0,0,0,0,1],i.matrix)}))};
+  });
+ }
+ // The frame as it is displayed, seen from the front, standing on z=0.
+ function displayPose(o){
+  const at=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]].map(p=>FrameV3.frameShelfPoint(p,o)).map(([x,y,z])=>[-x,z,y]),zero=at[0],axes=at.slice(1);
+  return [0,1,2].flatMap(r=>[...axes.map(a=>a[r]-zero[r]),zero[r]]).concat([0,0,0,1]);
+ }
+ function assembly(model,view){
+  const o=model.params,pose=displayPose(o);
+  // An easel that prints inside a frame part is shown in its place of use.
+  const placed=model.parts.map(p=>{
+   const d=p.displayOffset||[0,0,0],[x,y,z]=FrameV3.previewOffset(p,o,view);
+   return {group:plateGroup(p),spec:p.displaySpec||p.spec,matrix:multiply(pose,[1,0,0,d[0]+x,0,1,0,d[1]+y,0,0,1,d[2]+z,0,0,0,1])};
+  });
+  return o.panelCount?placed:[...placed,{group:3,spec:model.panel,matrix:pose}];
+ }
+ // what: 'all', 'frame', 'base' or 'tests'.
+ function prepare(settings,what,gap,explode,most){
+  if(what==='tests'){
+   const test=FrameV3.selectedFitTests(settings);
+   return {message:'',view:[],plates:arrange(printPoses(test.parts,test.params),test.params,gap)};
+  }
+  const model=FrameV3.make(settings),o=model.params;
+  if(o.panelLayout&&o.panelLayout.error&&what!=='frame')throw Error(o.panelLayout.error);
+  const wanted=model.parts.filter(p=>!p.bundledIn&&(what==='all'||(p.type==='panel')===(what==='base')));
+  if(!wanted.length)throw Error('These choices have no parts to print.');
+  const plates=arrange(printPoses(wanted,o),o,gap);
+  if(plates.length>most)throw Error('This frame needs '+plates.length+' print plates. '+(what==='all'?'Make the frame and the backing panel one at a time, or choose a larger bed.':'Choose a larger bed or a smaller picture.'));
+  return {message:'',view:assembly(model,explode),plates};
+ }
+ // A choice that cannot be made shows its reason in the preview.
+ function build(settings,what,gap,explode,most){
+  try{return prepare(settings,what,gap,explode,most);}catch(e){return {message:e.message,view:[],plates:[]};}
+ }
+ return {build,extent,printPose,arrange,displayPose,prepare};
+})();
+if(typeof module!=='undefined')module.exports=MakerWorldFrame;

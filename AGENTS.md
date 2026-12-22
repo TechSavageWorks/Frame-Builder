@@ -77,6 +77,11 @@ Where this file's project-specific rules differ from the shared standard, this f
 - README images come from scripts/capture-screenshots.cjs (light set plus dark-theme, settings and help). It clicks the segmented buttons, not the hidden selects, and captures with animations disabled. Evidence: validation/RELEASE_VERIFICATION_3.52.0.json.
 - Mark user-facing status with **⚠️ ACTION NEEDED:** (input only the owner can give) and **🚀 PUBLISHED:** (a verified release) only.
 
+## MakerWorld files
+
+- `cad_source/makerworld/files/*.scad` are generated from `frame_geometry.js` and `interface.html`. Never edit them. After a geometry or control change run `node cad_source/makerworld/build.cjs` and `node cad_source/makerworld/check.cjs` and commit the result; CI rejects stale files. See `docs/MAKERWORLD.md`.
+- Publishing or changing a MakerWorld listing needs the owner's approval.
+
 ## Cloud agent handoffs
 
 For Claude Code and Codex Cloud, follow the [shared handoff standard](https://github.com/TechSavageWorks/.github/blob/main/docs/CROSS_AGENT_HANDOFF.md). Record approved project scope in the issue or draft PR before editing. Push small, reviewed checkpoints during the work and before long builds; include actual test results, blockers, and the next step. Have one writer per task branch, and preserve this repository’s existing release rules. The GitHub checkpoint captures pushed work only.

@@ -12,6 +12,7 @@
     "build:windows": "node scripts/sync-builder.cjs && npm run check && electron-builder --win portable --x64 --publish never"
   },
   "devDependencies": {
+    "acorn": "8.19.2",
     "electron": "44.4.5",
     "electron-builder": "26.15.3"
   },

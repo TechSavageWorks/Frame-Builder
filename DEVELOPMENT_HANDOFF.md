@@ -196,3 +196,7 @@ Documentation-only update: reorganized the root README around the existing app i
 The root is reserved for README.md, AGENTS.md, DEVELOPMENT_HANDOFF.md, manifests, build entry points and the existing tool configuration. app/, browser/ and cad_source/ retain their existing source roles; assets/ holds branding; scripts/ holds build and test tooling; validation/ holds evidence. Supplementary guides belong in docs/. Current release notes are docs/releases/RELEASE_NOTES.md; before the next app release archive the previous notes as docs/releases/v<version>.md. Never add versioned notes or build outputs at the root. Keep published package filenames unchanged.
 
 Run `node scripts/check-layout.cjs` before committing; CI rejects unexpected tracked or unignored root entries. Layout-only changes do not increment the app version, create tags/releases, or replace published assets. Do not use a release-trigger commit marker or a release branch for cleanup work.
+
+## MakerWorld customizer files (2026-12-22)
+
+`cad_source/makerworld/` compiles the app geometry into four OpenSCAD files for MakerWorld's Customize button. The app, its version and its exports are unchanged. Checked in a cloud container: random settings match the app's numbers in OpenSCAD 2021.01, and 20 rendered frames and fit tests match the app's meshes in volume and size with OpenSCAD's Manifold engine. Not checked: MakerWorld's own customizer, and no physical print. See `docs/MAKERWORLD.md`.

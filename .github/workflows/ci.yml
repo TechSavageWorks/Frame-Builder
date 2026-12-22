@@ -23,6 +23,23 @@ jobs:
       - run: node scripts/negative-control.cjs
       - run: node --test scripts/desktop.test.cjs scripts/update.test.cjs
       - run: node scripts/sync-builder.cjs
+  makerworld-files:
+    # Runs beside the Windows job, so it adds no waiting time.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: MakerWorld files match the app geometry
+        run: node cad_source/makerworld/build.cjs --check
+      - name: Random settings give the same parts as the app
+        run: node cad_source/makerworld/check.cjs --seconds 30
   windows-portable:
     needs: source-checks
     # GitHub-hosted Windows only: Frame Builder's Windows jobs run Electron or the
