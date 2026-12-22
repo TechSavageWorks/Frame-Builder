@@ -525,7 +525,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <div class="field">
 <label for="panelJoint">Tab and side-arm clearance <span class="labelunit">(mm)</span></label>
 <div class="inputunit"><input id="panelJoint" type="number" min="0.04" max="0.35" step="0.01" value="0.12" inputmode="decimal"><span aria-hidden="true">mm</span></div>
-<p class="hint">Clearance around the outer locking arms. The wide tabs have 0.02 mm more. Lower values tighten the fit; higher values ease insertion. Default: 0.12 mm.</p></div>
+<p class="hint">Clearance along the wide tabs and around the outer locking arms. Lower values tighten the fit; higher values ease insertion. Default: 0.12 mm.</p></div>
 <div class="field">
 <label for="panelPostLength">Outer locking arm length <span class="labelunit">(mm)</span></label>
 <div class="inputunit"><input id="panelPostLength" type="number" min="32" max="72" step="2" value="40" inputmode="decimal"><span aria-hidden="true">mm</span></div>
@@ -2031,7 +2031,7 @@ const FrameV3 = (() => {
   // draws the hook in. A springing arm also swings slightly toward its own tile
   // as it returns, so this lean needs no travel beyond the closed seam.
   const edgeHookProjection=1.57+Math.max(0,Math.min(grip,.12)),hookLean=Math.tan(8*Math.PI/180);
-  const hookShoulder=edgePostLength-4.6,hookCrestEnd=edgePostLength-3.6,hookAxialClear=.25; // printed faces grow, so real play is smaller
+  const hookShoulder=edgePostLength-4.6,hookCrestEnd=edgePostLength-3.6,hookAxialClear=.17; // the owner's .25 mm print was a bit loose
   // Corners are rounded for a 0.4 mm nozzle, which cannot print them sharp.
   const hookRound=.30,hookRootRound=.20;
   // The arm's outer face is set back so printed variation stays inside the edge.
@@ -2039,9 +2039,9 @@ const FrameV3 = (() => {
   // Extra room beside the arm. The tabs locate the tiles, so the arm need not.
   const armSideRoom=.13;
   // Every 0.01 mm a printed tab grows per side holds the seam open 0.05 mm, and
-  // the hooks can only snap in when the seam closes. The owner's prints at 0.05
-  // and 0.10 mm both left seams slightly open.
-  const tabClearance=clean(g+.02),hookEngagement=edgeHookProjection-g-armSideRoom;
+  // the hooks can only snap in when the seam closes. The owner's prints left
+  // seams open at 0.05 and 0.10 mm per side and felt a bit loose at 0.14 mm.
+  const tabClearance=g,endClearance=.05,armTipClearance=.12,hookEngagement=edgeHookProjection-g-armSideRoom;
   const rootCornerRadius=1.50,rootCornerSegments=24;
   // A continuous captured bevel replaces the discrete center spring and guides.
   // Clearances and radii are not thin solid features. The blunt lip is >=0.4 mm.
@@ -2052,7 +2052,7 @@ const FrameV3 = (() => {
   const seamMouthClearance=Math.max(.20,seamClearance+seamMouthRelief);
   const femaleRootCornerRadius=1.70,seamMinimumTip=.40;
   return {H,g,grip,minWall,frontSkin,rearLedge,edgePostLength,edgeRootDepth,edgeWeb,edgeFlange,edgeRailWidth,flangeZ0,flangeZ1,
-   tabClearance,hookLean,hookRound,hookRootRound,armSetback,armSideRoom,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
+   tabClearance,endClearance,armTipClearance,hookLean,hookRound,hookRootRound,armSetback,armSideRoom,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
    seamProjection,seamRootDepth,seamRootBevel,seamNoseBevel,seamLow,seamHigh,seamTopSlope,seamClearance,seamSocketDepth,seamMouthRelief,seamMouthClearance,seamMinimumTip,
    frontFloor_mm:frontSkin,minimumStructuralWidth_mm:minWall,minimumWallTarget_mm:minWall,
    flexibleArmWidth_mm:edgeWeb,stationLength_mm:edgePostLength,railProjection_mm:edgePostLength,edgePostWidth_mm:edgeRailWidth,
@@ -2063,7 +2063,7 @@ const FrameV3 = (() => {
    edgePostSystem:true,frontSeamShape:'nominal zero-gap butt seam backed by continuous captured overlap',rearSurface:'flat closed back',
    lockingGeometryBaseline:'V3.52.1 wedge tabs, stiff perimeter hooks and V3.51.5 captured center tongue',
    rootCornerRadius_mm:rootCornerRadius,femaleRootCornerRadius_mm:femaleRootCornerRadius,
-   rootCornerTreatment:'1.50 mm male and 1.70 mm receiver rounds, with 0.20 mm receiver-root setback and existing straight-land clearance',postTipClearance_mm:g+.10,
+   rootCornerTreatment:'1.50 mm male and 1.70 mm receiver rounds, with 0.20 mm receiver-root setback and existing straight-land clearance',postTipClearance_mm:armTipClearance,
    seamProjection_mm:seamProjection,seamMinimumTip_mm:seamMinimumTip,seamSocketDepth_mm:seamSocketDepth,
    tongueClearancePerFace_mm:seamClearance,seamMouthClearance_mm:seamMouthClearance,seamVerticalClearance_mm:seamClearance,seamLowerNormalClearance_mm:seamClearance/Math.SQRT2,
    seamUpperNormalClearance_mm:seamClearance/Math.sqrt(1+seamTopSlope*seamTopSlope),
@@ -2105,7 +2105,7 @@ const FrameV3 = (() => {
  // every height and only the barb tip follows the captured side profile.
  function panelHookPlan(d,sign,width,socket){
   const gap=socket?d.g+d.armSideRoom:0,root=width+gap,tip=root+d.edgeHookProjection,catchX=d.hookShoulder-(socket?d.hookAxialClear:0);
-  const face=y=>catchX-(y-d.edgeRailWidth)*d.hookLean,back=d.hookShoulder-1.5,end=d.edgePostLength+(socket?d.g+.10:0);
+  const face=y=>catchX-(y-d.edgeRailWidth)*d.hookLean,back=d.hookShoulder-1.5,end=d.edgePostLength+(socket?d.armTipClearance:0);
   const pts=roundedCorners([[back,2.5],[end,2.5],[end,root],[d.hookCrestEnd+(socket?.20:0),tip],[face(tip),tip],[face(root),root],[back,root]],
    [0,0,0,0,d.hookRound,socket?d.hookRound:d.hookRootRound,0]);
   pts.pop(); // close inside the arm, so no face lies on the arm's own surface
@@ -2138,7 +2138,7 @@ const FrameV3 = (() => {
  function panelEdgePostSocket(o,c){
   const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
   // The larger female root radius adds clearance locally at the seam mouth.
-  const channel=roundedEdgeRail(d,c,d.g,-.05,d.edgePostLength+d.g+.10,-d.g,d.armSideRoom);
+  const channel=roundedEdgeRail(d,c,d.g,-.05,d.edgePostLength+d.armTipClearance,-d.g,d.armSideRoom);
   // The pocket starts behind a solid retaining step, not at the seam mouth.
   return c.lockingPost?union(channel,panelHook(d,c,true)):channel;
  }
@@ -2155,9 +2155,10 @@ const FrameV3 = (() => {
  function panelTab(o,c,socket=false){
   const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
   const g=socket?d.tabClearance:0,gz=.02,half=PANEL_TAB.halfWidth+g*Math.sqrt(1+PANEL_TAB.taper**2);
-  const plan=inset=>panelTabPlan(half-inset,socket?-.05:-d.edgeRootDepth,PANEL_TAB.length+(socket?.20:0),socket?d.femaleRootCornerRadius:d.rootCornerRadius);
+  // The end slopes like the sides, so its gap shows plastic instead of daylight.
+  const plan=(inset,back=inset)=>panelTabPlan(half-inset,socket?-.05:-d.edgeRootDepth,PANEL_TAB.length-back+(socket?d.endClearance:0),socket?d.femaleRootCornerRadius:d.rootCornerRadius);
   // The male bed edge is set back slightly more, so a spread first layer still enters.
-  const profiles=socket?[plan(.8),plan(0),plan(0),plan(.8)]:[plan(.9),plan(.55),plan(0),plan(0),plan(.8)];
+  const profiles=socket?[plan(.8),plan(0),plan(0),plan(.8)]:[plan(.9,.83),plan(.55),plan(0),plan(0),plan(.8)];
   const zs=socket?[-.05,.8-gz,d.H-.8+gz,d.H+.05]:[0,.25,.8,d.H-.8,d.H];
   return {op:'transform',base:profileStack(profiles,zs),matrix:panelRailMatrix(c)};
  }
