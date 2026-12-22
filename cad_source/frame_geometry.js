@@ -989,15 +989,19 @@ const FrameV3 = (() => {
   if(H<3-1e-8)return {H,g,grip,minWall,frontSkin,rearLedge,error:'Split locking-post joints require at least 3.0 mm finished thickness.'};
   const edgePostLength=postLength,edgeRootDepth=8.0,edgeWeb=5.2,edgeFlange=.8,edgeRailWidth=edgeWeb+edgeFlange;
   const flangeZ0=.8,flangeZ1=H-.8;
-  const edgeHookProjection=.8+Math.max(0,Math.min(grip,.12));
-  const hookShoulder=edgePostLength-4.0,hookCrestEnd=edgePostLength-3.2,hookAxialClear=.04;
+  const edgeHookProjection=.9+Math.max(0,Math.min(grip,.12));
+  const hookShoulder=edgePostLength-4.0,hookCrestEnd=edgePostLength-3.0,hookAxialClear=-.06; // side clearance leaves about 0.07 mm of real play
   // A sloped shoulder lets the sprung arm latch slightly before the seam is
-  // fully shut and then draw it closed, so small print growth cannot stop it.
-  const hookShoulderRun=.40;
+  // fully shut and then draw it closed. Until then the arm stands outward by
+  // about twice the remaining gap, so its outer face is set back from the
+  // panel edge. It then stays flush, and inside the frame's edge clearance.
+  const hookShoulderRun=.50,armSetback=.35;
+  // Extra room beside the arm. The tabs locate the tiles, so the arm need not.
+  const armSideRoom=.13;
   // Every 0.01 mm a printed tab grows per side holds the seam open 0.05 mm. The
-  // owner's print at 0.05 mm stopped short, so the hooks could not latch.
-  const tabClearance=clean(Math.max(.02,g-.02));
-  const hookEngagement=edgeHookProjection-g;
+  // owner's prints at 0.05 and 0.10 mm both left seams slightly open.
+  const tabClearance=g,hookEngagement=edgeHookProjection-g-armSideRoom;
+  
   const rootCornerRadius=1.50,rootCornerSegments=24;
   // A continuous captured bevel replaces the discrete center spring and guides.
   // Clearances and radii are not thin solid features. The blunt lip is >=0.4 mm.
@@ -1008,11 +1012,11 @@ const FrameV3 = (() => {
   const seamMouthClearance=Math.max(.20,seamClearance+seamMouthRelief);
   const femaleRootCornerRadius=1.70,seamMinimumTip=.40;
   return {H,g,grip,minWall,frontSkin,rearLedge,edgePostLength,edgeRootDepth,edgeWeb,edgeFlange,edgeRailWidth,flangeZ0,flangeZ1,
-   tabClearance,hookShoulderRun,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
+   tabClearance,hookShoulderRun,armSetback,armSideRoom,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
    seamProjection,seamRootDepth,seamRootBevel,seamNoseBevel,seamLow,seamHigh,seamTopSlope,seamClearance,seamSocketDepth,seamMouthRelief,seamMouthClearance,seamMinimumTip,
    frontFloor_mm:frontSkin,minimumStructuralWidth_mm:minWall,minimumWallTarget_mm:minWall,
    flexibleArmWidth_mm:edgeWeb,stationLength_mm:edgePostLength,railProjection_mm:edgePostLength,edgePostWidth_mm:edgeRailWidth,
-   hookProjection_mm:edgeHookProjection,positiveEngagement_mm:hookEngagement,nominalAxialPlay_mm:hookAxialClear,
+   hookProjection_mm:edgeHookProjection,positiveEngagement_mm:hookEngagement,nominalAxialPlay_mm:.07,
    lockLocation:'true perimeter edge posts',lockStyle:'inward hook with sloped draw-in shoulder',
    centerRole:'continuous captured bevel and light-blocking overlap; no spring preload',
    assemblyMotion:'join tiles into full rows first, then slide complete rows together with UV faces coplanar until both outside hooks seat',
@@ -1036,9 +1040,9 @@ const FrameV3 = (() => {
   return {op:'transform',base:prism(points,start,length,axis),matrix:panelRailMatrix(c)};
  }
  function panelLocalBox(c,x,y,z,dx,dy,dz){return {op:'transform',base:box(x,y,z,dx,dy,dz),matrix:panelRailMatrix(c)};}
- function edgePostSection(d,sign,clear=0,hook=0,extraInward=0){
+ function edgePostSection(d,sign,clear=0,hook=0,extraInward=0,outside=-clear){
   const web=d.edgeWeb+hook+extraInward,wide=d.edgeRailWidth+hook+extraInward;
-  const pts=[[-clear,-clear],[web+clear,-clear],[wide+clear,d.flangeZ0-clear],[wide+clear,d.flangeZ1+clear],[web+clear,d.H+clear],[-clear,d.H+clear]];
+  const pts=[[outside,-clear],[web+clear,-clear],[wide+clear,d.flangeZ0-clear],[wide+clear,d.flangeZ1+clear],[web+clear,d.H+clear],[outside,d.H+clear]];
   const out=pts.map(([y,z])=>[y*sign,z]);return sign<0?out.reverse():out;
  }
  function panelAxialLoft(c,p0,x0,p1,x1){
@@ -1057,10 +1061,10 @@ const FrameV3 = (() => {
   pts.push([start,width+R]);
   const out=pts.map(([x,y])=>[x,y*sign]);return sign<0?out.reverse():out;
  }
- function roundedEdgeRail(d,c,clear,start,end){
+ function roundedEdgeRail(d,c,clear,start,end,outside=-clear,room=0){
   const sign=c.sideSign||1;
-  const low=roundedPostPlan(d,sign,d.edgeWeb+clear,-clear,start,end,clear?d.femaleRootCornerRadius:d.rootCornerRadius);
-  const wide=roundedPostPlan(d,sign,d.edgeRailWidth+clear,-clear,start,end,clear?d.femaleRootCornerRadius:d.rootCornerRadius);
+  const low=roundedPostPlan(d,sign,d.edgeWeb+clear+room,outside,start,end,clear?d.femaleRootCornerRadius:d.rootCornerRadius);
+  const wide=roundedPostPlan(d,sign,d.edgeRailWidth+clear+room,outside,start,end,clear?d.femaleRootCornerRadius:d.rootCornerRadius);
   // Retain the original 45-degree flange in Z, including its exact running
   // clearances. Rounding is in XY only; every UV face stays directly on PEI.
   return {op:'transform',base:profileStack([low,wide,wide,low],
@@ -1068,21 +1072,21 @@ const FrameV3 = (() => {
  }
  function panelEdgePostMale(o,c){
   const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength}),sign=c.sideSign||1;
-  const plain=edgePostSection(d,sign),rail=roundedEdgeRail(d,c,0,-d.edgeRootDepth,d.edgePostLength);
+  const plain=edgePostSection(d,sign,0,0,0,d.armSetback),rail=roundedEdgeRail(d,c,0,-d.edgeRootDepth,d.edgePostLength,d.armSetback);
   if(!c.lockingPost)return rail;
-  const hook=edgePostSection(d,sign,0,d.edgeHookProjection);
+  const hook=edgePostSection(d,sign,0,d.edgeHookProjection,0,d.armSetback);
   const crest=d.hookShoulder+d.hookShoulderRun;
   return union(rail,panelAxialLoft(c,plain,d.hookShoulder,hook,crest),panelLocalPrism(c,hook,crest,d.hookCrestEnd-crest,'x'),
    panelAxialLoft(c,hook,d.hookCrestEnd,plain,d.edgePostLength));
  }
  function panelEdgePostSocket(o,c){
   const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength}),sign=c.sideSign||1;
-  const plain=edgePostSection(d,sign,d.g),end=d.edgePostLength+d.g+.10;
+  const plain=edgePostSection(d,sign,d.g,0,d.armSideRoom),end=d.edgePostLength+d.g+.10;
   // The larger female root radius adds clearance locally. Straight bearing
   // lands, hook shoulders, axial play and tip depth preserve the established fit.
-  const channel=roundedEdgeRail(d,c,d.g,-.05,end);
+  const channel=roundedEdgeRail(d,c,d.g,-.05,end,-d.g,d.armSideRoom);
   if(!c.lockingPost)return channel;
-  const hook=edgePostSection(d,sign,d.g,d.edgeHookProjection),start=d.hookShoulder-d.hookAxialClear,crest=d.hookCrestEnd+d.g;
+  const hook=edgePostSection(d,sign,d.g,d.edgeHookProjection,d.armSideRoom),start=d.hookShoulder-d.hookAxialClear,crest=d.hookCrestEnd+d.g;
   // The pocket starts behind a solid retaining shoulder, not at the seam mouth.
   const full=start+d.hookShoulderRun;
   return union(channel,panelAxialLoft(c,plain,start,hook,full),panelLocalPrism(c,hook,full,crest-full,'x'),panelAxialLoft(c,hook,crest,plain,end));
