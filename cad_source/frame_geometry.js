@@ -976,7 +976,7 @@ const FrameV3 = (() => {
 
  // V3.37: the posts provide both alignment and positive retention.
  // The free cantilever arms flex OUTWARD during insertion. Inward-facing
- // square hook shoulders then catch the receiver's continuous wall. There is
+ // sloped hook shoulders then catch the receiver's continuous wall. There is
  // no slit through the post and no bonded-to-skin pseudo-spring. Hooks exist
  // only at the true outside perimeter, where outward spring travel is free.
  // Their entire bed-facing footprint is supported from z=0. The captured
@@ -990,9 +990,13 @@ const FrameV3 = (() => {
   const edgePostLength=postLength,edgeRootDepth=8.0,edgeWeb=5.2,edgeFlange=.8,edgeRailWidth=edgeWeb+edgeFlange;
   const flangeZ0=.8,flangeZ1=H-.8;
   const edgeHookProjection=.8+Math.max(0,Math.min(grip,.12));
-  const hookShoulder=edgePostLength-4.0,hookCrestEnd=edgePostLength-3.2,hookAxialClear=.08;
-  // Tabs run tighter than the free-flexing perimeter arms.
-  const tabClearance=clean(Math.max(.02,g-.07));
+  const hookShoulder=edgePostLength-4.0,hookCrestEnd=edgePostLength-3.2,hookAxialClear=.04;
+  // A sloped shoulder lets the sprung arm latch slightly before the seam is
+  // fully shut and then draw it closed, so small print growth cannot stop it.
+  const hookShoulderRun=.40;
+  // Every 0.01 mm a printed tab grows per side holds the seam open 0.05 mm. The
+  // owner's print at 0.05 mm stopped short, so the hooks could not latch.
+  const tabClearance=clean(Math.max(.02,g-.02));
   const hookEngagement=edgeHookProjection-g;
   const rootCornerRadius=1.50,rootCornerSegments=24;
   // A continuous captured bevel replaces the discrete center spring and guides.
@@ -1004,12 +1008,12 @@ const FrameV3 = (() => {
   const seamMouthClearance=Math.max(.20,seamClearance+seamMouthRelief);
   const femaleRootCornerRadius=1.70,seamMinimumTip=.40;
   return {H,g,grip,minWall,frontSkin,rearLedge,edgePostLength,edgeRootDepth,edgeWeb,edgeFlange,edgeRailWidth,flangeZ0,flangeZ1,
-   tabClearance,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
+   tabClearance,hookShoulderRun,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
    seamProjection,seamRootDepth,seamRootBevel,seamNoseBevel,seamLow,seamHigh,seamTopSlope,seamClearance,seamSocketDepth,seamMouthRelief,seamMouthClearance,seamMinimumTip,
    frontFloor_mm:frontSkin,minimumStructuralWidth_mm:minWall,minimumWallTarget_mm:minWall,
    flexibleArmWidth_mm:edgeWeb,stationLength_mm:edgePostLength,railProjection_mm:edgePostLength,edgePostWidth_mm:edgeRailWidth,
    hookProjection_mm:edgeHookProjection,positiveEngagement_mm:hookEngagement,nominalAxialPlay_mm:hookAxialClear,
-   lockLocation:'true perimeter edge posts',lockStyle:'inward hook with square withdrawal shoulder',
+   lockLocation:'true perimeter edge posts',lockStyle:'inward hook with sloped draw-in shoulder',
    centerRole:'continuous captured bevel and light-blocking overlap; no spring preload',
    assemblyMotion:'join tiles into full rows first, then slide complete rows together with UV faces coplanar until both outside hooks seat',
    edgePostSystem:true,frontSeamShape:'nominal zero-gap butt seam backed by continuous captured overlap',rearSurface:'flat closed back',
@@ -1067,7 +1071,8 @@ const FrameV3 = (() => {
   const plain=edgePostSection(d,sign),rail=roundedEdgeRail(d,c,0,-d.edgeRootDepth,d.edgePostLength);
   if(!c.lockingPost)return rail;
   const hook=edgePostSection(d,sign,0,d.edgeHookProjection);
-  return union(rail,panelLocalPrism(c,hook,d.hookShoulder,d.hookCrestEnd-d.hookShoulder,'x'),
+  const crest=d.hookShoulder+d.hookShoulderRun;
+  return union(rail,panelAxialLoft(c,plain,d.hookShoulder,hook,crest),panelLocalPrism(c,hook,crest,d.hookCrestEnd-crest,'x'),
    panelAxialLoft(c,hook,d.hookCrestEnd,plain,d.edgePostLength));
  }
  function panelEdgePostSocket(o,c){
@@ -1079,7 +1084,8 @@ const FrameV3 = (() => {
   if(!c.lockingPost)return channel;
   const hook=edgePostSection(d,sign,d.g,d.edgeHookProjection),start=d.hookShoulder-d.hookAxialClear,crest=d.hookCrestEnd+d.g;
   // The pocket starts behind a solid retaining shoulder, not at the seam mouth.
-  return union(channel,panelLocalPrism(c,hook,start,crest-start,'x'),panelAxialLoft(c,hook,crest,plain,end));
+  const full=start+d.hookShoulderRun;
+  return union(channel,panelAxialLoft(c,plain,start,hook,full),panelLocalPrism(c,hook,full,crest-full,'x'),panelAxialLoft(c,hook,crest,plain,end));
  }
  // Plan of a wedge tab in local coordinates: x across the seam, y along it.
  // The root has a tangent fillet and the tip has rounded corners.
@@ -1094,7 +1100,7 @@ const FrameV3 = (() => {
  function panelTab(o,c,socket=false){
   const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
   const g=socket?d.tabClearance:0,gz=.02,half=PANEL_TAB.halfWidth+g*Math.sqrt(1+PANEL_TAB.taper**2);
-  const plan=inset=>panelTabPlan(half-inset,socket?-.05:-d.edgeRootDepth,PANEL_TAB.length+(socket?.30:0),socket?d.femaleRootCornerRadius:d.rootCornerRadius);
+  const plan=inset=>panelTabPlan(half-inset,socket?-.05:-d.edgeRootDepth,PANEL_TAB.length+(socket?.20:0),socket?d.femaleRootCornerRadius:d.rootCornerRadius);
   // The male bed edge is set back slightly more, so a spread first layer still enters.
   const profiles=socket?[plan(.8),plan(0),plan(0),plan(.8)]:[plan(.9),plan(.55),plan(0),plan(0),plan(.8)];
   const zs=socket?[-.05,.8-gz,d.H-.8+gz,d.H+.05]:[0,.25,.8,d.H-.8,d.H];
