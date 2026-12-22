@@ -11,7 +11,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {Compiler}=require('./js_to_scad.cjs');
 const {patched}=require('./patches.cjs');
-const PLATES=40;
+const PLATES=24; // MakerWorld runs the file once for each of these, about 0.2 s even when it is empty
 const HERE=__dirname,SOURCE=path.resolve(HERE,'..'),OUT=path.join(HERE,'files');
 const STYLES=[
  ['01 - Lightweight frame.scad','light','Lightweight frame'],

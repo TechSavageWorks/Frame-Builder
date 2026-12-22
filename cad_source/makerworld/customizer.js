@@ -192,7 +192,7 @@ const MakerWorldFrame=(()=>{
   return 4+Math.max(...grids(settings,settings.w+edge,settings.h+edge,50).map(([x,y])=>x===1||y===1?2*x*y:2*x+2*y-4));
  }
  function plateLimit(settings,what,most){
-  if(what==='tests')return Math.min(most,12);
+  if(what==='tests')return Math.min(most,4);
   const panels=settings.printedPanel&&what!=='frame'?3+Math.ceil(1.3*Math.max(...grids(settings,settings.w,settings.h,60).map(([x,y])=>x*y))):0;
   return Math.min(most,panels+(what==='base'?0:frameLimit(settings)));
  }

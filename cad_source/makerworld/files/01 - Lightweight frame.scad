@@ -92,7 +92,7 @@ function _pair(s,i=0)=s[i]=="x"?[_dec(_ss(s,0,i)),_dec(_ss(s,i+1,len(s)))]:_pair
 function _dec(s,i=0)=i>=len(s)?_int(s):s[i]=="."?_int(_ss(s,0,i))+_int(_ss(s,i+1,len(s)))/pow(10,len(s)-i-1):_dec(s,i+1);
 PICTURE=Picture_size=="custom"?[Custom_width,Custom_height]:_pair(Picture_size);
 BED=Printer_bed=="custom"?[Custom_bed_width,Custom_bed_depth]:_pair(Printer_bed);
-PLATE_COUNT=40;
+PLATE_COUNT=24;
 Bed_width=BED[0];
 Bed_depth=BED[1];
 SETTINGS=["@",["frameStyle","w","h","printedPanel","bedX","bedY","t","standType","displayOrientation","b","ov","margin","bedSafetyProfile","sectionMode","twoPartDirection","panelSplit","pc","kc","retainerClearance","frameRampClearance","frameBaseRelief","jointGrip","rg","standHinge","panelJoint","panelCenterClearance","panelPostLength","panelGrip"],["light",PICTURE[0],PICTURE[1],Panel=="printed"||Make=="base",Bed_width,Bed_depth,Panel_thickness,Stand,Orientation,Border_width,Picture_overlap,Bed_margin,Bed_protection,Frame_sections,Two_part_split,Backing_sections,Panel_clearance,Joint_clearance,Clip_clearance,Joint_underside_clearance,Joint_base_relief,Joint_grip,Space_behind_panel,Fold_thickness,Panel_joint_clearance,Panel_tongue_clearance,Panel_lock_length,Panel_lock_grip]];
@@ -125,7 +125,7 @@ function _rp(s,a,b,i=0)=i>len(s)-len(a)?s:_ss(s,i,i+len(a))==a?str(_ss(s,0,i),b,
 function _ln(x)=_ob(x)?_g(x,"length"):len(x);
 function f_build(settings_1,what_2,gap_3,explode_4,most_5)=let(r_6=f_prepare_e(settings_1,what_2,gap_3,explode_4,most_5))r_6[0]=="!"?let(e_7=["@",["message"],[r_6[1]]])["@",["message","view","plates"],[_g(e_7,"message"),[],[]]]:r_6;
 function f_plate(settings_8,what_9,gap_a,most_b,n_c)=let(one_d=undef,r_e=f_onePlate_e(settings_8,what_9,gap_a,most_b,n_c))r_e[0]=="!"?let(v_f=undef,one_g=v_f)(_t(one_g)?one_g:["@",["group","items"],[0,[]]]):let(v_h=r_e,one_i=v_h)(_t(one_i)?one_i:["@",["group","items"],[0,[]]]);
-function f_plateLimit(settings_j,what_k,most_l)=(what_k==("tests"))?min(most_l,12):let(panels_m=((_t(_g(settings_j,"printedPanel"))&&(what_k!=("frame")))?3+(ceil(1.3*(max([for(x_n=f_grids(settings_j,_g(settings_j,"w"),_g(settings_j,"h"),60))let(x_p=x_n[0],y_q=x_n[1])x_p*y_q])))):0))min(most_l,panels_m+(((what_k==("base"))?0:f_frameLimit(settings_j))));
+function f_plateLimit(settings_j,what_k,most_l)=(what_k==("tests"))?min(most_l,4):let(panels_m=((_t(_g(settings_j,"printedPanel"))&&(what_k!=("frame")))?3+(ceil(1.3*(max([for(x_n=f_grids(settings_j,_g(settings_j,"w"),_g(settings_j,"h"),60))let(x_p=x_n[0],y_q=x_n[1])x_p*y_q])))):0))min(most_l,panels_m+(((what_k==("base"))?0:f_frameLimit(settings_j))));
 function f_frameLimit(settings_r)=let(edge_s=((_g(settings_r,"frameStyle")==("borderless"))?6:2*_g(settings_r,"b")))4+(max([for(x_t=f_grids(settings_r,_g(settings_r,"w")+edge_s,_g(settings_r,"h")+edge_s,50))let(x_v=x_t[0],y_w=x_t[1])(((x_v==1)||(y_w==1))?(2*x_v)*y_w:((2*x_v)+(2*y_w))-4)]));
 function l_1b(it_19,i_1a,points_1c)=i_1a>=len(it_19)?points_1c:let(item_1d=it_19[i_1a],r_1e=f_append_f(item_1d,points_1c),points_1f=r_1e[1])l_1b(it_19,i_1a+1,points_1f);
 function l_1x(a_1k,n_1v,b_1m,cx_1o,r_1q,start_1r,travel_1u,cy_1p,points_1y,i_1z)=(i_1z<=n_1v)?let(r_20=f_append_f(((i_1z==0)?a_1k:((i_1z==n_1v)?b_1m:[cx_1o+(r_1q*(cos((start_1r+((travel_1u*i_1z)/n_1v))*180/PI))),cy_1p+(r_1q*(sin((start_1r+((travel_1u*i_1z)/n_1v))*180/PI)))])),points_1y),points_21=r_20[1],v_22=i_1z,i_23=(v_22+1))l_1x(a_1k,n_1v,b_1m,cx_1o,r_1q,start_1r,travel_1u,cy_1p,points_21,i_23):[points_1y,i_1z];
@@ -522,19 +522,3 @@ module mw_plate_21() { plate(21); }
 module mw_plate_22() { plate(22); }
 module mw_plate_23() { plate(23); }
 module mw_plate_24() { plate(24); }
-module mw_plate_25() { plate(25); }
-module mw_plate_26() { plate(26); }
-module mw_plate_27() { plate(27); }
-module mw_plate_28() { plate(28); }
-module mw_plate_29() { plate(29); }
-module mw_plate_30() { plate(30); }
-module mw_plate_31() { plate(31); }
-module mw_plate_32() { plate(32); }
-module mw_plate_33() { plate(33); }
-module mw_plate_34() { plate(34); }
-module mw_plate_35() { plate(35); }
-module mw_plate_36() { plate(36); }
-module mw_plate_37() { plate(37); }
-module mw_plate_38() { plate(38); }
-module mw_plate_39() { plate(39); }
-module mw_plate_40() { plate(40); }

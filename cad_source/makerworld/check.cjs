@@ -14,7 +14,7 @@ const vm=require('node:vm');
 const {spawnSync}=require('node:child_process');
 const {patched}=require('./patches.cjs');
 const option=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i<0?fallback:process.argv[i+1];};
-const SOURCE=path.resolve(__dirname,'..'),seconds=Number(option('seconds',20)),openscad=option('openscad',''),MOST=40;
+const SOURCE=path.resolve(__dirname,'..'),seconds=Number(option('seconds',20)),openscad=option('openscad',''),MOST=24;
 let seed=Number(option('seed',1));
 
 function load(change){
