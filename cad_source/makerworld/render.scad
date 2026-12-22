@@ -45,6 +45,6 @@ module mw_assembly_view(){
   if(_g(result,"message")!="")notice(_g(result,"message"));
   // MakerWorld cannot zoom out far enough for a whole frame, so the preview is
   // drawn smaller. Print plates always keep their real size.
-  else if(len(view)>0)scale(min(1,130/max(_g(SETTINGS,"w"),_g(SETTINGS,"h"))))for(i=view)color(tint(_g(i,"group")))placed(i);
+  else if(len(view)>0)scale(min(1,100/max(_g(SETTINGS,"w"),_g(SETTINGS,"h"))))for(i=view)color(tint(_g(i,"group")))placed(i);
   else for(n=[1:1:len(sheets)])translate([((n-1)%3)*(Bed_width+20),-floor((n-1)/3)*(Bed_depth+20),0])sheet(sheets[n-1]);
 }

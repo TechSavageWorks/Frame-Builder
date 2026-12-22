@@ -55,4 +55,4 @@ node cad_source/makerworld/check.cjs --seconds 60 --openscad openscad
 Test each file in Parametric Model Maker first: open <https://makerworld.com/en/makerlab/parametricModelMaker?pageType=generator>, paste the file into **Code** and select **Generate**. That does not create a listing.
 
 MakerWorld stops after about 20 seconds and runs the whole file once for every `mw_plate_N` module, including empty ones, and once for the preview. So nothing is worked out at the top level of the file, each plate builds only its own parts, and the number of plate modules is kept low (`PLATES` in `build.cjs`). Measured on 2026-12-22: 8 x 10 in 6 to 8 s, 16 x 20 in 12 s (Top-loading), 18 x 24 in 16 s (Original) and 21 s (Borderless, close to the limit).
- Publishing a listing needs the owner's approval.
+Publishing a listing needs the owner's approval.
