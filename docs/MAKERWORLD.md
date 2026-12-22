@@ -39,7 +39,8 @@ node cad_source/makerworld/check.cjs --seconds 60 --openscad openscad
 - All four styles, every preset size and custom sizes, the printed backing panel with its joints, stands, wall hangers, joint covers, frame springs, printer bed size and margins, section choices and every fit control.
 - Small fit tests from the same settings.
 - Print plates in the right orientation, with the frame, the backing panel and joint covers on separate plates.
-- A choice that cannot be made shows the app's own message in the preview.
+- A choice that cannot be made shows the app's own message in the preview. Backing panel plates can still be listed; do not print them for a frame that cannot be made.
+- The preview is drawn smaller than real size, because MakerWorld cannot zoom out to a whole frame. Print plates keep their real size.
 
 ## What the app does and MakerWorld cannot
 
@@ -47,8 +48,11 @@ node cad_source/makerworld/check.cjs --seconds 60 --openscad openscad
 - Reading a saved Bambu Studio project. The bed size and protected areas are chosen in the list instead.
 - Separate margins for each bed edge and extra brim allowances. There is one margin for all edges.
 - Checking parts against the protected bed areas after MakerWorld arranges the plates. Check the plates in Bambu Studio before printing.
-- Frames that need more than 40 plates. The file asks for the frame and the backing panel one at a time.
+- Frames that need more than 24 plates. The file asks for the frame and the backing panel one at a time.
 
 ## Before a listing
 
-Test each file in Parametric Model Maker first. It runs its own OpenSCAD version and has a time limit that this repository cannot test. Publishing a listing needs the owner's approval.
+Test each file in Parametric Model Maker first: open <https://makerworld.com/en/makerlab/parametricModelMaker?pageType=generator>, paste the file into **Code** and select **Generate**. That does not create a listing.
+
+MakerWorld stops after about 20 seconds and runs the whole file once for every `mw_plate_N` module, including empty ones, and once for the preview. So nothing is worked out at the top level of the file, each plate builds only its own parts, and the number of plate modules is kept low (`PLATES` in `build.cjs`). Measured on 2026-12-22: 8 x 10 in 6 to 8 s, 16 x 20 in 12 s (Top-loading), 18 x 24 in 16 s (Original) and 21 s (Borderless, close to the limit).
+ Publishing a listing needs the owner's approval.
