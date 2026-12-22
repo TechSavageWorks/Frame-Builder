@@ -12,8 +12,14 @@ const HELPERS=`
  // section, without its joints, already exceeds the bed. Borderless seams move by
  // up to "shift" from an even grid.
  function scadGrids(o,W,H,most,ringOnly,shift=0){
-  const list=[];
-  for(let nx=1;nx<=most;nx++)for(let ny=1;ny<=most;ny++)if((!ringOnly||o.sectionMode==='auto'||nx*ny===Number(o.sectionMode))&&bedRotation(W/nx-(nx>1?shift:0),H/ny-(ny>1?shift:0),o)!==null)list.push([nx,ny,ringOnly?scadRingCount(nx,ny):nx*ny]);
+  // A smaller section fits wherever a larger one does, so the lowest usable row
+  // count only falls while the columns grow.
+  const list=[],fits=(nx,ny)=>bedRotation(W/nx-(nx>1?shift:0),H/ny-(ny>1?shift:0),o)!==null;
+  let rows=most+1;
+  for(let nx=1;nx<=most;nx++){
+   while(rows>1&&fits(nx,rows-1))rows--;
+   for(let ny=rows;ny<=most;ny++)if(!ringOnly||o.sectionMode==='auto'||nx*ny===Number(o.sectionMode))list.push([nx,ny,ringOnly?scadRingCount(nx,ny):nx*ny]);
+  }
   return list.sort((a,b)=>a[2]-b[2]);
  }
  // Whether any section of a borderless grid is large enough for the easel.
@@ -24,15 +30,40 @@ const HELPERS=`
  // Sections in gridCells(): the middle of the grid is open, and a long single
  // row or column has separate side strips.
  function scadRingCount(nx,ny){return nx===1||ny===1?(nx*ny<=2?nx*ny:2*nx*ny-2):nx===2||ny===2?nx*ny:2*nx+2*ny-4;}
- // Stand heights from the preferred one outward; the taller of a pair first.
- function scadHeights(maximum,preferred){
-  const list=[];for(let H=Math.floor(maximum);H>=34;H--)list.push(H);
-  return list.sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred));
+ // Stand heights from the preferred one outward, the taller of a pair first.
+ // Heights whose unfolded stand fits the bed come before all others. The stand
+ // grows with its height, so the last height that fits is found by halving.
+ function scadHeights(o,R,maximum,preferred){
+  const fits=H=>{const foot=scadFoot(o,H,R);return !foot||bedRotation(9,foot.length+2.4,o)!==null;};
+  let low=33,high=Math.floor(maximum)+1;
+  while(high-low>1){const middle=Math.floor((low+high)/2);if(fits(middle))low=middle;else high=middle;}
+  const list=[];for(let H=Math.floor(maximum);H>=34;H--)list.push([H,H<=low]);
+  const score=a=>Math.abs(a[0]-preferred)+(a[1]?0:10000); // rounds like the builder's score
+  return list.sort((a,b)=>score(a)-score(b));
+ }
+ // Length of the unfolded stand and, within a few hundredths, the foot height
+ // that puts it on the table. The hinge is taken as a true arc.
+ function scadFoot(o,H,R){
+  const Z=o.d+2.8,hinge=3.6,start=[3.5,Z],A=[H,Z],C=[8,Z];
+  const unit=(a,b)=>{const n=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/n,(b[1]-a[1])/n,n];};
+  const turn=(a,b)=>{const t=Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]);return t<=0?t+2*Math.PI:t;};
+  let at=0,length=0;
+  for(let i=0;i<4;i++){
+   const B=rearWorldToFrame(o,R,at),u1=unit(start,A),u2=unit(A,B),u3=unit(B,C),a1=turn(u1,u2),a2=turn(u2,u3),t1=hinge*Math.tan(a1/2),t2=hinge*Math.tan(a2/2);
+   if(t1>H-15||t1+t2>u2[2]-9||t2>u3[2]-9)return null;
+   const begin=[B[0]-u2[0]*t2,B[1]-u2[1]*t2],end=[B[0]+u3[0]*(t2+1.4),B[1]+u3[1]*(t2+1.4)],height=(p,u,t)=>(p[0]+u[1]*t)*CA-(p[1]-u[0]*t)*SA+o.d*SA;
+   // Lowest of the hinge, the leg above it and both ends of the base.
+   const lowest=Math.min(height(begin,u2,-hinge)-hinge-o.standHinge,height([begin[0]-u2[0]*2.4,begin[1]-u2[1]*2.4],u2,2.4),height(end,u3,1.4),height(C,u3,1.4));
+   length=u1[2]+u2[2]+u3[2]-2*t1-2*t2+(hinge+o.standHinge/2)*(a1+a2);
+   at=Math.max(-12,Math.min(12,at-lowest));
+  }
+  return {at,length};
  }
  // The foot height that puts the lowest point of the folded stand on the table.
- // The builder halves an interval 28 times; the secant rule needs about five steps.
+ // The builder halves an interval 28 times; the secant rule needs a few steps.
  function scadFoldingPath(o,H,R){
-  let at=0,path=foldingPath(o,H,R,at),lastAt=0,last=0,slope=1;
+  const foot=scadFoot(o,H,R);
+  let at=foot?foot.at:0,path=foldingPath(o,H,R,at),lastAt=0,last=0,slope=1;
   for(let i=0;i<12;i++){
    if(!path||Math.abs(path.minHeight)<1e-6)break;
    if(i>0&&Math.abs(at-lastAt)>1e-9&&Math.abs(path.minHeight-last)>1e-9)slope=(path.minHeight-last)/(at-lastAt);
@@ -94,7 +125,7 @@ const PATCHES={
   [/   return layout;\n  \}\n  if\(o\.sectionMode!=='auto'\)/,
    "   if(!all&&layout.cells.length>candidates[0].cells.length)return borderlessLayout(o,parkingFailed?'easel':true);\n   return layout;\n  }\n  if(!all&&candidates.length)return borderlessLayout(o,parkingFailed?'easel':true);\n  if(o.sectionMode!=='auto')"],
   [/for\(let H=Math\.floor\(maximum\);H>=34;H--\)\{/,
-   'const shortest=scadFoldingPath(o,34,R),neverFits=shortest&&bedRotation(9,shortest.length+2.4,o)===null;\n  for(const H of scadHeights(maximum,preferred)){\n   if(candidates.some(c=>c.fit||neverFits))break;\n   if(!scadMountsFit(o,joints,H))continue;'],
+   'for(const [H,fits] of scadHeights(o,R,maximum,preferred)){\n   if(candidates.some(c=>c.fit||!fits))break;\n   if(!scadMountsFit(o,joints,H))continue;'],
   [/const path=solveFoldingPath\(o,H,R\);/,'const path=scadFoldingPath(o,H,R);'],
   [/let parkingFailed=false;/,"let parkingFailed=all==='easel';"],
   // Look for a place for the easel before the longer check of the joints. A valid

@@ -282,7 +282,7 @@ class Compiler{
   for(const b of this.free(fn)){const s=this.fresh(b.name);params.push(s);env.set(b,s);}
   fn.params.forEach((p,i)=>this.destructure(p.type==='RestElement'?p.argument:p,params[i],ctx,L));
   const eff=this.effects(fn);
-  const K={ret:(v,e)=>eff.length?`[${[v,...eff.map(b=>e.get(b))].join(',')}]`:v,throw:msg=>err?`["!",${msg}]`:null};
+  const K={ret:(v,e)=>eff.length?`[${[v,...eff.map(b=>e.get(b))].join(',')}]`:v,throw:(msg,e)=>err?`["!",${[msg,...eff.map(b=>e.get(b))].join(',')}]`:null};
   K.fall=e=>K.ret('undef',e);
   const code=fn.body.type==='BlockStatement'?this.block(fn.body.body,ctx,K):this.block([{type:'ReturnStatement',argument:fn.body,loc:fn.body.loc,srcName:fn.srcName}],ctx,K);
   this.out.push(`function ${name}(${params.join(',')})=${this.str(this.lets(L,code))};`);
@@ -327,7 +327,7 @@ class Compiler{
    case 'ReturnStatement':
     if(s.argument?.type==='ConditionalExpression'&&this.effectful(s.argument)){const ret=argument=>({...s,argument});return this.branch({type:'IfStatement',test:s.argument.test,consequent:ret(s.argument.consequent),alternate:ret(s.argument.alternate)},c,K,next);}
     return s.argument?this.hoist(s.argument,c,K,c=>K.ret(this.ex(s.argument,c),c.env)):K.ret('undef',c.env);
-   case 'ThrowStatement':{const m=this.ex(s.argument.arguments[0],c);return this.raise(m,c,K);}
+   case 'ThrowStatement':{const a=s.argument,m=a.arguments?this.ex(a.arguments[0],c):`_g(${this.ex(a,c)},"message")`;return this.raise(m,c,K);} // a caught error can be thrown again
    case 'ContinueStatement':return K.cont(c.env);
    case 'BreakStatement':return K.brk(c.env);
    case 'ExpressionStatement':return this.effect(s.expression,c,K,next);
@@ -411,7 +411,8 @@ class Compiler{
     const L=[];
     if(n.left.type==='ArrayPattern'){const t=this.fresh('t');L.push([t,this.ex(n.right,c)]);n.left.elements.forEach((e,k)=>set(this.lvalue(e),`${t}[${k}]`,L));c.vals.set(n,t);return this.lets(L,step(i+1,c));}
     let v=this.ex(n.right,c);
-    if(n.operator!=='='){const op=n.operator.slice(0,-1);v=op==='+'&&(this.isStr(n.right)||this.isStr(n.left))?`str(${this.ex(n.left,c)},${v})`:`(${this.ex(n.left,c)}${op}${this.par(n.right,c)})`;}
+    if(n.operator==='??=')v=`(is_undef(${this.ex(n.left,c)})?${v}:${this.ex(n.left,c)})`;
+    else if(n.operator!=='='){const op=n.operator.slice(0,-1);v=op==='+'&&(this.isStr(n.right)||this.isStr(n.left))?`str(${this.ex(n.left,c)},${v})`:`(${this.ex(n.left,c)}${op}${this.par(n.right,c)})`;}
     const t=this.fresh('v');L.push([t,v]);set(this.lvalue(n.left)||this.fail(n,'assignment target'),t,L);c.vals.set(n,t);return this.lets(L,step(i+1,c));}
    if(n.type==='UpdateExpression'){const L=[],t=this.fresh('v');L.push([t,this.ex(n.argument,c)]);set(this.lvalue(n.argument),`(${t}${n.operator[0]}1)`,L);c.vals.set(n,n.prefix?this.ex(n.argument,c):t);return this.lets(L,step(i+1,c));}
    if(n.type==='UnaryExpression'){const L=[];set(this.lvalue(n.argument),'undef',L);c.vals.set(n,'true');return this.lets(L,step(i+1,c));}
@@ -421,7 +422,9 @@ class Compiler{
     L.push([r,this.call(f,n.arguments,c,checked)]);
     const after=()=>{const M=[];eff.forEach((b,k)=>{const p=this.paramIndex(f,b),l=p<0?{root:b,path:[]}:n.arguments[p]&&this.lvalue(n.arguments[p]);if(l)set(l,`${r}[${k+1}]`,M);});c.vals.set(n,eff.length?`${r}[0]`:r);return this.lets(M,step(i+1,c));};
     if(!checked)return this.lets(L,after());
-    const bad=this.str(this.raise(`${r}[1]`,c,K));
+    // A failed call has still changed the objects it was given.
+    const f2=this.fork(c),B=[];eff.forEach((b,k)=>{const p=this.paramIndex(f,b),l=p<0?{root:b,path:[]}:n.arguments[p]&&this.lvalue(n.arguments[p]);if(l)this.store(l,`${r}[${k+2}]`,f2,B);});
+    const bad=this.str(this.lets(B,this.raise(`${r}[1]`,f2,K)));
     return this.lets(L,{L:[],b:`${r}[0]=="!"?${bad}:${this.str(after())}`});
    }
    // In-place array, map and set methods.

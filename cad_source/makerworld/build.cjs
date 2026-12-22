@@ -149,7 +149,7 @@ function compile(geometry=path.join(SOURCE,'frame_geometry.js')){
  const read=(name,file,module)=>compiler.load(name,patched(name,fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')),module);
  const modules=[read('bed_safety.js',path.join(SOURCE,'bed_safety.js'),'FrameBedSafety'),read('frame_geometry.js',geometry,'FrameV3'),read('customizer.js',path.join(HERE,'customizer.js'),'MakerWorldFrame')];
  modules.forEach(m=>compiler.resolve(m));
- return compiler.compile([modules[2].scope.get('build').fn,modules[1].scope.get('curvePoints').fn]);
+ return compiler.compile([...['build','plate','plateLimit'].map(n=>modules[2].scope.get(n).fn),modules[1].scope.get('curvePoints').fn]);
 }
 function files(geometry){
  const app=appControls(fs.readFileSync(path.join(SOURCE,'interface.html'),'utf8'));

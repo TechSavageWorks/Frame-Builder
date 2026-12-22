@@ -1,10 +1,7 @@
 
-/* Preparation: every joint, clip and section is worked out once here. */
-RESULT=f_build(SETTINGS,Make,Part_spacing,Separate_parts,PLATE_COUNT);
-PLATES=_g(RESULT,"plates");
-VIEW=_g(RESULT,"view");
-MESSAGE=_g(RESULT,"message");
-if(MESSAGE!="")echo(str("Frame Builder: ",MESSAGE));
+/* MakerWorld runs this file again for every plate, so nothing is worked out
+   here. Each plate and the preview ask only for what they show. */
+PLATE_LIMIT=f_plateLimit(SETTINGS,Make,PLATE_COUNT);
 
 function rows(m)=[for(r=[0:1:3])[for(c=[0:1:3])m[r*4+c]]];
 module along(axis){
@@ -30,18 +27,22 @@ module solid(s){
 }
 function tint(group)=[Frame_color,Base_color,Cover_color,"#D9DDE3"][group];
 module placed(item)multmatrix(rows(_g(item,"matrix")))solid(_g(item,"spec"));
-module plate(n)if(n<=len(PLATES)){q=PLATES[n-1];color(tint(_g(q,"group")))for(i=_g(q,"items"))placed(i);}
+module sheet(q)color(tint(_g(q,"group")))for(i=_g(q,"items"))placed(i);
+module plate(n)if(n<=PLATE_LIMIT)sheet(f_plate(SETTINGS,Make,Part_spacing,PLATE_COUNT,n));
 
 // The reason that a choice cannot be made, in lines of up to 44 letters.
 function lines(s,i=0,line="",word="",out=[])=i>len(s)?concat(out,[line]):
   i==len(s)||s[i]==" "?(len(line)+len(word)>43?lines(s,i+1,word,"",concat(out,[line])):lines(s,i+1,line==""?word:str(line," ",word),"",out)):
   lines(s,i+1,line,str(word,s[i]),out);
-module notice(){
-  rows=lines(MESSAGE);
+module notice(message){
+  echo(str("Frame Builder: ",message));
+  rows=lines(message);
   color("#C0392B")for(i=[0:1:len(rows)-1])translate([0,-9*i,0])linear_extrude(1)text(rows[i],size=6,halign="center");
 }
 module mw_assembly_view(){
-  if(MESSAGE!="")notice();
-  else if(len(VIEW)>0)for(i=VIEW)color(tint(_g(i,"group")))placed(i);
-  else for(n=[1:1:len(PLATES)])translate([((n-1)%3)*(Bed_width+20),-floor((n-1)/3)*(Bed_depth+20),0])plate(n);
+  result=f_build(SETTINGS,Make,Part_spacing,Separate_parts,PLATE_COUNT);
+  view=_g(result,"view");sheets=_g(result,"plates");
+  if(_g(result,"message")!="")notice(_g(result,"message"));
+  else if(len(view)>0)for(i=view)color(tint(_g(i,"group")))placed(i);
+  else for(n=[1:1:len(sheets)])translate([((n-1)%3)*(Bed_width+20),-floor((n-1)/3)*(Bed_depth+20),0])sheet(sheets[n-1]);
 }

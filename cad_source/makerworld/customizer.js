@@ -80,13 +80,14 @@ const MakerWorldFrame=(()=>{
   if(part.type==='panel'||part.testGroup==='uv_joint')return 1;
   return part.type==='faceplate'?2:0;
  }
+ const ORDER=[1,0,2]; // backing panel, frame, joint covers
  // Rows of parts, deepest first. A part that needs the whole bed gets its own plate.
- function arrange(poses,o,gap){
+ function arrange(poses,o,gap,groups=ORDER){
   const reserved=o.sectionSafety?FrameBedSafety.inflatedRegions(o.sectionSafety):[];
   const front=Math.max(o.margins.front,...reserved.filter(r=>r.rect.maxY<o.bedY/2).map(r=>r.rect.maxY));
   const side=Math.max(o.margins.left,...reserved.filter(r=>r.rect.maxY>=o.bedY/2).map(r=>r.rect.maxX));
   const W=o.bedX-side-o.margins.right,H=o.bedY-front-o.margins.back,plates=[];
-  for(const group of [0,1,2]){
+  for(const group of groups){
    const list=poses.filter(p=>plateGroup(p.part)===group).sort((a,b)=>b.h-a.h);
    let items=[],x=0,y=0,row=0;
    for(const p of list){
@@ -117,14 +118,18 @@ const MakerWorldFrame=(()=>{
   return o.panelCount?placed:[...placed,{group:3,spec:model.panel,matrix:pose}];
  }
  // what: 'all', 'frame', 'base' or 'tests'.
+ function testPlates(settings,gap){
+  const test=FrameV3.selectedFitTests(settings);
+  return arrange(printPoses(test.parts,test.params),test.params,gap);
+ }
+ function wantedParts(model,what){
+  return model.parts.filter(p=>!p.bundledIn&&(what==='all'||(p.type==='panel')===(what==='base')));
+ }
  function prepare(settings,what,gap,explode,most){
-  if(what==='tests'){
-   const test=FrameV3.selectedFitTests(settings);
-   return {message:'',view:[],plates:arrange(printPoses(test.parts,test.params),test.params,gap)};
-  }
+  if(what==='tests')return {message:'',view:[],plates:testPlates(settings,gap)};
   const model=FrameV3.make(settings),o=model.params;
   if(o.panelLayout&&o.panelLayout.error&&what!=='frame')throw Error(o.panelLayout.error);
-  const wanted=model.parts.filter(p=>!p.bundledIn&&(what==='all'||(p.type==='panel')===(what==='base')));
+  const wanted=wantedParts(model,what);
   if(!wanted.length)throw Error('These choices have no parts to print.');
   const plates=arrange(printPoses(wanted,o),o,gap);
   if(plates.length>most)throw Error('This frame needs '+plates.length+' print plates. '+(what==='all'?'Make the frame and the backing panel one at a time, or choose a larger bed.':'Choose a larger bed or a smaller picture.'));
@@ -134,6 +139,32 @@ const MakerWorldFrame=(()=>{
  function build(settings,what,gap,explode,most){
   try{return prepare(settings,what,gap,explode,most);}catch(e){return {message:e.message,view:[],plates:[]};}
  }
- return {build,extent,printPose,arrange,displayPose,prepare};
+ // MakerWorld runs the whole file once for every plate, so one plate does only
+ // the work it needs. Backing panel plates come first and leave the frame out.
+ function plateList(settings,what,gap,most,n){
+  if(what==='tests')return testPlates(settings,gap);
+  const model=FrameV3.make(settings),o=model.params,wanted=wantedParts(model,what);
+  if(o.panelLayout&&o.panelLayout.error&&what!=='frame')return [];
+  const panels=wanted.filter(p=>plateGroup(p)===1),others=wanted.filter(p=>plateGroup(p)!==1);
+  const first=arrange(printPoses(panels,o),o,gap,[1]);
+  if(n<=first.length&&first.length+others.length<=most)return first;
+  const all=[...first,...arrange(printPoses(others,o),o,gap,[0,2])];
+  return all.length>most?[]:all;
+ }
+ // Plate n, or an empty plate.
+ function plate(settings,what,gap,most,n){
+  let plates=[];
+  try{plates=plateList(settings,what,gap,most,n);}catch(e){plates=[];}
+  return n<=plates.length?plates[n-1]:{group:0,items:[]};
+ }
+ // A quick count that is never below the real number of plates. Plates after it
+ // are known to be empty without working out the frame.
+ function plateLimit(settings,what,most){
+  if(what==='tests')return Math.min(most,12);
+  const room=side=>Math.max(30,side-2*settings.margin-60),s=Math.min(room(settings.bedX),room(settings.bedY));
+  const nx=Math.ceil((settings.w+40)/s),ny=Math.ceil((settings.h+40)/s);
+  return Math.min(most,(what==='frame'?0:Math.ceil(nx*ny*1.3)+2)+(what==='base'?0:2*(nx+ny)+6));
+ }
+ return {build,plate,plateLimit,extent,printPose,arrange,displayPose,prepare};
 })();
 if(typeof module!=='undefined')module.exports=MakerWorldFrame;
