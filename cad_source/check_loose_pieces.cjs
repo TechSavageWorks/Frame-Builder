@@ -19,7 +19,7 @@ function cases(){
   for(const [a,b] of [[w,h],[h,w]])list.push({scope:'panel',overlap:a===279.4,input:{frameStyle:'light',w:a,h:b}});
   for(const frameStyle of STYLES)list.push({scope:'frame',input:{frameStyle,w,h}});
  }
- for(const [w,h,bed,panelPostLength] of [[279.4,355.6,180,56],[355.6,355.6,180,56],[300,300,180,72],[279.4,355.6,256,28],[279.4,355.6,256,72]])
+ for(const [w,h,bed,panelPostLength] of [[279.4,355.6,180,56],[355.6,355.6,180,56],[300,300,180,72],[279.4,355.6,256,32],[279.4,355.6,256,72]])
   list.push({scope:'panel',overlap:panelPostLength===72,input:{frameStyle:'original',w,h,bedX:bed,bedY:bed,panelPostLength}});
  for(const extra of [{t:6},{panelJoint:.35,panelGrip:.12,panelCenterClearance:.2}])list.push({scope:'panel',input:{frameStyle:'light',w:279.4,h:355.6,...extra}});
  return list;

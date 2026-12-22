@@ -3,6 +3,7 @@
 A sturdier joint for printed UV bases, and settings that stay put.
 
 - Printed UV base tiles now join with wide wedge tabs along every seam, in place of narrow posts, for a tighter and sturdier fit.
+- The outside edges of those tiles now lock with snap hooks that catch behind a step. The shortest arm length is now 32 mm.
 - Larger printed UV bases no longer print with a loose piece at the inner corners, and the 11 x 14 in STEP set exports again.
 - Your model and printer settings are kept when you close and reopen the app.
 - Settings has a Reset model button that returns every panel, frame and printer setting to its default.
