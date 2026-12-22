@@ -10,11 +10,25 @@ const volume=solid=>{let v=0;for(const p of solid.polygons){const a=p.vertices[0
 // Largest allowed play and smallest allowed bearing area, per joint.
 const LIMITS={
  light:[{play:.2,pull:4,lift:1.2,up:.45}],
- solid:[{play:.2,pull:6,lift:1.2,up:.45},{play:.2,pull:2,lift:.7}],
+ solid:[{play:.2,pull:6,lift:1.2,up:.45}],
  original:[{play:.2,pull:7,lift:7},{play:.2,pull:2,lift:7}],
  borderless:[{play:.2,pull:2.5,lift:7}]};
+// The Top-loading top rail is joined by a separate key.
+function checkKey(parts){
+ const [left,right,key]=parts.map(p=>p.spec);A.equal(parts.length,3);
+ const move=(s,x,z)=>F.evaluate({op:'transform',base:s,matrix:[1,0,0,x,0,1,0,0,0,0,1,z,0,0,0,1]});
+ for(const half of [left,right]){
+  const solid=F.evaluate(half),out=half===right?-1:1,hit=(x,z)=>volume(move(key,x,z).intersect(solid));
+  A(hit(0,0)<.3,'top rail key: too tight');
+  A((hit(out*.22,0)-hit(out*.12,0))/.1>5,'top rail key: too little pull bearing');
+  A(hit(0,.3)>.5,'top rail key: the ridges do not hold it down');
+  A(hit(0,-.02)>1,'top rail key: it does not rest on the pocket floor');
+ }
+ A(F.bounds(F.mesh(key)).max[2]<=F.bounds(F.mesh(left)).max[2]-.15,'top rail key: it stands in the way of the picture');
+}
 for(const [frameStyle,limits] of Object.entries(LIMITS)){
  const parts=F.frameJointFitTest({frameStyle,w:406.4,h:508,t:3,standType:'none'}).parts;
+ if(frameStyle==='solid')checkKey(parts.splice(2));
  A.equal(parts.length,limits.length*2);
  limits.forEach((limit,k)=>{
   const [male,socket]=parts.slice(2*k,2*k+2),fixed=F.evaluate(socket.spec);
@@ -40,7 +54,7 @@ for(const bed of [180,256])for(const frameStyle of Object.keys(LIMITS))for(const
 // two lines (0.8 mm) and an open slot needs 0.3 mm.
 for(const frameStyle of ['light','solid'])for(const b of [12,14,18])for(const kc of [.08,.16,.32]){
  const o=F.derive({frameStyle,w:406.4,h:508,t:3,standType:'none',b,kc});
- for(const [H,width] of [[o.frameJointDepth,o.q],...(frameStyle==='solid'?[[4.6,o.b]]:[])]){
+ for(const [H,width] of [[o.frameJointDepth,o.q]]){
   const d=F.blindFrameDetails({H,width,g:kc,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
   const walls={spring:d.post,'cheek at the neck':d.neck-d.sideGap-d.half,'cheek at the head':d.head-d.sideGap-d.hookHalf,'socket side':d.femaleSideWall,'socket lip':d.start+kc*d.shoulderRun/d.shoulder-d.seamSlack,'spring width':2*d.half};
   for(const [name,v] of Object.entries(walls))if(v<.8-1e-6)throw Error(`${frameStyle} bezel ${b} clearance ${kc} height ${H}: ${name} is only ${v.toFixed(2)} mm`);
@@ -48,6 +62,12 @@ for(const frameStyle of ['light','solid'])for(const b of [12,14,18])for(const kc
   if(d.stopX+d.stopRun>d.L)throw Error(frameStyle+': no room for the level stops');
   if(Math.min(d.sideGap,d.relief)<.3)throw Error(frameStyle+': spring slot is too narrow to print open');
  }
+}
+for(const b of [10,12,14,18,32])for(const kc of [.08,.16,.32]){
+ const o=F.derive({frameStyle:'solid',w:406.4,h:508,t:3,standType:'none',b,ov:b===10?1:2,kc}),d=o.railKey;
+ A(o.frameKeyCount>0);A(Math.min(d.arm,d.sideWall,d.floor,2*d.neck)>=.8,'top rail key: a wall is too thin');
+ // The pocket must leave plastic between the seam and the end of every section.
+ A(o.layout.cells.every(c=>c.w>=2*(d.length+d.tipGap)),'top rail key: a section is too short');
 }
 console.log('PASS: every joint wall and slot suits a 0.4 mm nozzle');
 console.log('PASS: frame joints hold and every frame seam clears the tile seams');
