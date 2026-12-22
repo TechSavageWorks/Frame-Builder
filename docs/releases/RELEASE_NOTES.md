@@ -1,16 +1,17 @@
-# Frame Builder 3.52.1
+# Frame Builder 3.53.0
 
-A sturdier joint for printed UV bases, and settings that stay put.
+Sturdier frame joints, and a Borderless easel that works on large frames.
 
-- Printed UV base tiles now join with wide wedge tabs along every seam, in place of narrow posts, for a tighter and sturdier fit.
-- The outside edges of those tiles now lock with snap hooks that catch behind a step. The shortest arm length is now 32 mm.
-- Larger printed UV bases no longer print with a loose piece at the inner corners, and the 11 x 14 in STEP set exports again.
-- Your model and printer settings are kept when you close and reopen the app.
-- Settings has a Reset model button that returns every panel, frame and printer setting to its default.
-- Every preset size is now checked automatically for loose pieces before a release.
+- Lightweight and Top-loading frames have a new joint. Dovetail shoulders resist pulling and bending, and a snap barb with an undercut face catches 0.5 mm behind a ledge (was 0.29 mm).
+- The Top-loading top rail has a much longer joint. The front border is now 4.6 mm deep (was 3.6 mm), so the picture sits 1 mm further back.
+- Frame seams no longer line up with the seams of a printed UV base, so each tile helps brace the frame.
+- The Front Snap Borderless easel is now a proper solid part on frames of about 20 x 30 in and larger, and on 18 x 24 in with a steep stand angle.
+- STL and 3MF exports now stop with a message if a part is not one closed solid, as STEP exports already did.
 
-**Do not mix old and new tiles.** The joint changed on every UV base that prints in more than one tile, including 8 x 10 in at the default bed size. New tiles do not fit tiles printed from an earlier version, so reprint the whole base. One-piece bases, frames, frame joints and stands are unchanged.
+This version also includes everything from 3.52.1: the sturdier UV base joint, the inner corner fix and saved settings.
+
+**Do not mix old and new frame sections.** Lightweight and Top-loading sections do not fit sections printed from an earlier version. With a printed UV base, seams also move on the other frame styles, so reprint the whole frame.
 
 To update from 3.52.0, choose Download update in the notice or in Settings > App updates, then Review and restart. For a manual installation, extract the Windows ZIP and replace your existing Frame Builder.exe while the app is closed.
 
-Windows x64 portable. The new joint is checked in software only. No physical print testing is included, so print a fit test first.
+Windows x64 portable. The new joints are checked in software only. No physical print testing is included, so print a fit test first.

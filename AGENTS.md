@@ -83,6 +83,12 @@ Where this file's project-specific rules differ from the shared standard, this f
 - UV tiles join with wedge tabs (PANEL_TAB, panelTabCenters and panelTab in frame_geometry.js) plus hooked arms on the outside perimeter only. Where tiles meet at an inner corner, slots from crossing seams must stay clear of each other. Do not restore the narrow inner posts: the owner's test print found them loose and one lifted off the bed.
 - Model settings are stored as frame-builder.model-settings.v1, only after a valid preview. Unusable saved settings must fall back to the defaults: the updater's health check needs a ready preview, so a bad value would roll back an update. scripts/settings-integration.cjs covers this.
 
+## Frame joints and seams (3.53.0)
+
+- After changing a frame joint, seam or easel also run `node cad_source/check_frame_joints.cjs` (seconds) and `node cad_source/check_centered_splits.cjs` (about 4 minutes); both run in CI job frame-geometry.
+- Lightweight and Top-loading share blindFrameJoint. One outline makes both halves, so the 45-degree dovetail shoulders always match. The tongue must rise at 45 degrees from the rail (no supports) and never show on the front face.
+- chooseLayout moves frame seams off UV tile seams without changing the section count. derive retries without a move that blocks a mount. UV tiles always stay equal.
+
 ## Cloud agent handoffs
 
 For Claude Code and Codex Cloud, follow the [shared handoff standard](https://github.com/TechSavageWorks/.github/blob/main/docs/CROSS_AGENT_HANDOFF.md). Record approved project scope in the issue or draft PR before editing. Push small, reviewed checkpoints during the work and before long builds; include actual test results, blockers, and the next step. Have one writer per task branch, and preserve this repository’s existing release rules. The GitHub checkpoint captures pushed work only.

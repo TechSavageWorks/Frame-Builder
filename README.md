@@ -41,7 +41,7 @@ For makers who 3D print frames for UV-printed panels and want parts that fit the
 ### Design
 
 - **Four frame styles:** Original Snap, Top-Loading, Lightweight Adaptive Depth and Front Snap Borderless.
-- **Build to fit:** reinforced UV-panel joints, optional Front Snap frame springs, one-/two-/four-section planning, centered braces, mounts and stands.
+- **Build to fit:** reinforced UV-panel joints, snap-locked frame joints, frame seams that avoid the UV base seams, optional Front Snap frame springs, one-/two-/four-section planning, centered braces, mounts and stands.
 - **Panels:** standard or custom panel sizes and finished thickness, using an existing panel or a generated printable UV base.
 
 ### Inspect
@@ -174,7 +174,7 @@ The gallery covers each main feature; the Lightweight style appears in the hero 
 
 | File | What it is |
 | --- | --- |
-| `Frame_Builder_<version>_Windows_x64.zip` | The portable app (for example `Frame_Builder_3.52.1_Windows_x64.zip`). Extract it and run `Frame Builder.exe`. **Start here.** |
+| `Frame_Builder_<version>_Windows_x64.zip` | The portable app (for example `Frame_Builder_3.53.0_Windows_x64.zip`). Extract it and run `Frame Builder.exe`. **Start here.** |
 | `Frame_Builder_<version>_Windows_x64.exe` | The app on its own, the file the in-app updater downloads. The versioned name is only the download name. |
 | `SHA256SUMS.txt` | SHA-256 hashes of the release files. |
 | `update-manifest.json` | The update manifest the app reads. |
@@ -249,6 +249,7 @@ Checks run at startup, every five minutes while online, and on a focus return af
 - **Export or restart unavailable:** wait for the model/export operation to finish and check any visible validation message.
 - **Update check failed:** check connectivity and retry when the app's cooldown permits. A failed check does not mean you are current.
 - **The update notice went away:** **Later** hides it for that version. Open **Settings > App updates** to download it.
+- **Frame sections from two versions don't fit:** 3.53.0 has a new joint on Lightweight and Top-loading frames, and moves frame seams away from the UV base seams. Print every section of a frame from the same version.
 - **A UV base corner came off as a loose piece, or tiles from two versions don't fit:** 3.52.1 has a new, sturdier joint on every base that prints in more than one tile. Earlier versions also cut a corner loose on bases split in both directions, such as 11 x 14 in. Print the whole base again from 3.52.1 or later; do not mix old and new tiles.
 - **Installation failed:** the updater checks the new window's health and attempts to restore the previous EXE. See the [handoff](DEVELOPMENT_HANDOFF.md) for logs and recovery storage.
 

@@ -49,8 +49,23 @@ const FrameV3 = (() => {
  const intersect=(a,b)=>({op:'intersect',items:[a,b]});
  const copy=x=>JSON.parse(JSON.stringify(x));
  const clean=n=>Math.round(n*1e6)/1e6;
+ // Moving a seam can block a stand mount, hanger or clip. Skip such a move and
+ // try the next best one; the unmoved layout is always among the choices.
  function derive(p){
   if(p?.frameStyle==='borderless')return borderlessDerive(p);
+  const rejected=new Set();let first=null;
+  for(let i=0;i<40;i++){
+   const seen={layout:null};
+   try{return deriveLayout(p,rejected,seen);}
+   catch(e){
+    first??=e;const l=seen.layout;
+    if(!l||(!l.seamShift[0]&&!l.seamShift[1]))throw first;
+    rejected.add([l.nx,l.ny,...l.seamShift].join());
+   }
+  }
+  throw first;
+ }
+ function deriveLayout(p,rejected,seen){
   let o={w:203.2,h:254,t:3,b:12,ov:2,pc:.35,kc:.16,rg:.20,sectionMode:'auto',twoPartDirection:'auto',
     bedX:256,bedY:256,margin:3,customMargins:false,marginLeft:3,marginRight:3,marginFront:3,marginBack:3,
     printedPanel:false,panelSplit:'auto',panelJoint:.12,panelCenterClearance:.08,panelPostLength:40,includeStand:true,standType:'rigid',standHinge:.4,frameStyle:'original',structure:'reinforced',jointGrip:0,panelGrip:.08,faceplateStyle:'none',faceplateFit:.10,retainerClearance:.10,frameRampClearance:.40,frameBaseRelief:.25,...p};
@@ -76,10 +91,10 @@ const FrameV3 = (() => {
   if(!['auto','horizontal','vertical'].includes(o.twoPartDirection))throw Error('Choose an automatic, horizontal or vertical two-part split.');
   o.sectionTemplateInfo=p?.sectionTemplateInfo||null;
   for(const k of ['jointGrip','panelGrip']){o[k]=Number(o[k]);if(!Number.isFinite(o[k])||o[k]<0||o[k]>.12)throw Error('Seating grip must be 0 to 0.12 mm per side.');}
-  o.jointLength=o.closedFront?18:14;
+  o.jointLength=14;
   o.panelJointLength=14;
 
-  o.loading=o.isLight?'rear':'top';o.front=o.isLight?.8:o.closedFront?3.6:F;
+  o.loading=o.isLight?'rear':'top';o.front=o.isLight?.8:o.closedFront?4.6:F;
   // Legacy V3 inputs used a NET square area, not a nominal bed dimension.
   if(p && p.bed!==undefined && p.bedX===undefined){o.bedX=Number(p.bed);o.bedY=Number(p.bed);o.margin=0;o.customMargins=false;}
   for(let k of ['bedX','bedY','margin','marginLeft','marginRight','marginFront','marginBack','panelJoint','panelPostLength']){
@@ -130,17 +145,17 @@ const FrameV3 = (() => {
   // The top-loading entrance strip uses its own local front height.
   if(o.reinforced)o.d=clean(Math.max(o.d,o.isLight?8:11));
   o.frameJointDepth=o.d;
-  o.depthMode=o.reinforced?'panel_fit_reinforced':'panel_fit';o.connectionRevision=o.closedFront?'V347_FULL_HEIGHT_FRAME':'ORIGINAL_SNAP';o.panelConnectionRevision='V3521_WEDGE_TABS';o.standMountRevision='V347_LATCH_SEATING_ALLOWANCE';
-  o.jointDescription=o.closedFront?'Press-lock head with ramp base relief and 2 mm socket sidewalls':'Original integrated snap';
+  o.depthMode=o.reinforced?'panel_fit_reinforced':'panel_fit';o.connectionRevision=o.closedFront?'V3530_DOVETAIL_SNAP_FRAME':'ORIGINAL_SNAP';o.panelConnectionRevision='V3521_WEDGE_TABS';o.standMountRevision='V347_LATCH_SEATING_ALLOWANCE';
+  o.jointDescription=o.closedFront?'Dovetail press-lock with an undercut snap barb and 2 mm socket sidewalls':'Original integrated snap';
   o.weightRating_kg=null;
 
-  o.blindFrameJoint=blindFrameDetails({H:o.frameJointDepth,width:o.q,g:o.kc,L:o.jointLength,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
+  o.blindFrameJoint=blindFrameDetails({H:o.frameJointDepth,width:o.q,g:o.kc,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
   o.j=o.closedFront?o.blindFrameJoint.L+o.blindFrameJoint.bite:J;o.standSeat=o.isLight?2:6;
   o.hangerR=Math.min(o.isLight?2.7:3.4,(o.q-2)/2);o.hangerHead=clean(2*o.hangerR-.3);o.hangerSpacing=clean(o.ow-o.q);
   const hl=o.isLight?o.front+.2:o.d-5.2,hz=o.d-(o.hangerR-1.7)-.6;
   o.hangerHeadThickness=clean(Math.min(2.4,hz-hl-.2));o.hangerShank=3.2;
   o.jn=4;o.jbarb=.65;o.jslot=1.6;o.jflange=.65;
-  o.layout=chooseLayout(o);o.nx=o.layout.nx;o.ny=o.layout.ny;o.count=o.layout.cells.length;
+  o.rejectedSeamShifts=rejected;o.layout=seen.layout=chooseLayout(o);delete o.rejectedSeamShifts;o.nx=o.layout.nx;o.ny=o.layout.ny;o.count=o.layout.cells.length;
   o.panelLayout=o.printedPanel?choosePanelLayout(o):null;
   o.panelCount=o.panelLayout?o.panelLayout.cells.length:0;
   o.panelConnectors=o.panelCount>1?panelConnectorLayout(o.panelLayout,o):[];
@@ -151,7 +166,7 @@ const FrameV3 = (() => {
   o.frameConnectors=frameConnectors(o);o.frameKeyCount=0;o.frameJointCount=o.frameConnectors.length;
   if(o.closedFront)for(const j of o.frameConnectors){
    const width=j.axis==='x'&&j.at[1]>o.oh-o.b-.1&&!o.isLight?o.b:o.q;
-   const d=blindFrameDetails({H:j.height,width,g:o.kc,L:o.jointLength,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
+   const d=blindFrameDetails({H:j.height,width,g:o.kc,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
    if(d.femaleSideWall<2-1e-8)throw Error('Increase bezel width or reduce artwork overlap to provide 2.0 mm frame socket sidewalls.');
    if(d.engagement<.10-1e-8)throw Error('For the thinnest frame joint, reduce running clearance to '+(d.bite-.10).toFixed(2)+' mm or less to keep positive engagement.');
   }
@@ -277,9 +292,9 @@ const FrameV3 = (() => {
  // The cutter grid is independent of the centered master frame. Offset seams,
  // not ribs, around the central crossing. Both offset directions are available
  // so a small bed does not force a connector or parked stand through a seam.
- function borderlessGrid(o,nx,ny,biasX=18,biasY=18){
-  const breaks=(n,M,bias)=>Array.from({length:n+1},(_,i)=>i===0?0:i===n?M:clean(i*M/n+(Math.abs(i*M/n-M/2)<18?bias:0)));
-  const xs=breaks(nx,o.ow,biasX),ys=breaks(ny,o.oh,biasY),cells=[];
+ function borderlessGrid(o,nx,ny,biasX=18,biasY=18,shiftX=0,shiftY=0){
+  const breaks=(n,M,bias,shift)=>Array.from({length:n+1},(_,i)=>i===0?0:i===n?M:clean(i*M/n+(Math.abs(i*M/n-M/2)<18?bias:0)+shift));
+  const xs=breaks(nx,o.ow,biasX,shiftX),ys=breaks(ny,o.oh,biasY,shiftY),cells=[];
   for(let row=0;row<ny;row++)for(let col=0;col<nx;col++){
    const x=xs[col],y=ys[row],w=clean(xs[col+1]-x),h=clean(ys[row+1]-y);
    const hitX=x<o.ow/2+o.crossWidth/2&&x+w>o.ow/2-o.crossWidth/2,hitY=y<o.oh/2+o.crossWidth/2&&y+h>o.oh/2-o.crossWidth/2;
@@ -338,8 +353,19 @@ const FrameV3 = (() => {
    socketsContained:true,connectorEnvelopesClear:true,receiverEnvelopesClear:true,connectedSections:visited.size,
    crossbarCenter_mm:[clean(o.ow/2),clean(o.oh/2)],hangersCentered:true};
  }
+ // Seams near the center already sit 18 mm off it, clear of a central tile seam.
+ // The others may move to get the same offset. The unmoved layout stays last.
+ function borderlessSeamMoves(o,layout,tiles){
+  const {nx,ny,bx,by}=layout;
+  const short=(n,bias,size,seams,shift)=>seams.length?Math.max(0,seamShortfall(Array.from({length:n-1},(_,i)=>(i+1)*size/n+(Math.abs((i+1)*size/n-size/2)<18?bias:0)+shift),seams)-12):0;
+  const moves=(n,bias,size,seams)=>[0,20,-20,30,-30].map(shift=>({shift,short:short(n,bias,size,seams,shift)}));
+  const xs=short(nx,bx,o.ow,tiles.x,0)?moves(nx,bx,o.ow,tiles.x):[{shift:0,short:0}],ys=short(ny,by,o.oh,tiles.y,0)?moves(ny,by,o.oh,tiles.y):[{shift:0,short:0}];
+  const cost=([x,y])=>(x.short+y.short)*1000+Math.abs(x.shift)+Math.abs(y.shift);
+  return xs.flatMap(x=>ys.map(y=>[x,y])).sort((a,b)=>cost(a)-cost(b)).map(([x,y])=>x.shift||y.shift?{...layout,cells:borderlessGrid(o,nx,ny,bx,by,x.shift,y.shift)}:layout)
+   .filter(l=>l===layout||!l.cells.some(c=>c.w<50||c.h<50||bedRotation(c.dx,c.dy,o)===null));
+ }
  function borderlessLayout(o){
-  const candidates=[];
+  const candidates=[],tiles=tileSeams(o);
   for(let nx=1;nx<=16;nx++)for(let ny=1;ny<=16;ny++){
    if(o.sectionMode!=='auto'&&nx*ny!==Number(o.sectionMode))continue;
    if(o.sectionMode==='4'&&(nx!==2||ny!==2))continue;
@@ -348,13 +374,13 @@ const FrameV3 = (() => {
    for(const bx of nx%2===0?[18,-18]:[18])for(const by of ny%2===0?[18,-18]:[18]){
     const cells=borderlessGrid(o,nx,ny,bx,by);
     if(cells.some(c=>c.w<50||c.h<50||bedRotation(c.dx,c.dy,o)===null))continue;
-    const layout={nx,ny,cells,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*10+Math.abs(nx-ny)+(bx<0?1:0)+(by<0?1:0)};
+    const layout={nx,ny,bx,by,cells,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*10+Math.abs(nx-ny)+(bx<0?1:0)+(by<0?1:0)};
     candidates.push(layout);
    }
   }
   candidates.sort((a,b)=>a.score-b.score);
   let parkingFailed=false;
-  for(const layout of candidates){
+  for(const layout of candidates.flatMap(l=>borderlessSeamMoves(o,l,tiles))){
    try{borderlessValidateLayout(o,layout);}catch(_){continue;}
    if(o.includeStand){const parking=borderlessParking({...o,layout},false);if(!parking){parkingFailed=true;continue;}layout.parking=parking;}
    return layout;
@@ -539,8 +565,16 @@ const FrameV3 = (() => {
  function borderlessEaselWeb(o){
   const R=o.standRearReach,k=o.standMountHeight,t=Math.tan(o.borderlessStandAngle*Math.PI/180);
   const a=3.45,b=R-4,top=k+10;
-  const sideAtTop=R+(10-R)*(top-R*t)/(k+40.8-R*t)-3.2;
   const lowA=a*t+3.2,lowB=b*t+3.2;
+  if(lowB>top-4){
+   // A long, low easel: the sloping foot edge meets the pocket's top before its
+   // far end. Stop the pocket where 4 mm of height is left, and keep the rest solid.
+   const end=(top-7.2)/t,middle=(lowA+top)/2,braceEnd=(middle-1.2-1.6)/t;
+   return {cut:[[a,lowA],[end,top-4],[end,top],[a,top]],
+    web:[[a-.2,lowA-.2],[end+.2,top-4.2],[end+.2,top+.2],[a-.2,top+.2]],
+    brace:[[a-.2,middle-1.2],[braceEnd,middle-1.2],[braceEnd,middle+1.2],[a-.2,middle+1.2]]};
+  }
+  const sideAtTop=R+(10-R)*(top-R*t)/(k+40.8-R*t)-3.2;
   const cut=[[a,lowA],[b,lowB],[sideAtTop,top],[a,top]];
   const web=[[a-.2,lowA-.2],[b+.2,lowB-.2],[sideAtTop+.2,top+.2],[a-.2,top+.2]];
   const middle=(Math.max(lowA,lowB)+top)/2;
@@ -694,11 +728,34 @@ const FrameV3 = (() => {
   return {params:o,parts,testSelection:{mode:'front_snap_'+mode,frameJointTypes:!['stand','border_stand'].includes(mode)&&o.frameJointCount?1:0,panelJointTypes:0,standType:['stand','all','border_stand'].includes(mode)?o.standType:'none',reusePanelAsThicknessGauge:false,partCount:parts.length}};
  }
 
- function gridCells(o,nx,ny){
-  const out=[],w=o.ow/nx,h=o.oh/ny;
+ // A frame seam directly over a UV tile seam lets both fold on one line. Offset
+ // seams make each tile brace the frame joint beside it. The tiles keep their
+ // equal sizes; frame seams move together, only as far as the bed allows.
+ const SEAM_OFFSET=30; // mm wanted between a frame seam and the nearest tile seam
+ function tileSeams(o){
+  const none={x:[],y:[]};
+  if(!o.printedPanel)return none;
+  const l=choosePanelLayout(o),edge=o.isBorderless?o.q+o.pc:o.b-o.ov;
+  if(l.error)return none;
+  const along=(n,size)=>Array.from({length:n-1},(_,i)=>edge+(i+1)*size/n);
+  return {x:along(l.nx,o.w),y:along(l.ny,o.h)};
+ }
+ function seamShortfall(seams,tiles){
+  let gap=Infinity;for(const a of seams)for(const b of tiles)gap=Math.min(gap,Math.abs(a-b));
+  return clean(Math.max(0,SEAM_OFFSET-gap));
+ }
+ function seamShifts(n,size,tiles){
+  if(n<2||!tiles.length)return [{shift:0,short:0}];
+  const at=shift=>Array.from({length:n-1},(_,i)=>(i+1)*size/n+shift),out=[];
+  for(let v=0;v<=50;v+=10)for(const shift of v?[v,-v]:[0])out.push({shift,short:seamShortfall(at(shift),tiles)});
+  return out;
+ }
+ function gridCells(o,nx,ny,shiftX=0,shiftY=0){
+  const out=[],breaks=(n,size,shift)=>Array.from({length:n+1},(_,i)=>i===0?0:i===n?size:i*size/n+shift);
+  const xs=breaks(nx,o.ow,shiftX),ys=breaks(ny,o.oh,shiftY);
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
    if(x>0&&x<nx-1&&y>0&&y<ny-1)continue;
-   const a={x:x*w,y:y*h,w,h,col:x,row:y,nx,ny};
+   const a={x:xs[x],y:ys[y],w:xs[x+1]-xs[x],h:ys[y+1]-ys[y],col:x,row:y,nx,ny,x0:xs[x],x1:xs[x+1],y0:ys[y],y1:ys[y+1]};
    if(nx===1&&ny>2&&y>0&&y<ny-1){out.push({...a,w:o.b,side:'left'},{...a,x:o.ow-o.b,w:o.b,side:'right'});}
    else if(ny===1&&nx>2&&x>0&&x<nx-1){out.push({...a,h:o.b,side:'bottom'},{...a,y:o.oh-o.b,h:o.b,side:'top'});}
    else out.push(a);
@@ -711,16 +768,23 @@ const FrameV3 = (() => {
   return out;
  }
  function chooseLayout(o){
-  const candidates=[];
+  const candidates=[],tiles=tileSeams(o);
   for(let nx=1;nx<=12;nx++)for(let ny=1;ny<=12;ny++){
    const count=nx*ny;
    if(o.sectionMode!=='auto'&&count!==Number(o.sectionMode))continue;
    if(o.sectionMode==='4'&&(nx!==2||ny!==2))continue;
    if(o.sectionMode==='2'&&o.twoPartDirection==='horizontal'&&ny!==2)continue;
    if(o.sectionMode==='2'&&o.twoPartDirection==='vertical'&&nx!==2)continue;
-   const cells=gridCells(o,nx,ny);
-   if(cells.some(c=>bedRotation(c.dx,c.dy,o)===null||Math.min(c.w,c.h)<Math.min(40,o.b)))continue;
-   candidates.push({nx,ny,cells,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*100+(o.closedFront&&nx>1?20000:0)+Math.abs(nx-ny)});
+   const fits=cells=>!cells.some(c=>bedRotation(c.dx,c.dy,o)===null||Math.min(c.w,c.h)<Math.min(40,o.b));
+   // Equal sections decide whether this division fits at all, so moving seams
+   // never changes how many sections a frame has.
+   if(!fits(gridCells(o,nx,ny)))continue;
+   // Clearing the tile seams comes first, then the smallest move.
+   const cost=([x,y])=>(x.short+y.short)*1000+Math.abs(x.shift)+Math.abs(y.shift);
+   const moves=seamShifts(nx,o.ow,tiles.x).flatMap(x=>seamShifts(ny,o.oh,tiles.y).map(y=>[x,y])).sort((a,b)=>cost(a)-cost(b));
+   const [x,y]=moves.find(([x,y])=>!o.rejectedSeamShifts?.has([nx,ny,x.shift,y.shift].join())&&fits(gridCells(o,nx,ny,x.shift,y.shift)))||[{shift:0},{shift:0}];
+   const cells=gridCells(o,nx,ny,x.shift,y.shift),shift=[x.shift,y.shift];
+   candidates.push({nx,ny,cells,seamShift:shift,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*100+(o.closedFront&&nx>1?20000:0)+Math.abs(nx-ny)});
   }
   if(!candidates.length){
    if(o.sectionMode!=='auto')throw Error('The requested '+o.sectionMode+'-section frame cannot fit this bed with the current frame geometry. Increase the usable bed, change the two-part direction, or select Automatic. Parts are never scaled or silently divided differently.');
@@ -860,86 +924,70 @@ const FrameV3 = (() => {
   throw Error('Unknown press-lock joint geometry.');
  }
  // Blind-front frame joint. The receiver keeps a continuous front floor.
- // A rising underside and a raked male spring grow from the rail during
- // face-down printing; the head is not a floating horizontal shelf.
- // UV tiles use the same closed-floor principle, through blindPanelJoint.
- function blindFrameDetails({H,width,g,L:requested=18,rampClearance=.40,baseRelief=.25}){
-  const projectionFloor=H>=6?1.0:H>=4?.8:.6,floor=Math.max(.8,projectionFloor),underClear=rampClearance,rampSlope=1;
-  const flare=.05,socketSideWall=2.0,head=Math.max(1.55,width/2-socketSideWall-flare-g),neck=head*.80;
-  const post=H>=6?1.40:.80;
-  const bite=H>=6?.45:H>=4?.34:.28,cap=H>=6?1.25:.90;
-  // Keep the full head projection independent of underside clearance.
-  // A 45-degree ramp preserves both projection and the front socket floor
-  // at the selected frame depth. The hook remains backed by the spring.
-  const L=clean(Math.min(requested,Math.max(.85,H-projectionFloor-cap-bite-1.10)));
-  const lockZ=H-cap-.06,half=Math.max(.65,Math.min(2.5,head-1.20));
-  const rootZ=floor+.30,relief=Math.max(.90,bite+.30),sideGap=.40;
+ // The tongue presses in from the back. Its underside rises at 45 degrees from
+ // the rail during face-down printing, so no part of it is a floating shelf.
+ // Two features share the work:
+ //  - Dovetail shoulders, the same slope on both halves, carry pulling and
+ //    bending. Their slack along the rail equals the running clearance.
+ //  - A spring in the middle of the tongue snaps an undercut barb below a ledge
+ //    in the receiver, so the tongue cannot lift back out.
+ function blindFrameDetails({H,width,g,rampClearance=.40,baseRelief=.25}){
+  const deep=H>=6,floor=deep?1.0:.8,rampSlope=1;
+  // A thin rail cannot spend depth on a large underside gap.
+  const underClear=deep?rampClearance:Math.min(rampClearance,.25);
+  const flare=.05,socketSideWall=2.0,head=Math.max(1.55,width/2-socketSideWall-flare-g);
+  const shoulder=deep?.70:.80,neck=head-shoulder;
+  const post=deep?.90:.80,bite=deep?.66:.42,cap=deep?.95:.60,lean=deep?.10:0;
+  const lockZ=clean(H-cap-.06),hookRise=.28;
+  // The barb starts above the ramp, so the tongue is as long as the depth allows.
+  const L=clean(Math.min(8,lockZ-bite-hookRise-floor-underClear));
+  const rootZ=floor+.30,relief=bite+.24,sideGap=.40;
+  // Deep rails keep the neck solid above the spring slot. Thin rails cannot,
+  // so they leave full-height cheeks beside the slot instead.
+  const half=clean(deep?Math.max(.65,Math.min(2.5,head-1.20)):Math.max(.65,Math.min(2.5,neck-sideGap-.90)));
+  const start=deep?.40:.35;
   const baseReliefRun=clean(Math.min(2,L*.80)),baseReliefFull=clean(baseReliefRun*.45);
-  return {H,width,g,L,requested,head,neck,flare,floor,underClear,rampSlope,baseRelief,baseReliefRun,baseReliefFull,post,bite,cap,lockZ,half,rootZ,relief,sideGap,
+  return {H,width,g,L,head,neck,shoulder,start,flare,floor,underClear,rampSlope,baseRelief,baseReliefRun,baseReliefFull,post,bite,cap,lean,hookRise,lockZ,half,rootZ,relief,sideGap,
    engagement:Math.max(0,bite-g),deflection:Math.max(0,bite-g+.03),
-   shoulderGap:.12,socketBridge:Math.max(0,bite+.16-g),
+   shoulderEngagement_mm:clean(shoulder-g),axialPlay_mm:g,shoulderGap:.12,
    femaleSideWall:width/2-head-flare-g,frontFloor_mm:floor,baseRelief_mm:baseRelief,
    tipDepth_mm:clean(H-floor-underClear-rampSlope*L),undersideVerticalClearance_mm:underClear,undersideNormalClearance_mm:underClear/Math.sqrt(1+rampSlope*rampSlope),minimumGrip:.0};
  }
  function blindFrameJoint(args,variant='male'){
-  const {at,axis,H,width,g,grip=0,printTune=false,sideGapOverride=null,panelRobust=false}=args,d=panelRobust?blindPanelDetails(args):blindFrameDetails(args);
+  const {at,axis,H,width,g,grip=0}=args,d=blindFrameDetails(args);
   const openingHeight=Math.max(H,args.openingHeight||H);
-  const panelTune=printTune==='panel',tuned=!!printTune;
-  const {L,head,neck,flare,floor,underClear,post,bite,cap,lockZ,half,rootZ,relief}=d,rampSlope=d.rampSlope||1;
-  const sideGap=Number.isFinite(sideGapOverride)?sideGapOverride:d.sideGap;
+  const {L,head,neck,shoulder,start:s,flare,floor,underClear,post,bite,lean,hookRise,lockZ,half,rootZ,relief,sideGap,rampSlope}=d;
   const place=p=>transform2(p,at,axis);
   const matrix=axis==='x'?[1,0,0,at[0],0,1,0,at[1],0,0,1,0,0,0,0,1]:[0,-1,0,at[0],1,0,0,at[1],0,0,1,0,0,0,0,1];
   const xz=(p,hw=width+3)=>({op:'transform',base:prism(p,-hw,2*hw,'y'),matrix});
   const rect=(a,b,c,e)=>place([[a,c],[b,c],[b,e],[a,e]]);
-  const R=floor+post+relief+2,a=floor+underClear,s=L*.20,c=Math.min(.30,L*.18);
-  function profile(e=0){return place([[-R,-neck-e],[s,-neck-e],[s,-head+c-e],[s+c,-head-e],[L-c,-head-e],[L,-head+c-e],[L,head-c+e],[L-c,head+e],[s+c,head+e],[s,head-c+e],[s,neck+e],[-R,neck+e]]);}
+  const R=floor+post+relief+2,a=floor+underClear,c=.30;
+  // One outline for both halves. `e` widens the receiver; the shoulder stations
+  // do not move, so a 45-degree shoulder has `e` of slack along the rail.
+  const profile=(e=0)=>place([[-R,-neck-e],[s,-neck-e],[s+shoulder,-head-e],[L-c,-head-e],[L,-head+c-e],[L,head-c+e],[L-c,head+e],[s+shoulder,head+e],[s,neck+e],[-R,neck+e]]);
   const za=floor+.25,zb=H-.60;
   const aboveRamp=(z0)=>xz([[-R,z0-rampSlope*R],[L+2,z0+rampSlope*(L+2)],[L+2,H+5],[-R,H+5]]);
-  // Matching ramps rise 1 mm per mm of projection.
-  // The underside gap is independent of XY running clearance and grip ribs.
-  // Widen the head gradually in XY so the first overhanging layers grow
-  // from the rail, and retain a supported connection beneath the hook.
-  function printProfile(e=0){
-   const grow=Math.max(.80,head-neck+.20),x2=Math.min(L-c,s+grow);
-   // Thin UV heads can use the full available ramp length, making x2 and
-   // L-c coincide. Remove coincident vertices rather than changing the
-   // structural outline or the final mating dimensions.
-   const pts=[[-R,-neck-e],[s,-neck-e],[x2,-head-e],[L-c,-head-e],[L,-head+c-e],[L,head-c+e],[L-c,head+e],[x2,head+e],[s,neck+e],[-R,neck+e]];
-   const cleanPts=pts.filter((p,i,a)=>!i||Math.abs(p[0]-a[i-1][0])>1e-7||Math.abs(p[1]-a[i-1][1])>1e-7);
-   return place(cleanPts);
-  }
-  const panelTuneZ=Math.min(zb-.08,Math.max(za+.25,a+Math.min(L,.80)+.45));
-  const tunedProfile=profileStack([printProfile(),printProfile(),printProfile(flare),printProfile(flare)],[0,za,zb,H]);
-  const standardProfile=profileStack([profile(),profile(),profile(flare),profile(flare)],[0,za,zb,H]);
-  const aboveZ=z0=>xz([[-R,z0],[L+2,z0],[L+2,H+5],[-R,H+5]]);
-  // UV heads keep the print-tuned lower corner only near the underside, then
-  // recover the original full-width mating shape above panelTuneZ. The small
-  // overlap avoids a coplanar Boolean boundary while preserving the proven fit.
-  const maleEnvelope=panelTune
-   ?union(intersect(tunedProfile,aboveRamp(a)),intersect(standardProfile,aboveZ(panelTuneZ-.05)))
-   :intersect(tuned?tunedProfile:standardProfile,aboveRamp(a));
-  // Spring thickness is increased, with a 20% thicker root transition.
-  // Its inner and side reliefs follow the rising underside, preserving
-  // layer-to-layer support and an anchored root inside the owning section.
+  const maleEnvelope=intersect(profileStack([profile(),profile(),profile(flare),profile(flare)],[0,za,zb,H]),aboveRamp(a));
+  // The spring has a 20% thicker root. Its reliefs follow the rising underside,
+  // preserving layer-to-layer support and a root anchored in the owning section.
   const outer=z=>Math.min(L,(z-a)/rampSlope);
-  const thick=z=>post*(1+(panelRobust?.25:.20)*Math.max(0,1-(z-rootZ)/1.20));
+  const thick=z=>post*(1+.20*Math.max(0,1-(z-rootZ)/1.20));
   const knots=[rootZ,rootZ+1.2,a+rampSlope*L,H+.06].filter(z=>z>=rootZ&&z<=H+.06).sort((x,y)=>x-y).filter((z,i,v)=>!i||z-v[i-1]>1e-6);
   const inner=knots.map(z=>rect(outer(z)-thick(z)-relief,outer(z)-thick(z),-half-sideGap,half+sideGap));
   const sides=[-1,1].map(sign=>knots.map(z=>rect(outer(z)-thick(z)-.025,L+bite+.25,sign<0?-half-sideGap:half,sign<0?-half:half+sideGap)));
   const reliefWell=union(profileStack(inner,knots),...sides.map(ps=>profileStack(ps,knots)));
-  const body=cut(maleEnvelope,reliefWell),zStart=panelRobust?Math.max(lockZ-bite-.10,a+Math.max(.55,L-.15)):lockZ-bite-.28;
-  const hook=xz([[L-.12,zStart],[L,zStart],[L+bite,lockZ-.18],[L+bite,lockZ],[L-.12,lockZ]],half);
-  const core=union(body,hook),ribs=[];
-  // Short heads may still be widening where the grip ribs start. Anchor
-  // those ribs to the actual shoulder and grow them up to the socket wall.
-  const shoulderEnd=Math.min(L-c,s+Math.max(.80,head-neck+.20));
-  const shoulderWidth=x=>x<=s?neck:x<shoulderEnd?neck+(head-neck)*(x-s)/(shoulderEnd-s):x>L-c?head-(x-(L-c)):head;
-  for(const u of [L*.48,L*.78])for(const sign of [-1,1]){
-   const rx=Math.min(.45,L*.12),tapered=tuned&&!panelTune&&head-shoulderWidth(u)>.12;
-   const ribWidth=x=>tapered?shoulderWidth(x):head;
-   const baseZ=a+rampSlope*(u+rx)+.10,z0=panelTune?Math.max(baseZ,panelTuneZ+.06):baseZ,z1=z0+Math.max(.35,g+grip+.06+(tapered?head-ribWidth(u):0)),z2=Math.max(z1+.08,H-.65),z3=H-.18;
-   const rp=(z,extra,atRoot=false)=>{const f=flare*Math.max(0,Math.min(1,(z-za)/(zb-za)));return place([[u-rx,sign*(ribWidth(u-rx)+f-.12)],[u,sign*((atRoot?ribWidth(u):head)+f+extra)],[u+rx,sign*(ribWidth(u+rx)+f-.12)],[u,sign*(ribWidth(u)+f-.20)]]);};
-   if(grip>0&&z2<z3)ribs.push(profileStack([rp(z0,0,true),rp(z1,g+grip),rp(z2,g+grip),rp(z3,0,true)],[z0,z1,z2,z3]));
+  // The catch face leans back past square, so a lifting force draws the barb in.
+  const zStart=lockZ-bite-hookRise;
+  const hook=xz([[L-.12,zStart],[L,zStart],[L+bite,lockZ-.18],[L+bite,lockZ],[L,lockZ-lean],[L-.12,lockZ-lean]],half);
+  const core=union(cut(maleEnvelope,reliefWell),hook),ribs=[];
+  // Optional seating ribs sit on the full-width head, above the ramp.
+  if(grip>0){
+   const rx=Math.min(.45,L*.12),lo=s+shoulder+rx,hi=L-c-rx;
+   for(const u of hi-lo>1.2?[lo,hi]:[(lo+hi)/2])for(const sign of [-1,1]){
+    const z0=a+rampSlope*(u+rx)+.10,z1=z0+Math.max(.35,g+grip+.06),z2=Math.max(z1+.08,H-.65),z3=H-.18;
+    const rp=(z,extra)=>{const f=flare*Math.max(0,Math.min(1,(z-za)/(zb-za)));return place([[u-rx,sign*(head+f-.12)],[u,sign*(head+f+extra)],[u+rx,sign*(head+f-.12)],[u,sign*(head+f-.20)]]);};
+    if(z2<z3)ribs.push(profileStack([rp(z0,0),rp(z1,g+grip),rp(z2,g+grip),rp(z3,0)],[z0,z1,z2,z3]));
+   }
   }
   if(variant==='maleCore')return core;
   if(variant==='ribs')return union(ribs);
@@ -961,7 +1009,9 @@ const FrameV3 = (() => {
   const floorPoints=baseRelief>0?[[0,floor],[baseRelief,floor],[baseFull,floor+baseFull-baseRelief],[baseRun,floor+baseRun]]:[[0,floor]];
   const socketRamp=xz([[-R,floor-rampSlope*R],...floorPoints,[L+2,floor+rampSlope*(L+2)],[L+2,openingHeight+5],[-R,openingHeight+5]]);
   const socket=intersect(union(socketEnvelope,endClear),socketRamp);
-  const pocket=xz([[L-.08,zStart-.16],[L+bite+.16,zStart-.16],[L+bite+.16,lockZ+d.shoulderGap],[L-.08,lockZ+d.shoulderGap]],half+.16);
+  // The ledge above the pocket has the same lean as the barb.
+  const top=lockZ+d.shoulderGap,slope=lean/bite;
+  const pocket=xz([[L-.08,zStart-.16],[L+bite+.16,zStart-.16],[L+bite+.16,top+.16*slope],[L-.08,top-lean-.08*slope]],half+.16);
   if(variant==='socket')return union(socket,pocket);
   if(variant==='tooth')return union([]);
   if(variant==='capturePocket')return pocket;
@@ -971,7 +1021,7 @@ const FrameV3 = (() => {
 
  function frameIntegral(o,j,variant='male'){
   const width=j.axis==='x'&&j.at[1]>o.oh-o.b-.1&&!o.isLight?o.b:o.q;
-  return blindFrameJoint({at:j.at,axis:j.axis,H:j.height,openingHeight:j.railHeight,width,g:o.kc,grip:o.jointGrip,L:o.jointLength,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,printTune:'frame'},variant);
+  return blindFrameJoint({at:j.at,axis:j.axis,H:j.height,openingHeight:j.railHeight,width,g:o.kc,grip:o.jointGrip,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief},variant);
  }
 
  // V3.37: the posts provide both alignment and positive retention.
@@ -1242,7 +1292,7 @@ const FrameV3 = (() => {
   return profileStack([profile(fl+.02),profile(fl),profile(0),profile(0),profile(fl),profile(fl+.02)],[-.02,0,rise,height-rise,height,height+.02]);
  }
  function getJoints(o,c){
-  const joints=[],{nx,ny}=c,xL=c.col*o.ow/nx,xR=(c.col+1)*o.ow/nx,yB=c.row*o.oh/ny,yT=(c.row+1)*o.oh/ny;
+  const joints=[],{nx,ny}=c,xL=c.x0,xR=c.x1,yB=c.y0,yT=c.y1;
   const H=o.closedFront?o.frameJointDepth:o.d;
   const horiz=[];if(c.row===0&&c.side!=='top')horiz.push({y:o.q/2,height:H,railHeight:o.d});if(c.row===ny-1&&c.side!=='bottom')horiz.push({y:o.isLight?o.oh-o.q/2:o.oh-o.b/2,height:o.isLight?H:o.front,railHeight:o.isLight?o.d:o.front});
   for(let v of horiz){if(c.col>0)joints.push({kind:'female',at:[xL,v.y],axis:'x',height:v.height,railHeight:v.railHeight});if(c.col<nx-1)joints.push({kind:'male',at:[xR,v.y],axis:'x',height:v.height,railHeight:v.railHeight});}
@@ -1285,7 +1335,7 @@ const FrameV3 = (() => {
   for(const [lo,hi] of blocked){const next=[];for(const [a,b] of spans){if(hi<=a||lo>=b)next.push([a,b]);else{if(lo>a)next.push([a,lo]);if(hi<b)next.push([hi,b]);}}spans=next;}
   const stations=[];
   for(let row=0;row<o.ny;row++){
-   const y0=row*o.oh/o.ny,y1=(row+1)*o.oh/o.ny,target=(y0+y1)/2;
+   const {y0,y1}=o.layout.cells.find(c=>c.row===row),target=(y0+y1)/2;
    const available=spans.map(([a,b])=>[Math.max(a,y0+half+2),Math.min(b,y1-half-2)]).filter(([a,b])=>b>=a);
    available.sort((a,b)=>Math.abs(Math.max(a[0],Math.min(a[1],target))-target)-Math.abs(Math.max(b[0],Math.min(b[1],target))-target));
    if(available.length)stations.push(clean(Math.max(available[0][0],Math.min(available[0][1],target))));
@@ -1362,7 +1412,7 @@ const FrameV3 = (() => {
    const center=k.width/2,at=[0,center],H=k.height,D=k.railHeight||H;
    const channel=k.top?box(-32,0,0,66,o.b,D):union(box(-32,0,0,66,o.b,o.front),box(-32,0,0,66,o.q,D),prism([[o.q-.02,o.zr],[o.q+o.rl,o.zr+o.rl+.02],[o.q+o.rl,D],[o.q-.02,D]],-32,66,'x'));
    const left=intersect(channel,box(-32,0,0,32,o.b,D)),right=intersect(channel,box(0,0,0,34,o.b,D));
-   const shape=v=>o.closedFront?blindFrameJoint({at,axis:'x',H,openingHeight:D,width:k.width,g:o.kc,grip:o.jointGrip,L:o.jointLength,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,printTune:'frame'},v):v==='male'?male(o,at,'x',H):female(o,at,'x',H);
+   const shape=v=>o.closedFront?blindFrameJoint({at,axis:'x',H,openingHeight:D,width:k.width,g:o.kc,grip:o.jointGrip,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief},v):v==='male'?male(o,at,'x',H):female(o,at,'x',H);
    const a=o.closedFront?cut(union(left,shape('male')),shape('well')):union(left,shape('male'));
    const b=o.closedFront?union(cut(right,shape('socket')),shape('tooth')):cut(right,shape('socket'));
    parts.push({name:label+'_Male',type:'test',testGroup:label,testRole:'male',spec:a},

@@ -1,5 +1,15 @@
 # Frame Builder development handoff
 
+## In progress: 3.53.0 frame joints, seams and easel (not released)
+
+- Owner approved on 2026-12-22: fix the Lightweight and Top-loading joints, the Top-loading top rail, frame seams that sit on UV tile seams, and the broken Borderless easel; then update the app and exported files. Stacked on the 3.52.1 branch. Publishing waits for a test print.
+- Measured on the generated joints at 0.16 mm clearance. Pull-apart play: 0.16 mm (was 0.30). Fold before the joint resists: Lightweight 2.0 degrees (was 4.1), Top-loading 1.2 (was 2.7). Snap catch: 0.50 mm (was 0.29).
+- Top-loading top rail: tongue 2.2 mm (was 0.85), catch 0.26 mm (was 0.12). The front depth grew from 3.6 to 4.6 mm to make room; total depth is unchanged for 3 mm panels.
+- Frame seams now sit at least 30 mm from a UV tile seam where the bed allows (18 mm for Borderless).
+- borderlessEaselWeb inverted when the easel's reach was long for its fixed height. The pocket now stops early and the rest stays solid.
+- check_centered_splits was out of date, not the geometry: short frames deliberately use a hanger inset of 14 to 22 mm.
+- Known and unchanged: Lightweight has two top clips at any size. Not physically tested.
+
 ## In progress: 3.52.1 loose corners and saved settings (not released)
 
 - Scope approved by the owner on 2026-12-22: fix the loose corner on larger UV bases, keep model settings between launches, and add an automatic loose-piece check. Merging and publishing wait for the owner's test print and go-ahead.
