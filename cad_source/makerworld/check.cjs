@@ -47,6 +47,20 @@ function difference(a,b,at=''){
  return typeof a==='string'&&typeof b==='string'&&a.replace(/\d+\.\d+/g,'')===b.replace(/\d+\.\d+/g,'')?null:at;
 }
 
+// A backing panel plate leaves the frame out, so it does not know how deep the
+// panel sits in the frame. Compare the panel where it prints: at bed height.
+function raised(s,z){
+ const list=items=>items.map(i=>raised(i,z));
+ if(s.op==='box')return {...s,min:[s.min[0],s.min[1],s.min[2]+z]};
+ if(s.op==='loft')return {...s,z0:s.z0+z,z1:s.z1+z};
+ if(s.op==='prism')return s.axis==='x'||s.axis==='y'?{...s,points:s.points.map(p=>[p[0],p[1]+z])}:{...s,start:s.start+z};
+ if(s.op==='transform')return {...s,matrix:s.matrix.map((v,i)=>i===11?v+z:v)};
+ if(s.op==='union'||s.op==='intersect')return {...s,items:list(s.items)};
+ if(s.op==='cut')return {...s,base:raised(s.base,z),items:list(s.items)};
+ throw Error('Unexpected solid in a backing panel: '+s.op);
+}
+const onBed=plate=>plate.group!==1?plate:{...plate,items:plate.items.map(i=>({spec:raised(i.spec,i.matrix[11]),matrix:i.matrix.map((v,k)=>k===11?0:v)}))};
+
 /* ---- OpenSCAD ---- */
 const DUMP=`
 function _dn(x)=x!=x?"null":let(a=abs(x),w0=floor(a),f0=round((a-w0)*1000000),w=f0>=1000000?w0+1:w0,f=f0>=1000000?0:f0,wh=floor(w/1000),fh=floor(f/1000))str("[\\"n\\",",x<0?-1:1,",",wh,",",w-wh*1000,",",fh,",",f-fh*1000,"]");
@@ -76,7 +90,7 @@ while(Date.now()-start<seconds*1000||count<20){
  if(!expected.all.message&&difference(plates[n-1]||{group:0,items:[]},expected.plate)!==null)throw Error(`Plate ${n} differs from the complete list (${what}): ${JSON.stringify(input)}`);
  for(const [name,result] of [['patched source',json(short(input,what,3,0,MOST,n))],...(openscad?[['OpenSCAD',runScad(library,folder,input,what,n)]]:[])]){
   if(expected.all.message)result.plate=expected.plate; // the preview shows the message instead
-  const at=difference(expected,result);
+  const at=difference({...expected,plate:onBed(expected.plate)},{...result,plate:onBed(result.plate)});
   if(at!==null)throw Error(`${name} differs from the app at ${at||'the start'} (${what}): ${JSON.stringify(input)}`);
  }
  count++;if(!expected.all.message)made++;
