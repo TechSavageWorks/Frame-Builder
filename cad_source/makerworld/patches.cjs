@@ -229,6 +229,9 @@ const PATCHES={
    const {x,y,cells}=pair;
    return {cost:x.cost+y.cost,nx,ny,cells,snaps:[['bottom',x.at],['top',x.at],['left',y.at],['right',y.at]].flatMap(([rail,at])=>scadCoverSnaps(blocked[rail],at).map(u=>({rail,at:u,kind:rail==='top'&&!o.closedFront?'short':'deep'})))};
 `],
+  // A frame plate does not need the backing panel.
+  [/(\.\.\.rearStandParts\(o\)\);\n  )(parts\.push\(\.\.\.panelParts\(o\)\);)/,'$1if(!o.framesOnly)$2'],
+  [/(standType:'breakaway'\}\);\n  \}\n  )(parts\.push\(\.\.\.panelParts\(o\)\);)/,'$1if(!o.framesOnly)$2'],
   // A backing panel plate does not need the frame, its joints or its stand.
   [/  o\.rejectedSeamShifts=rejected;o\.layout=seen\.layout=chooseLayout\(o\);|  o\.layout=chooseLayout\(o\);/,"  if(o.panelsOnly)return scadPanels(o);\n$&"],
   [/  o\.layout=borderlessLayout\(o\);/,"  if(o.panelsOnly)return scadPanels(o);\n$&"],

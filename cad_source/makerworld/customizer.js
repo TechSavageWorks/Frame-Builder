@@ -195,6 +195,8 @@ const MakerWorldFrame=(()=>{
   if(!wanted.length)throw Error('These choices have no parts to print.');
   const panels=wanted.filter(p=>p.type==='panel'),others=wanted.filter(p=>p.type!=='panel');
   const plates=[...(panels.length?panelPlates(panels,o,gap):[]),...arrange(printPoses(others,o),o,gap,[0,2])];
+  // Plates past the limit would be left empty without a word.
+  if(others.length&&plates.filter(q=>q.group!==1).length>frameLimit(settings))throw Error('This frame needs too many print plates. Choose a larger bed or a smaller picture.');
   if(plates.length>most)throw Error('This frame needs '+plates.length+' print plates. '+(what==='all'?'Make the frame and the backing panel one at a time, or choose a larger bed.':'Choose a larger bed or a smaller picture.'));
   return {message:'',view:assembly(model,explode),plates};
  }
@@ -224,7 +226,7 @@ const MakerWorldFrame=(()=>{
    }
   }
   if(what==='base'||n>before+frameLimit(settings))return null;
-  const model=FrameV3.make(settings),plates=arrange(printPoses(wantedParts(model,'frame'),model.params),model.params,gap,[0,2]);
+  const model=FrameV3.make({...settings,framesOnly:true}),plates=arrange(printPoses(wantedParts(model,'frame'),model.params),model.params,gap,[0,2]);
   return before+plates.length>most?null:plates[n-before-1];
  }
  // Plate n, or an empty plate.
@@ -241,8 +243,9 @@ const MakerWorldFrame=(()=>{
   return [[Math.ceil(w/x),Math.ceil(h/y)],[Math.ceil(w/y),Math.ceil(h/x)]];
  }
  function frameLimit(settings){
-  const edge=settings.frameStyle==='borderless'?6:2*settings.b;
-  return 4+Math.max(...grids(settings,settings.w+edge,settings.h+edge,50).map(([x,y])=>x===1||y===1?2*x*y:2*x+2*y-4));
+  const style=settings.frameStyle,edge=style==='borderless'?6:2*settings.b,cover=style==='solid'?settings.frontCover!=='off':style==='original'&&settings.frontCover==='on';
+  const sections=Math.max(...grids(settings,settings.w+edge,settings.h+edge,50).map(([x,y])=>x===1||y===1?2*x*y:2*x+2*y-4));
+  return Math.ceil(style==='borderless'?4+1.5*sections:cover?6+sections/2:5+sections/4);
  }
  function plateLimit(settings,what,most){
   if(what==='tests')return Math.min(most,4);

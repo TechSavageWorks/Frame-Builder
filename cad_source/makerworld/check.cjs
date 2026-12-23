@@ -24,7 +24,7 @@ function load(change){
  vm.runInContext(['csg_core.js','bed_safety.js','frame_geometry.js'].map(n=>read(n,path.join(SOURCE,n))).join('\n')+'\n'+read('customizer.js',path.join(__dirname,'customizer.js'))+';globalThis.answer=(...a)=>{const M=MakerWorldFrame,[input,what,gap,explode,most,n]=a;return {all:M.build(input,what,gap,explode,most),plate:M.plate(input,what,gap,most,n),limit:M.plateLimit(input,what,most),frames:M.frameLimit(input)};};globalThis.answer.mesh=s=>FrameV3.mesh(s);',context);
  return context.answer;
 }
-const random=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648,pick=list=>list[Math.floor(random()*list.length)];
+const random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;},pick=list=>list[Math.floor(random()*list.length)];
 const SIZES=[[101.6,152.4],[127,177.8],[203.2,254],[228.6,304.8],[279.4,355.6],[304.8,406.4],[406.4,508],[457.2,609.6],[609.6,914.4]];
 function settings(){
  const style=pick(['light','original','solid','borderless']),bed=pick([[180,180],[220,220],[256,256],[256,256],[300,300],[325,320],[340,320],[350,350],[250,210]]);
