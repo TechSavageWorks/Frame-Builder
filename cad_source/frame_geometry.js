@@ -163,10 +163,10 @@ const FrameV3 = (() => {
   o.panelLockCount=o.panelConnectors.filter(j=>j.lockingPost).length;
   o.panelSkin=o.t;
   o.panelFaceGap=0;o.uvFacesOnBed=true;o.panelLockingBaseline='V3.51.5';
-  o.frameConnectors=frameConnectors(o);o.frameKeyCount=o.frameConnectors.filter(j=>j.key).length;o.frameJointCount=o.frameConnectors.length;
-  if(o.frameKeyCount)o.railKey=railKeyDetails(railKeyArgs(o));
+  o.frameConnectors=frameConnectors(o);o.frameKeyCount=0;o.frameJointCount=o.frameConnectors.length;
+  if(o.frameConnectors.some(j=>j.lap))o.railLap=railLapDetails(railLapArgs(o));
   if(o.closedFront)for(const j of o.frameConnectors){
-   if(j.key)continue;
+   if(j.lap)continue;
    const d=blindFrameDetails({H:j.height,width:o.q,...frameJointFit(o)});
    if(d.femaleSideWall<1.7-1e-8)throw Error('Increase bezel width or reduce artwork overlap to provide 1.7 mm frame socket sidewalls.');
    if(d.engagement<.10-1e-8)throw Error('For the thinnest frame joint, reduce running clearance to '+(d.bite-.10).toFixed(2)+' mm or less to keep positive engagement.');
@@ -745,15 +745,20 @@ const FrameV3 = (() => {
   let gap=Infinity;for(const a of seams)for(const b of tiles)gap=Math.min(gap,Math.abs(a-b));
   return clean(Math.max(0,SEAM_OFFSET-gap));
  }
- function seamShifts(n,size,tiles){
+ // Seam positions. Middle sections of a Top-loading frame carry a rail joint at
+ // both ends. `trim` makes them that much shorter, so every section prints equally long.
+ function seamBreaks(n,size,shift=0,trim=0){
+  const end=(size+(n-2)*trim)/n;
+  return Array.from({length:n+1},(_,i)=>i===0?0:i===n?size:end+(i-1)*(end-trim)+shift);
+ }
+ function seamShifts(n,size,tiles,trim=0){
   if(n<2||!tiles.length)return [{shift:0,short:0}];
-  const at=shift=>Array.from({length:n-1},(_,i)=>(i+1)*size/n+shift),out=[];
+  const at=shift=>seamBreaks(n,size,shift,trim).slice(1,-1),out=[];
   for(let v=0;v<=50;v+=10)for(const shift of v?[v,-v]:[0])out.push({shift,short:seamShortfall(at(shift),tiles)});
   return out;
  }
- function gridCells(o,nx,ny,shiftX=0,shiftY=0){
-  const out=[],breaks=(n,size,shift)=>Array.from({length:n+1},(_,i)=>i===0?0:i===n?size:i*size/n+shift);
-  const xs=breaks(nx,o.ow,shiftX),ys=breaks(ny,o.oh,shiftY);
+ function gridCells(o,nx,ny,shiftX=0,shiftY=0,trim=0){
+  const out=[],xs=seamBreaks(nx,o.ow,shiftX,trim),ys=seamBreaks(ny,o.oh,shiftY);
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
    if(x>0&&x<nx-1&&y>0&&y<ny-1)continue;
    const a={x:xs[x],y:ys[y],w:xs[x+1]-xs[x],h:ys[y+1]-ys[y],col:x,row:y,nx,ny,x0:xs[x],x1:xs[x+1],y0:ys[y],y1:ys[y+1]};
@@ -762,7 +767,10 @@ const FrameV3 = (() => {
    else out.push(a);
   }
   for(let c of out){let top=c.row<ny-1,right=c.col<nx-1;
-   c.dx=c.w+(right?o.j:0);c.dy=c.h+(top?o.j:0);
+   // The Top-loading top rail also reaches past the seam, on both sides of it.
+   const lap=o.closedFront&&!o.isLight&&!top&&c.side!=='bottom'?RAIL_REACH:0;
+   if(lap&&nx>1)c.lap=true;
+   c.dx=c.w+(right?Math.max(o.j,lap):0)+(c.col>0?lap:0);c.dy=c.h+(top?o.j:0);
    if(c.side==='left'||c.side==='right')c.dx=c.w;
    if(c.side==='top'||c.side==='bottom')c.dy=c.h;
   }
@@ -776,15 +784,16 @@ const FrameV3 = (() => {
    if(o.sectionMode==='4'&&(nx!==2||ny!==2))continue;
    if(o.sectionMode==='2'&&o.twoPartDirection==='horizontal'&&ny!==2)continue;
    if(o.sectionMode==='2'&&o.twoPartDirection==='vertical'&&nx!==2)continue;
-   const fits=cells=>!cells.some(c=>bedRotation(c.dx,c.dy,o)===null||Math.min(c.w,c.h)<Math.min(40,o.b));
-   // Equal sections decide whether this division fits at all, so moving seams
+   const fits=cells=>!cells.some(c=>bedRotation(c.dx,c.dy,o)===null||Math.min(c.w,c.h)<Math.min(40,o.b)||c.lap&&c.w<(c.nx>2?2:1)*RAIL_REACH+4);
+   // Unmoved seams decide whether this division fits at all, so moving seams
    // never changes how many sections a frame has.
-   if(!fits(gridCells(o,nx,ny)))continue;
+   const trim=[0,...(o.closedFront&&!o.isLight&&nx>2?[RAIL_REACH]:[])].find(v=>fits(gridCells(o,nx,ny,0,0,v)));
+   if(trim===undefined)continue;
    // Clearing the tile seams comes first, then the smallest move.
    const cost=([x,y])=>(x.short+y.short)*1000+Math.abs(x.shift)+Math.abs(y.shift);
-   const moves=seamShifts(nx,o.ow,tiles.x).flatMap(x=>seamShifts(ny,o.oh,tiles.y).map(y=>[x,y])).sort((a,b)=>cost(a)-cost(b));
-   const [x,y]=moves.find(([x,y])=>!o.rejectedSeamShifts?.has([nx,ny,x.shift,y.shift].join())&&fits(gridCells(o,nx,ny,x.shift,y.shift)))||[{shift:0},{shift:0}];
-   const cells=gridCells(o,nx,ny,x.shift,y.shift),shift=[x.shift,y.shift];
+   const moves=seamShifts(nx,o.ow,tiles.x,trim).flatMap(x=>seamShifts(ny,o.oh,tiles.y).map(y=>[x,y])).sort((a,b)=>cost(a)-cost(b));
+   const [x,y]=moves.find(([x,y])=>!o.rejectedSeamShifts?.has([nx,ny,x.shift,y.shift].join())&&fits(gridCells(o,nx,ny,x.shift,y.shift,trim)))||[{shift:0},{shift:0}];
+   const cells=gridCells(o,nx,ny,x.shift,y.shift,trim),shift=[x.shift,y.shift];
    candidates.push({nx,ny,cells,seamShift:shift,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*100+(o.closedFront&&nx>1?20000:0)+Math.abs(nx-ny)});
   }
   if(!candidates.length){
@@ -936,11 +945,14 @@ const FrameV3 = (() => {
  // the Lightweight joint; both snapped well and 0.32 sat more flush. The thin top
  // rail keeps 0.12 because more would leave its ledge too thin.
  // Fit per style, from the owner's prints. The longer Top-loading tongue sat proud
- // until its stops went one 0.2 mm layer lower. Its catch goes down with them, or
- // the tongue can move front to back.
+ // until its stops went one 0.2 mm layer lower. Its barb is then drawn slightly above
+ // the ledge, and its sides run 0.06 mm closer than the clearance setting. The owner
+ // kept that fit (three grooves, 2026-12-22): it is snug, and the tab is pressed in by
+ // hand until it clicks. Looser versions had too much play.
  function frameJointFit(o){
-  return {g:o.kc,grip:o.jointGrip,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,
-   latchSlack:o.frameLatchSlack??(o.isLight?.32:.12),stopEase:o.frameStopEase??(o.isLight?0:.20)};
+  const top=!o.isLight;
+  return {g:top?clean(Math.max(.06,o.kc-.06)):o.kc,grip:o.jointGrip,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,
+   latchSlack:o.frameLatchSlack??(top?-.08:.32),stopEase:o.frameStopEase??(top?.20:0)};
  }
  function blindFrameDetails({H,width,g,seamSlack=g,latchSlack=H>=6?.32:.12,stopEase=0,rampClearance=.40,baseRelief=.25}){
   const deep=H>=6,floor=deep?1.0:.8,rampSlope=1;
@@ -1059,50 +1071,64 @@ const FrameV3 = (() => {
   throw Error('Unknown blind-front frame joint variant.');
  }
 
- // The Top-loading top rail is only as thick as the front border, too thin for a
- // tongue that snaps through it (the owner's print was loose and flimsy). A flat
- // key bridges the seam instead. It drops into a pocket behind both sections, its
- // shoulders carry pulling, and four long arms snap ridges into the pocket walls.
- // The arms bend along the printed layers. The picture slides in behind the key.
- function railKeyDetails({H,width,g}){
-  const floor=1.0,recess=.20,sideWall=1.85,side=clean(Math.min(.15,g)),half=clean(Math.min(5,width/2-sideWall)-side);
-  const shoulder=1.1,neck=clean(half-shoulder),arm=1.6;
-  return {H,width,floor,recess,thickness:clean(H-floor-recess),side,half,shoulder,neck,arm,slot:clean(half-arm),
-   lip:4,neckSide:.08,root:7,length:19,tipGap:.5,pullSlack:.08,ridge:.50,ridgeZ:floor+.8,ridgeStart:15,ridgeEnd:18,preload:.10,
-   sideWall:clean(width/2-half-Math.max(side,.60))};
+ // The Top-loading top rail is only as thick as the front border, and the picture
+ // slides behind it. A thin tongue and a separate key both failed in the owner's
+ // prints. Its ends overlap side by side instead, through the full thickness: each
+ // section has an arm along one edge of the rail, in a recess of the other section.
+ //  - The arms bend sideways, along the printed layers, and click over a ridge. The
+ //    catch is sloped, so a bent arm keeps pressing the sections together.
+ //  - They are wider at the tip: square shoulders carry pulling.
+ //  - Flat stops at both tips and in the middle hold the faces level.
+ // The outline shows on the front as thin lines; hiding it would need supports.
+ // Here x runs along the rail from the seam and y across it from its center. The
+ // left section has the arm at +y and all ridges. It is pressed in from the back.
+ const RAIL_REACH=19.7; // mm past the seam
+ function railLapDetails({H,width,g,snug=.10,side=Math.min(g,.10)}){
+  const head=clean(Math.max(3.8,Math.min(4.5,width*.375))),root=clean(head-1.1);
+  return {H,width,side,head,root,snug,reach:RAIL_REACH-.70,shoulder:8.5,pull:.06,end:.15,lip:.70,lipZ:2.6,stopEase:.10,
+   ridge:.65,ridgeZ:1.1,ridgeFlat:.30,catchRise:.30,ridgeStart:12.8,ridgeEnd:16,ridgeRoom:.15,
+   notchStart:16.2,notchEnd:18.4,notch:.90,notchDepth:1.2,recessWall:clean(width-head-side-.80)};
  }
- function railKey(at,args){
-  const d=railKeyDetails(args),{half:h,neck:n,slot:s,lip,root,length:L,floor}=d,c=.5,v=.4;
-  const right=e=>[[lip+e,-n+e],[lip+e,-h+e],[L-c-e,-h+e],[L-e,-h+c+e],[L-e,-s-e],[root+v-e,-s-e],[root-e,-s-e+v],[root-e,s+e-v],[root+v-e,s+e],[L-e,s+e],[L-e,h-c-e],[L-c-e,h-e],[lip+e,h-e],[lip+e,n-e]];
-  // A small bevel keeps first-layer spread out of the pocket.
-  const outline=e=>transform2([...right(e),...right(e).map(([x,y])=>[-x,-y])],at,'x');
-  const top=floor+d.thickness,z=d.ridgeZ;
-  const ridge=[-1,1].flatMap(end=>[-1,1].map(sign=>{
-   const p=[[h-.4,z],[h,z],[h+d.ridge,z+.5],[h+d.ridge,z+.7],[h,z+1.2],[h-.4,z+1.2]].map(([y,q])=>[at[1]+sign*y,q]);
-   return prism(sign<0?p.reverse():p,at[0]+(end<0?-d.ridgeEnd:d.ridgeStart),d.ridgeEnd-d.ridgeStart,'x');}));
-  return union(profileStack([outline(.2),outline(0),outline(0)],[floor,floor+.2,top]),...ridge);
+ // Outline of the left section's arm up to x=end, or of the recess that holds it.
+ function railLapArm(d,end,recess=false){
+  const e=recess?d.side:0,c=.30,f=recess?.90:.80,Y=d.width/2+(recess?1:0),r=d.width/2-d.root-e,h=d.width/2-d.head-e;
+  const s=d.shoulder-(recess?d.pull:0),x0=recess?-.05:-1;
+  return [[x0,r-f],[0,r-f],[f,r],[s-c,r],[s,r-c],[s,h],[end-c,h],[end,h+c],[end,Y],[x0,Y]];
  }
- function railKeyPocket(at,args){
-  const d=railKeyDetails(args),{half:h,neck:n,side,floor}=d,x1=d.lip-d.pullSlack,x2=d.length+d.tipGap,top=d.H+.06,z=d.ridgeZ;
-  const m=n+d.neckSide,right=[[x1,-m],[x1,-h-side],[x2,-h-side],[x2,h+side],[x1,h+side],[x1,m]];
-  const body=prism(transform2([...right,...right.map(([x,y])=>[-x,-y])],at,'x'),floor,top-floor);
-  // The groove's ceiling sits slightly low, so the arms keep the key pressed down.
-  const y=d.ridge+.1,up=z+1.2-d.preload;
-  const groove=[-1,1].flatMap(end=>[-1,1].map(sign=>{
-   const p=[[h-.1,z-.3],[h+y,z-.2+y],[h+y,up-y],[h-.1,up+.1]].map(([a,q])=>[at[1]+sign*a,q]);
-   return prism(sign<0?p.reverse():p,at[0]+(end<0?-d.ridgeEnd-.3:d.ridgeStart-.3),d.ridgeEnd-d.ridgeStart+.6,'x');}));
-  return union(body,...groove);
+ // What each section adds beyond its seam, what it gives up, and the snap ridges.
+ function railLap(at,args){
+  const d=railLapDetails(args),{H,lip,lipZ,reach:L,side,ridge:k}=d,top=H+.06,seat=lipZ-d.stopEase,half=d.width/2,face=half-d.head;
+  const turn=points=>points.map(([x,y])=>[-x,-y]),rect=(a,b,c,e)=>[[a,c],[b,c],[b,e],[a,e]];
+  const put=(points,z0,z1)=>prism(transform2(points,at,'x'),z0,z1-z0);
+  // The middle stop also keeps the ends in line across the rail. Its upper wall
+  // stands clear of the arm root, so no thin sliver is left between them.
+  const lo=.95-half+d.root,hi=half-d.root-1.45;
+  const maleAdd=[put(railLapArm(d,L),-.02,H),put(rect(L-.5,L+lip,face,half),lipZ,H),put(rect(-.5,lip,lo,hi),lipZ,H)];
+  const femaleCut=[put(railLapArm(d,L+d.end,true),-.06,top),put(rect(L-.5,L+lip+d.end,face-side,half+1),seat,top),put(rect(-.05,lip+d.end,lo-side,hi+side),seat,top)];
+  const femaleAdd=[put(turn(railLapArm(d,L)),-.02,seat),put(turn(railLapArm(d,L-lip)),seat-.02,H)];
+  const maleCut=[put(turn(railLapArm(d,L+d.end,true)),-.06,lipZ),put(turn(railLapArm(d,L-lip+d.end,true)),lipZ-.02,top)];
+  const yz=(points,x0,x1)=>prism(points.map(([y,z])=>[at[1]+y,z]),at[0]+x0,x1-x0,'x');
+  // Every ridge points to -y: one from the left arm, one from the wall of the left
+  // section's recess. `y` is the face it stands on.
+  const z0=d.ridgeZ,z1=z0+k,z2=z1+d.ridgeFlat,z3=z2+d.catchRise,slope=d.catchRise/k,deep=k+d.ridgeRoom,room=.25;
+  const ridge=y=>[[y+.4,z0-.4],[y+.4,z3],[y,z3],[y-k,z2],[y-k,z1]];
+  const groove=y=>[[y+.4,z0-.4-room],[y+.4,z3+slope*.4-d.snug],[y-deep,z3-slope*deep-d.snug],[y-deep,z0+deep-room]];
+  const lead=y=>[[y+.2,H-.5],[y+.2,top],[y-.5,top],[y-.5,H],[y,H-.5]];
+  const a=d.ridgeStart,b=d.ridgeEnd,n0=d.notchStart,n1=d.notchEnd,nz=H-d.notchDepth;
+  const maleRidges=[yz(ridge(face),a,b),yz(ridge(side-face),-b,-a)];
+  femaleCut.push(yz(groove(face),a-.3,b+.3),yz(lead(face-side),d.shoulder-d.pull,L),put(rect(n0,n1,face-side-d.notch,face),nz,top));
+  // The other arm is cut after it is added, so its groove is listed on its own.
+  const femaleGroove=[yz(groove(side-face),-b-.3,-a+.3),yz(lead(-face),-L-.1,-d.shoulder)];
+  maleCut.push(put(rect(-n1,-n0,-face,side-face+d.notch),nz,top));
+  return {maleAdd,maleCut,femaleAdd,femaleCut:[...femaleCut,...femaleGroove],maleRidges};
  }
- // Two wedges on one rail end fit notches in the other, on either side of the key.
- // Their sloped faces keep the ends level and their outer faces keep them in line.
- function railKeyWedges(at,args,notch=false){
-  const d=railKeyDetails(args),e=notch?.10:0,x=1.2+(notch?.30:0),lo=d.floor-e,hi=3.8+e;
-  const inner=d.neck+d.neckSide-(notch?.02:0),outer=Math.min(d.width/2-1.05,inner+4)+(notch?.08:0);
-  // Both faces of a wedge slope 45 degrees or steeper, so neither needs support.
-  const face=[[-.4,lo-.4],[x,lo+x],[x,hi-x*.8],[-.4,hi+.32]];
-  return union([-1,1].map(sign=>prism(face.map(([a,z])=>[a+at[0],z]),at[1]+(sign<0?-outer:inner),outer-inner,'y')));
+ const railLapArgs=o=>({H:o.front,width:o.b,g:o.kc,snug:o.railSnug,side:o.railSide});
+ // `whole` is the uncut rail, so the arms keep the frame's own edges.
+ function railLapSection(whole,own,laps){
+  const pick=(kind,name)=>laps.filter(l=>l.kind===kind).flatMap(l=>l.shape[name]);
+  const spec=cut(intersect(whole,union(own,...pick('male','maleAdd'),...pick('female','femaleAdd'))),...pick('male','maleCut'),...pick('female','femaleCut'));
+  return union(spec,...pick('male','maleRidges'));
  }
- const railKeyArgs=o=>({H:o.front,width:o.b,g:o.kc});
 
  function frameIntegral(o,j,variant='male'){
   return blindFrameJoint({at:j.at,axis:j.axis,H:j.height,openingHeight:j.railHeight,width:o.q,...frameJointFit(o)},variant);
@@ -1385,7 +1411,7 @@ const FrameV3 = (() => {
  function getJoints(o,c){
   const joints=[],{nx,ny}=c,xL=c.x0,xR=c.x1,yB=c.y0,yT=c.y1;
   const H=o.closedFront?o.frameJointDepth:o.d;
-  const horiz=[];if(c.row===0&&c.side!=='top')horiz.push({y:o.q/2,height:H,railHeight:o.d});if(c.row===ny-1&&c.side!=='bottom')horiz.push({y:o.isLight?o.oh-o.q/2:o.oh-o.b/2,height:o.isLight?H:o.front,railHeight:o.isLight?o.d:o.front,...(o.closedFront&&!o.isLight?{key:true}:{})});
+  const horiz=[];if(c.row===0&&c.side!=='top')horiz.push({y:o.q/2,height:H,railHeight:o.d});if(c.row===ny-1&&c.side!=='bottom')horiz.push({y:o.isLight?o.oh-o.q/2:o.oh-o.b/2,height:o.isLight?H:o.front,railHeight:o.isLight?o.d:o.front,...(o.closedFront&&!o.isLight?{lap:true}:{})});
   for(let v of horiz){if(c.col>0)joints.push({kind:'female',at:[xL,v.y],axis:'x',...(({y,...rest})=>rest)(v)});if(c.col<nx-1)joints.push({kind:'male',at:[xR,v.y],axis:'x',...(({y,...rest})=>rest)(v)});}
   const vert=[];if(c.col===0&&c.side!=='right')vert.push(o.q/2);if(c.col===nx-1&&c.side!=='left')vert.push(o.ow-o.q/2);
   for(let x of vert){if(c.row>0)joints.push({kind:'female',at:[x,yB],axis:'y',height:H,railHeight:o.d});if(c.row<ny-1)joints.push({kind:'male',at:[x,yT],axis:'y',height:H,railHeight:o.d});}
@@ -1492,7 +1518,7 @@ const FrameV3 = (() => {
   for(const j of o.frameConnectors){
    const top=j.axis==='x'&&j.at[1]>o.oh-o.b-.1&&!o.isLight;
    const width=top?o.b:o.q,key=[j.height,width].map(clean).join('|');
-   if(!kinds.has(key))kinds.set(key,{height:j.height,railHeight:j.railHeight,width,top,key:!!j.key});
+   if(!kinds.has(key))kinds.set(key,{height:j.height,railHeight:j.railHeight,width,top,lap:!!j.lap});
   }
   return [...kinds.values()].sort((a,b)=>Number(a.top)-Number(b.top));
  }
@@ -1501,11 +1527,9 @@ const FrameV3 = (() => {
   for(const k of kinds){
    const label=kinds.length===1?'Frame_Joint':k.top?'Frame_Top_Joint':'Frame_Main_Joint';
    const center=k.width/2,at=[0,center],H=k.height,D=k.railHeight||H;
-   if(k.key){
-    // Just long enough for the pocket. The key is the third piece.
-    const pocket=railKeyPocket(at,railKeyArgs(o)),piece=x=>cut(box(x,0,0,24,o.b,D),pocket),args=railKeyArgs(o);
-    parts.push({name:label+'_Left',type:'test',testGroup:label,testRole:'socket',spec:union(piece(-24),railKeyWedges(at,args))},{name:label+'_Right',type:'test',testGroup:label,testRole:'socket',spec:cut(piece(0),railKeyWedges(at,args,true))},
-     {name:label+'_Key',type:'test',testGroup:label,testRole:'key',spec:railKey(at,railKeyArgs(o))});
+   if(k.lap){
+    const whole=box(-30,0,0,60,o.b,D),shape=railLap(at,railLapArgs(o)),half=(kind,x)=>railLapSection(whole,box(x,0,0,30,o.b,D),[{kind,shape}]);
+    parts.push({name:label+'_Male',type:'test',testGroup:label,testRole:'male',spec:half('male',-30)},{name:label+'_Socket',type:'test',testGroup:label,testRole:'socket',spec:half('female',0)});
     continue;
    }
    const channel=k.top?box(-32,0,0,66,o.b,D):union(box(-32,0,0,66,o.b,o.front),box(-32,0,0,66,o.q,D),prism([[o.q-.02,o.zr],[o.q+o.rl,o.zr+o.rl+.02],[o.q+o.rl,D],[o.q-.02,D]],-32,66,'x'));
@@ -1784,11 +1808,10 @@ const FrameV3 = (() => {
   const o=derive(oInput);if(o.isBorderless)return borderlessMake(o);
   const base=cut(frameBody(o),standReceiverCuts(o)),parts=[];
   for(let [i,c] of o.layout.cells.entries()){
-   let spec=intersect(base,box(c.x,c.y,-.02,c.w,c.h,o.d+.04));const all=getJoints(o,c),joints=all.filter(j=>!j.key);
+   const all=getJoints(o,c),joints=all.filter(j=>!j.lap),laps=all.filter(j=>j.lap).map(j=>({kind:j.kind,shape:railLap(j.at,railLapArgs(o))}));
+   const own=box(c.x,c.y,-.02,c.w,c.h,o.d+.04);
+   let spec=laps.length?railLapSection(base,own,laps):intersect(base,own);
    if(o.closedFront){
-    const keys=all.filter(j=>j.key),args=railKeyArgs(o);
-    spec=cut(spec,keys.map(j=>railKeyPocket(j.at,args)),keys.filter(j=>j.kind==='female').map(j=>railKeyWedges(j.at,args,true)));
-    spec=union(spec,keys.filter(j=>j.kind==='male').map(j=>railKeyWedges(j.at,args)));
     spec=cut(spec,joints.filter(j=>j.kind==='female').map(j=>frameIntegral(o,j,'socket')));
     spec=union(spec,joints.map(j=>frameIntegral(o,j,j.kind==='male'?'male':'tooth')));
     spec=cut(spec,joints.filter(j=>j.kind==='male').map(j=>frameIntegral(o,j,'well')));
@@ -1798,7 +1821,6 @@ const FrameV3 = (() => {
    }
    parts.push({name:partName(o,c,i),type:'frame',spec,cell:c,joints:all,pressFitSpec:o.closedFront?union(joints.filter(j=>j.kind==='male').map(j=>frameIntegral(o,j,'ribs'))):null});
   }
-  for(const [i,j] of o.frameConnectors.filter(j=>j.key).entries())parts.push({name:'Top_Rail_Key_'+String(i+1).padStart(2,'0'),type:'frameKey',spec:railKey(j.at,railKeyArgs(o)),connector:j});
   if(o.faceplateCount)for(const [i,j] of o.frameConnectors.entries())parts.push({name:'Joint_Faceplate_'+o.faceplateStyle+'_'+String(i+1).padStart(2,'0'),type:'faceplate',spec:jointFaceplate(o,j),connector:j,fit:'elastic_interference',nominalGrip_mm:o.faceplateFit});
   parts.push(...rearStandParts(o));
   parts.push(...panelParts(o));
@@ -1956,6 +1978,6 @@ const FrameV3 = (() => {
   if(s.op==='cut')return 'difference(){'+scad(s.base)+'\n'+s.items.map(scad).join('\n')+'}';
   if(s.op==='intersect')return 'intersection(){'+s.items.map(scad).join('\n')+'}';
  }
- return {curvePoints,curveAsPrism,splitBezier,previewOffset,borderlessGrid,borderlessLayout,borderlessValidateLayout,borderlessJointBounds,borderlessReceiverBounds,borderlessParking,borderlessFlexureWindows,borderlessRearFlexures,borderlessTests,borderlessLatchDetails,borderlessDerive,borderlessBody,borderlessRim,borderlessRimDetails,borderlessStandLocal,borderlessReverseFrame,borderlessStandDisplay,borderlessHanger,borderlessJoints,standMountPose,mountTransform,hangerCuts,compactHanger,lightRetainers,lightRetainerDetails,lightRetainer,validatePanelFront,panelSeamSection,panelContinuousSeam,panelSeamCrossCorner,panelRailDetails,panelRailMale,panelRailSocket,blindFrameDetails,blindFrameJoint,railKeyDetails,railKey,railKeyPocket,railKeyWedges,frameJointFit,jointDetails,derive,make,fitTest,panelFitTest,standFitTest,frameJointFitTest,frameRepairFitTest,selectedFitTests,frameFitKinds,frameShelfPoint,rearStandParts,standReceiverCuts,integralJoint,frameIntegral,panelCellJoints,standLatchGeometry,jointFaceplate,frameBody,bedRotation,shift,mesh,evaluate,solidMesh,bounds,printMesh,binarySTL,scad,prismMesh,loftMesh,box,F,J};
+ return {curvePoints,curveAsPrism,splitBezier,previewOffset,borderlessGrid,borderlessLayout,borderlessValidateLayout,borderlessJointBounds,borderlessReceiverBounds,borderlessParking,borderlessFlexureWindows,borderlessRearFlexures,borderlessTests,borderlessLatchDetails,borderlessDerive,borderlessBody,borderlessRim,borderlessRimDetails,borderlessStandLocal,borderlessReverseFrame,borderlessStandDisplay,borderlessHanger,borderlessJoints,standMountPose,mountTransform,hangerCuts,compactHanger,lightRetainers,lightRetainerDetails,lightRetainer,validatePanelFront,panelSeamSection,panelContinuousSeam,panelSeamCrossCorner,panelRailDetails,panelRailMale,panelRailSocket,blindFrameDetails,blindFrameJoint,railLapDetails,railLap,frameJointFit,jointDetails,derive,make,fitTest,panelFitTest,standFitTest,frameJointFitTest,frameRepairFitTest,selectedFitTests,frameFitKinds,frameShelfPoint,rearStandParts,standReceiverCuts,integralJoint,frameIntegral,panelCellJoints,standLatchGeometry,jointFaceplate,frameBody,bedRotation,shift,mesh,evaluate,solidMesh,bounds,printMesh,binarySTL,scad,prismMesh,loftMesh,box,F,J};
 })();
 if(typeof module!=='undefined')module.exports=FrameV3;

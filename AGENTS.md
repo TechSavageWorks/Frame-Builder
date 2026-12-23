@@ -86,9 +86,9 @@ Where this file's project-specific rules differ from the shared standard, this f
 ## Frame joints and seams (3.53.0)
 
 - After changing a frame joint, seam or easel also run `node cad_source/check_frame_joints.cjs` (seconds) and `node cad_source/check_centered_splits.cjs` (about 4 minutes); both run in CI job frame-geometry.
-- The Top-loading top rail is joined by a separate key (railKey), because it is too thin for a tongue. Wedges on the rail ends (railKeyWedges) keep them aligned. Keep the key below the rail's rear surface: the picture slides past it.
-- Lightweight and Top-loading share blindFrameJoint. One outline makes both halves, so the shoulders always match. Keep them nearly square: at 45 degrees they spread the socket walls. Flat stops, not the ramps, set the depth. Design for a 0.4 mm nozzle: walls at least 0.8 mm, slots at least 0.3 mm. The tongue must rise at 45 degrees from the rail (no supports) and never show on the front face.
-- chooseLayout moves frame seams off UV tile seams without changing the section count. derive retries without a move that blocks a mount. UV tiles always stay equal.
+- The Top-loading top rail is joined by railLap: two arms that overlap side by side and click over ridges. The owner wants no separate lock, key or clip parts. It must assemble from the back like the main joint on the same seam, and nothing may stand behind the rail: the picture slides past it. Its outline shows on the front; every other frame joint stays hidden there.
+- Lightweight and Top-loading share blindFrameJoint. Their fits in frameJointFit are final from the owner's prints. One outline makes both halves, so the shoulders always match. Keep them nearly square: at 45 degrees they spread the socket walls. Flat stops, not the ramps, set the depth. Design for a 0.4 mm nozzle: walls at least 0.8 mm, slots at least 0.3 mm. The tongue must rise at 45 degrees from the rail (no supports) and never show on the front face.
+- chooseLayout moves frame seams off UV tile seams without changing the section count, and shortens middle Top-loading sections when equal ones do not fit. derive retries without a move that blocks a mount. UV tiles always stay equal.
 
 ## Cloud agent handoffs
 

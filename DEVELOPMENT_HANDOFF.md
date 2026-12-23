@@ -8,10 +8,13 @@
 - Owner's second Lightweight print (2026-12-22): 0.12 and 0.32 mm of room both snap very well, and 0.32 sits more flush at the top and bottom. 0.32 is now the default for deep rails.
 - Known: with a 180 mm bed at 16x20 in, a rigid stand passes just behind one release tab. It does not touch.
 - Owner's Top-loading print (2026-12-22): the top rail pair was extremely loose and flimsy; the main joint went together fine but its tongue half stood a bit proud (face not stated).
-- Top rail: replaced by a separate key (railKeyDetails, railKey, railKeyPocket; part type frameKey, one per top seam). Its arms bend along the layers, not across them. Not printed yet.
+- Top rail, first replacement: a separate snap-in key. Dropped after two prints (see below); the owner wants no separate lock, key or clip parts.
 - Main joint: cause not proven. Its tongue is 7.7 mm (4.7 on Lightweight) over the same 0.4 mm ramp gap, so a rough underside may hold it up. The ramp is now 0.3 mm lower past the stops. frameStopEase lowers the stops (0 on Lightweight, 0.2 on Top-loading).
-- Owner's third Top-loading print (2026-12-23): stops 0.2 mm lower sit more flush but the joint is a bit loose; the key works, but the rail ends can shift against each other. Measured in the model, that pair had 0.56 mm of front-to-back play against 0.16 mm along the seam and sideways. frameJointFit now lowers the Top-loading catch with its stops (play 0.36 mm), and wedges on one rail end fit notches in the other (railKeyWedges).
-- top-loading-joint-test-4 compares three main pairs: one groove = these defaults, two = frameLatchSlack -0.08, three = -0.08 with 0.10 mm side clearance. Not printed yet.
+- Owner's third Top-loading print (2026-12-23): stops 0.2 mm lower sit more flush but the joint is a bit loose; the rail ends can shift against each other with the key.
+- Owner's fourth Top-loading print (2026-12-23): of three main pairs only the tightest is usable (frameLatchSlack -0.08, stops 0.2 lower, 0.10 mm side clearance): snug and pretty flush. The owner likes pressing its tab in by hand until it clicks. It is now the default in frameJointFit (0.06 mm under the clearance setting); do not loosen it. The key was still unusable.
+- Lightweight keeps its two-groove fit (owner, 2026-12-23) unless a later print shows a problem.
+- Top rail now: railLap. Two arms overlap side by side through the full 4.6 mm and click over ridges, bending along the layers. It must go together from the back, because the main joint on the same seam does. Free fold in the model is under 0.1 degrees, or 0.3 with 0.2 mm of extra looseness; the thin tongue allowed 2.3. Not printed yet: top-rail-joint-test-1 has three fits (railSnug and railSide: 0/.14, .10/.10 default, .20/.07).
+- The arms reach 19.7 mm past the seam on both sides (RAIL_REACH). When equal sections do not fit, chooseLayout shortens the middle ones. In 152 size and bed combinations, 18 still need more sections; on a 256 mm bed these are 11x17 in landscape and 24x36 in.
 - The UV tile joint is settled (owner: "perfect", 2026-12-23) and merged from PR 24 at 8b06b7c.
 - The front depth grew from 3.6 to 4.6 mm to make room; total depth is unchanged for 3 mm panels.
 - Frame seams now sit at least 30 mm from a UV tile seam where the bed allows (18 mm for Borderless).

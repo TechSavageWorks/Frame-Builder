@@ -42,10 +42,13 @@ function check({scope,overlap,input},F,STEP){
  for(const p of parts){try{STEP.topology(F.mesh(p.spec,cache));}catch(e){errors.push(p.name+': '+e.message);}}
  if(overlap){
   const near=(a,b)=>Math.abs(a.cell.col-b.cell.col)<=1&&Math.abs(a.cell.row-b.cell.row)<=1;
+  // Top-loading snaps press lightly when flush, a fit the owner chose from prints.
+  // check_frame_joints.cjs confirms that nothing else in those joints touches.
+  const allowed=o.frameStyle==='solid'?.4:.01;
   const solids=parts.map(p=>F.evaluate(p.spec,cache));
   for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++)if(parts[i].cell&&parts[j].cell&&near(parts[i],parts[j])){
    const v=volume(solids[i].intersect(solids[j]));
-   if(v>.01)errors.push(parts[i].name+' and '+parts[j].name+' overlap by '+v.toFixed(2)+' mm3');
+   if(v>allowed)errors.push(parts[i].name+' and '+parts[j].name+' overlap by '+v.toFixed(2)+' mm3');
   }
  }
  return {parts:parts.length,tiles:scope==='panel'?o.panelLayout.nx+'x'+o.panelLayout.ny:'',errors};

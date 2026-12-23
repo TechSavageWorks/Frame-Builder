@@ -10,33 +10,31 @@ const volume=solid=>{let v=0;for(const p of solid.polygons){const a=p.vertices[0
 // Largest allowed play and smallest allowed bearing area, per joint.
 const LIMITS={
  light:[{play:.2,pull:4,lift:1.2,up:.45}],
- solid:[{play:.2,pull:6,lift:1.2}],
+ // The accepted fit catches 0.08 mm early, so the halves rest just below flush.
+ solid:[{play:.2,pull:6,lift:1.2,rest:-.1}],
  original:[{play:.2,pull:7,lift:7},{play:.2,pull:2,lift:7}],
  borderless:[{play:.2,pull:2.5,lift:7}]};
-// The Top-loading top rail is joined by a separate key.
-function checkKey(parts){
- const [left,right,key]=parts.map(p=>p.spec);A.equal(parts.length,3);
- const move=(s,x,z)=>F.evaluate({op:'transform',base:s,matrix:[1,0,0,x,0,1,0,0,0,0,1,z,0,0,0,1]});
- for(const half of [left,right]){
-  const solid=F.evaluate(half),out=half===right?-1:1,hit=(x,z)=>volume(move(key,x,z).intersect(solid));
-  A(hit(0,0)<.3,'top rail key: too tight');
-  A((hit(out*.22,0)-hit(out*.12,0))/.1>5,'top rail key: too little pull bearing');
-  A(hit(0,.3)>.5,'top rail key: the ridges do not hold it down');
-  A(hit(0,-.02)>1,'top rail key: it does not rest on the pocket floor');
- }
- // The interlocking rail ends must meet freely, then stop any shift at once.
- const fixed=F.evaluate(right),ends=(y,z)=>volume(F.evaluate({op:'transform',base:left,matrix:[1,0,0,0,0,1,0,y,0,0,1,z,0,0,0,1]}).intersect(fixed));
- A(ends(0,0)<1e-3,'top rail ends overlap');
- for(const [y,z] of [[.15,0],[-.15,0],[0,.2],[0,-.2]])A(ends(y,z)>.01,'top rail ends can shift');
- A(F.bounds(F.mesh(key)).max[2]<=F.bounds(F.mesh(left)).max[2]-.15,'top rail key: it stands in the way of the picture');
+// The Top-loading top rail: two arms that overlap side by side. The left section
+// rests 0.1 mm low, on its flat stops, where nothing may overlap.
+function checkRail(o,parts){
+ const [male,socket]=parts,d=o.railLap,rest=-d.stopEase,fixed=F.evaluate(socket.spec);A.equal(parts.length,2);
+ const hit=(x,y,z,fold=0)=>{const c=Math.cos(fold),s=Math.sin(fold);return volume(F.evaluate({op:'transform',base:male.spec,matrix:[c,0,s,x,0,1,0,y,-s,0,c,z,0,0,0,1]}).intersect(fixed));},at='top rail, bezel '+o.b+': ';
+ A(hit(0,0,rest)<1e-3,at+'the sections overlap');
+ A(hit(-.12,0,rest)>.05,at+'pulls apart too far');
+ A((hit(-.22,0,rest)-hit(-.12,0,rest))/.1>5,at+'too little pull bearing');
+ for(const y of [.15,-.15])A(hit(0,y,rest)>.05,at+'shifts sideways');
+ A(hit(0,0,rest+.1)>.05,at+'the ridges do not hold it down');
+ A(hit(0,0,rest-.03)>.1,at+'no flat stops');
+ for(const degrees of [.4,-.4])A(hit(0,0,rest,degrees*Math.PI/180)>.05,at+'folds too far');
+ for(const p of parts){const b=F.bounds(F.mesh(p.spec));A(b.min[2]>-1e-6&&b.max[2]<=o.front+1e-6,at+'it stands in the way of the picture');}
 }
 for(const [frameStyle,limits] of Object.entries(LIMITS)){
  const parts=F.frameJointFitTest({frameStyle,w:406.4,h:508,t:3,standType:'none'}).parts;
- if(frameStyle==='solid')checkKey(parts.splice(2));
+ if(frameStyle==='solid')parts.splice(2);
  A.equal(parts.length,limits.length*2);
  limits.forEach((limit,k)=>{
   const [male,socket]=parts.slice(2*k,2*k+2),fixed=F.evaluate(socket.spec);
-  const hit=(x,z)=>volume(F.evaluate({op:'transform',base:male.spec,matrix:[1,0,0,x,0,1,0,0,0,0,1,z,0,0,0,1]}).intersect(fixed));
+  const hit=(x,z)=>volume(F.evaluate({op:'transform',base:male.spec,matrix:[1,0,0,x,0,1,0,0,0,0,1,z+(limit.rest||0),0,0,0,1]}).intersect(fixed));
   // Growth of the overlap per mm of travel is the contact area, once touching.
   const area=(x,z,dx,dz)=>(hit(x+dx,z+dz)-hit(x,z))/.02;
   A(hit(0,0)<1e-3,male.name+' overlaps its socket when closed');
@@ -68,10 +66,13 @@ for(const frameStyle of ['light','solid'])for(const b of [12,14,18])for(const kc
  }
 }
 for(const b of [10,12,14,18,32])for(const kc of [.08,.16,.32]){
- const o=F.derive({frameStyle:'solid',w:406.4,h:508,t:3,standType:'none',b,ov:b===10?1:2,kc}),d=o.railKey;
- A(o.frameKeyCount>0);A(Math.min(d.arm,d.sideWall,d.floor,2*d.neck)>=.8,'top rail key: a wall is too thin');
- // The pocket must leave plastic between the seam and the end of every section.
- A(o.layout.cells.every(c=>c.w>=2*(d.length+d.tipGap)),'top rail key: a section is too short');
+ const {params:o,parts}=F.frameJointFitTest({frameStyle:'solid',w:406.4,h:508,t:3,standType:'none',b,ov:b===10?1:2,kc}),d=o.railLap;
+ checkRail(o,parts.slice(2));
+ // The thinnest walls: an arm at its root and behind a groove, and the ledge above the snap.
+ A(Math.min(d.root,d.head-d.ridge-d.ridgeRoom,d.H-d.ridgeZ-d.ridge-d.ridgeFlat-d.catchRise-.5,d.ridgeZ)>=.8,'top rail: a wall is too thin');
+ // Bending an arm over its ridge must not strain the plastic past about 2 percent.
+ const reach=(d.ridgeStart+d.ridgeEnd)/2-.8;
+ A(1.5*d.root*(d.ridge-d.side)/reach**2<.02,'top rail: an arm bends too sharply');
 }
 console.log('PASS: every joint wall and slot suits a 0.4 mm nozzle');
 console.log('PASS: frame joints hold and every frame seam clears the tile seams');
