@@ -70,6 +70,7 @@ for(const t of [3,6]){
 }
 // Top rail joint and front cover: volumes of the owner's accepted test pieces, and
 // how they seat. The prongs are drawn spread, so check them pressed together too.
+// Only the Original cover differs: its lip is 0.5 mm, between the 0.45 and 0.6 mm drawn there.
 const move=(spec,x,y,z)=>F.evaluate({op:'transform',base:spec,matrix:[1,0,0,x,0,1,0,y,0,0,1,z,0,0,0,1]});
 for(const [frameStyle,accepted,force] of [['solid',[1812.35,1698.14,1724.52],20],['original',[950.06,877.72,1619.55],8]]){
  const {params:o,parts}=F.frameJointFitTest({frameStyle,frontCover:'on',w:279.4,h:355.6,t:3,standType:'none'}),[male,socket,cover]=parts.filter(p=>p.testGroup==='Frame_Top_Joint');
