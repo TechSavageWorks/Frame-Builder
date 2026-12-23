@@ -23,9 +23,13 @@
 - 3MF plates (owner, 2026-12-23: "when parts can fit on one plate, they should"): pack first keeps the saved brim's room, then tries again without the automatic brim and uses that only when it saves a plate, writing brim_type no_brim for each part. UV tiles share a plate with the frame only when everything fits on one, since they are often another color. Borderless 8 x 10 halves do not nest on a 256 mm bed. Not yet opened in Bambu Studio.
 - Known and unchanged: Lightweight has two top clips at any size. Not physically tested.
 
-## In progress: 3.52.1 loose corners and saved settings (not released)
+## Current verified state: 3.52.1 tile joint, loose corners and saved settings (released 2026-12-23)
 
-- Scope approved by the owner on 2026-12-22: fix the loose corner on larger UV bases, keep model settings between launches, and add an automatic loose-piece check. The test prints are accepted; merging and publishing wait for the owner's go-ahead.
+- Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.52.1. Tag v3.52.1 points at 70908f39a554a0d5676804ae33ca971d87c7f3d1 (PR 24). It is stable and latest.
+  - Release run 51211987800: started 00:48 UTC, published 01:03:36 and verified 01:07:30. About 11 minutes waited for exact-source CI 51211964214.
+  - Signing, hosted installer and rollback, and the real 3.52.0-to-3.52.1 UI update passed. Digests and step results are in validation/RELEASE_VERIFICATION_3.52.1.json.
+
+- Scope approved by the owner on 2026-12-22: fix the loose corner on larger UV bases, keep model settings between launches, and add an automatic loose-piece check. The owner accepted the test prints and approved the release on 2026-12-23.
 - Cause of the loose corner: at each inner corner two full-length edge posts crossed at right angles in the same space, and their sockets cut a 24 mm block out of the tile. Present since the first commit. Confirmed in 3.52.0 at 11 x 14, 12 x 16 and 16 x 20 in; the 11 x 14 in STEP set also failed to export.
 - First fix (264f836) shortened the inner posts. The owner printed a corner test on 2026-12-22: the fit was a bit loose, one post lifted off the bed and warped, and the owner judged the joint not sturdy enough for larger panels.
 - Current joint: wedge tabs 24 mm long and 26 mm wide at the root along every seam, 0.12 mm default clearance per side and 0.05 mm at the ends, with beveled sides captured above and below. The perimeter hooked arms are now 6 mm wide and 40 mm long by default (were 3.2 and 56). The captured center tongue is unchanged.
@@ -41,9 +45,9 @@
 - The final hooks were printed only as a small sample; no complete large base has been printed with them. Known and unchanged: check_centered_splits.cjs fails (hanger inset 14, expects 22; cause not established), and CI does not run the other cad_source checks.
 - release-validation.json previousVersion is 3.52.0, so the release's UI update test drives the 3.52 notice for the first time.
 
-## Current verified state: 3.52.0 modern UI and signed releases (released 2026-12-18)
+## Previous release: 3.52.0 modern UI and signed releases (released 2026-12-18)
 
-- Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.52.0. Tag v3.52.0 points at fe2f4a1bf36b2fe80cc9c91192933079c05bf1cd. It is stable and latest.
+- Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.52.0. Tag v3.52.0 points at fe2f4a1bf36b2fe80cc9c91192933079c05bf1cd.
   - Release run 50391451099: dispatched on main at 21:24 UTC, published 21:32:51 and verified 21:37. About 4.7 minutes of the run waited for the exact-source CI re-run.
   - Exact-source CI: 50390259362, attempt 2.
 - Signed Valid by CN=James Paull: app/update-install.ps1, the packaged Frame Builder.exe, resources/elevate.exe and Frame_Builder_3.52.0_Windows_x64.exe. The job refused nothing.

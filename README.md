@@ -285,7 +285,7 @@ Releases are signed in the release workflow; see [code signing](docs/CODE_SIGNIN
 - `browser/Canvas_Frame_v3_51_6_Builder_and_3D_Viewer.html`: standalone browser baseline, not the current desktop updater.
 - `assets/` holds branding; `scripts/` holds build and test tooling; `validation/` holds evidence. See the [release notes](docs/releases/RELEASE_NOTES.md).
 
-[Release 3.52.0 verification](https://github.com/TechSavageWorks/Frame-Builder/actions/runs/50391451099) covers the signed build, the actual 3.51.19 to 3.52.0 update, Windows installation/rollback, saved preferences and shortcut continuity. Exact source, hashes and remaining limits are in [validation/RELEASE_VERIFICATION_3.52.0.json](validation/RELEASE_VERIFICATION_3.52.0.json) and the handoff. No new physical print/fit/load testing is claimed.
+[Release 3.52.1 verification](https://github.com/TechSavageWorks/Frame-Builder/actions/runs/51211987800) covers the signed build, the actual 3.52.0 to 3.52.1 update, Windows installation/rollback, saved preferences and shortcut continuity. Exact source, hashes and remaining limits are in [validation/RELEASE_VERIFICATION_3.52.1.json](validation/RELEASE_VERIFICATION_3.52.1.json) and the handoff. The UV tile joint was fitted through test prints; no load testing or complete large base print is claimed.
 
 The desktop preserves the accepted Canvas Frame Builder 3.51.6 geometry. Fusion Builder is separate; rejected later Borderless fold-flat prototypes are excluded.
 </details>
