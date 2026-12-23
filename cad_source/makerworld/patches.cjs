@@ -27,6 +27,11 @@ const HELPERS=`
   }
   return list.sort((a,b)=>a[2]-b[2]);
  }
+ function scadCheapest(moves){
+  const cost=m=>m.short*1000+Math.abs(m.shift);let best=moves[0];
+  for(const m of moves)if(cost(m)<cost(best))best=m;
+  return best;
+ }
  // Whether any section of a borderless grid is large enough for the easel.
  function scadEaselFits(o,nx,ny){
   const W=o.ow/nx+18.01,H=o.oh/ny+18.01,a=o.standRearReach+o.hangerThickness+o.hookExtension,b=o.standMountHeight+40.8;
@@ -123,6 +128,10 @@ const PATCHES={
    '$1for(const [nx,ny,parts] of scadGrids(o,o.ow,o.oh,12,true)){\n   if(candidates.length&&parts>candidates[0].cells.length)break;'],
   [/(function choosePanelLayout\(o\)\{[\s\S]*?)for\(let nx=1;nx<=16;nx\+\+\)for\(let ny=1;ny<=16;ny\+\+\)\{/,
    '$1for(const [nx,ny,parts] of scadGrids(o,o.w,o.h,16,false)){\n   if(candidates.length&&parts>candidates[0].cells.length)break;'],
+  // The cheapest move in each direction is usually free, so the 121 pairs of moves
+  // are only listed and sorted when it is not.
+  [/   const moves=(seamShifts\(nx,o\.ow,tiles\.x\))\.flatMap\(x=>(seamShifts\(ny,o\.oh,tiles\.y\))\.map\(y=>\[x,y\]\)\)\.sort\(\(a,b\)=>cost\(a\)-cost\(b\)\);\n   const \[x,y\]=moves\.find\((.*)\)\|\|(\[\{shift:0\},\{shift:0\}\]);/,
+   '   const movesX=$1,movesY=$2,usable=$3,easy=[scadCheapest(movesX),scadCheapest(movesY)];\n   const [x,y]=usable(easy)?easy:movesX.flatMap(x=>movesY.map(y=>[x,y])).sort((a,b)=>cost(a)-cost(b)).find(usable)||$4;'],
   // Borderless grids lose at most their open middle, so the ring count is a lower
   // bound. Look at every grid only when none of the smallest ones is usable.
   [/function borderlessLayout\(o\)\{\n([\s\S]*?)for\(let nx=1;nx<=16;nx\+\+\)for\(let ny=1;ny<=16;ny\+\+\)\{/,
