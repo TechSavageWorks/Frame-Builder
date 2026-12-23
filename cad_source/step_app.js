@@ -4,16 +4,19 @@
  */
 const stepTopologyCache=new WeakMap();
 const stepPause=()=>new Promise(resolve=>setTimeout(resolve,0));
-async function preparedSTEP(raw){
+async function preparedSTEP(raw,action='Preparing STEP'){
  const result=[];
  for(let i=0;i<raw.length;i++){
-  const p=raw[i];exportMessage('Preparing STEP '+(i+1)+' / '+raw.length+': '+friendly(p.name));await stepPause();
+  const p=raw[i];exportMessage(action+' '+(i+1)+' / '+raw.length+': '+friendly(p.name));await stepPause();
   let topology=stepTopologyCache.get(p);
   if(!topology){try{topology=FrameSTEP.topology(p.mesh);}catch(e){throw Error(friendly(p.name)+': '+e.message);}stepTopologyCache.set(p,topology);}
   result.push({...p,topology});
  }
  return result;
 }
+// STL and 3MF files carry no solid check of their own, so an open or split part
+// would only show up in the slicer. Refuse it here, as the STEP export does.
+async function requireClosedParts(raw){await preparedSTEP(raw.filter(p=>!p.bundledIn),'Checking part');}
 function stepAssembly(parts,kind,o){
  const frame=parts.filter(p=>['frame','frameKey','faceplate'].includes(p.type)).map(p=>p.displaySpec?{...p,mesh:p.displayMesh||FrameV3.mesh(p.displaySpec),topology:FrameSTEP.topology(p.displayMesh||FrameV3.mesh(p.displaySpec))}:p),base=parts.filter(p=>p.type==='panel'||p.type==='panelKey');
  if(kind==='frame')return FrameSTEP.write(frame,'Frame_Assembly');

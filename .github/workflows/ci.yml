@@ -51,6 +51,18 @@ jobs:
           node-version: '22'
       - name: Check every preset size for loose or overlapping pieces
         run: node cad_source/check_loose_pieces.cjs
+  frame-geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check frame joints and seam positions
+        run: node cad_source/check_frame_joints.cjs
+      - name: Check centered Borderless divisions
+        run: node cad_source/check_centered_splits.cjs
   windows-portable:
     needs: source-checks
     # GitHub-hosted Windows only: Frame Builder's Windows jobs run Electron or the

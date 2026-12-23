@@ -110,6 +110,7 @@ async function arrangedFiles(snapshot,prefix='Print_Plates/'){
 async function downloadArranged(snapshot,scope='all'){
  const s={...snapshot,raw:plateRaw(snapshot.raw,scope),scope};
  if(scope==='panel'&&!s.raw.length)throw Error('Generate a printable UV base first.');
+ await requireClosedParts(s.raw);
  const plan=await getPlatePlan(s,exportMessage),choice=BambuTemplate.resolvePackaging(s.platePackaging||'portable',s.bambuTemplate,plan.bed),base=nameBase(s.model.params)+(snapshot.downloadSuffix||'')+(scope==='all'?'':scope==='frame'?'_Frame_and_Stand':'_UV_Base');
  if(plan.plates.length===1){save(zip(choice.packaging==='project'?FramePlates.projectFiles(plan,s.bambuTemplate):FramePlates.packageFiles(plan,plan.plates[0])),base+'_All_Parts_One_Plate.3mf','model/3mf');}
  else if(choice.packaging==='project'){
@@ -172,7 +173,7 @@ $('downloadPlatePanel').onclick=()=>doExport(s=>downloadArranged(s,'panel'));
 $('downloadCurrentPlate').onclick=()=>{
  if(!platePlan||plateWorking)return;
  const plan=platePlan,plate=plan.plates[Number($('plateSelect').value)||0];
- doExport(s=>{save(zip(FramePlates.packageFiles(plan,plate)),nameBase(s.model.params)+'_'+FramePlates.plateFile(plate).split('/').pop(),'model/3mf');});
+ doExport(async s=>{const names=new Set(plate.entries.map(e=>e.name));await requireClosedParts(s.raw.filter(p=>names.has(p.name)));save(zip(FramePlates.packageFiles(plan,plate)),nameBase(s.model.params)+'_'+FramePlates.plateFile(plate).split('/').pop(),'model/3mf');});
 };
 window.CanvasFramePrintPlates=Object.freeze({
  prepare:async(scope='all')=>{if(!MODEL||canvas.dataset.previewStatus!=='ready')throw Error('The current model is not ready.');return FramePlates.manifest(await getPlatePlan(plateSnapshot(scope)));},

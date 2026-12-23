@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),A=require('node:assert/strict'),crypto=require('node:crypto');
 const F=require('./export_stl.cjs').load(),STEP=require('./step_export.js');
 const old=process.argv[2]?require(path.resolve(process.argv[2],'export_stl.cjs')).load():null;
-const root=path.resolve(__dirname,'..'),hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const REPORT=path.join(require('node:os').tmpdir(),'Centered_Split_Checks.json'),hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const report={version:'3.51.0',baseline:'3.50.4',physicalPrintTested:false,planning:[],detailed:[],legacy:[],negativeTests:[],errors:[]};
 function volume(s){let v=0;for(const p of s.polygons){const a=p.vertices[0].arr();for(let i=1;i<p.vertices.length-1;i++){const b=p.vertices[i].arr(),c=p.vertices[i+1].arr();v+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;}}return Math.abs(v);}
 function bbox(s){const v=s.polygons.flatMap(p=>p.vertices.map(v=>v.arr()));return {min:[0,1,2].map(a=>Math.min(...v.map(p=>p[a]))),max:[0,1,2].map(a=>Math.max(...v.map(p=>p[a])))};}
@@ -20,11 +20,14 @@ function planning(){
  for(const [w,h] of sizes)for(const bed of [180,220,256,300])for(const standType of ['none','breakaway']){
   const input={frameStyle:'borderless',w,h,bedX:bed,bedY:bed,standType,printedPanel:true};let o;
   try{o=F.derive(input);}catch(e){
-   A(/easel cannot fit|maximum of 64|No safe frame division|No supported|Panel cannot be divided/.test(e.message),e.message);
+   A(/too small or too narrow|easel cannot fit|maximum of 64|No safe frame division|No supported|Panel cannot be divided/.test(e.message),e.message);
    report.planning.push({w,h,bed,standType,status:'safely_rejected',reason:e.message});continue;
   }
   A.equal(o.ow/2,o.frameCenter.x);A.equal(o.oh/2,o.frameCenter.y);A.equal(o.hangerLocations[0].at[0],o.ow/2);A.equal(o.hangerLocations[1].at[1],o.oh/2);
-  A.equal(o.hangerLocations[0].entryInset_mm,22);A.equal(o.hangerLocations[1].entryInset_mm,22);A.equal(o.t,3);
+  // Short frames move both openings toward the edge so the easel still fits.
+  const inset=Math.min(22,Math.max(14,Math.max(o.ow,o.oh)/2-o.crossWidth/2-o.parkY-42.3));
+  for(const hanger of o.hangerLocations)A(Math.abs(hanger.entryInset_mm-inset)<1e-5);
+  A.equal(o.t,3);
   for(const c of o.layout.cells)A(F.bedRotation(c.dx,c.dy,o)!==null);
   report.planning.push({w,h,bed,standType,status:'passed',frameSections:o.count,panelTiles:o.panelCount,matchedJoints:pairs(o),center:o.frameCenter,parking:o.standParking?.rotationDegrees??(o.includeStand?'established':null)});
  }
@@ -79,7 +82,7 @@ function detailed(){
   const footprint=boxes.reduce((a,b)=>({min:a.min.map((n,i)=>Math.min(n,b.min[i])),max:a.max.map((n,i)=>Math.max(n,b.max[i]))}),{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]});
   A(Math.abs(footprint.min[0])<1e-5&&Math.abs(footprint.min[1])<1e-5);A(Math.abs(footprint.max[0]-o.ow)<1e-5&&Math.abs(footprint.max[1]-o.oh)<1e-5);
   report.detailed.push({input,frameSections:o.count,panelTiles:o.panelCount,matchedJointPairs:pairs(o),parts,intersectingBoundsPairsChecked:testedPairs,maxFrameOverlap_mm3:maxOverlap,crossbars,assembledFrameBounds:footprint,printGeometrySameAs3504:unchanged});
-  fs.writeFileSync(path.join(root,'Validation/Centered_Split_Checks.json'),JSON.stringify(report,null,2));
+  fs.writeFileSync(REPORT,JSON.stringify(report,null,2));
  }
 }
 function negative(){
@@ -95,4 +98,4 @@ try{
  report.summary={planned:report.planning.length,accepted:report.planning.filter(c=>c.status==='passed').length,safelyRejected:report.planning.filter(c=>c.status==='safely_rejected').length,detailedConfigurations:report.detailed.length,closedPrintableParts:report.detailed.reduce((s,c)=>s+c.parts.length,0),legacyCombinationsUnchanged:report.legacy.length};
  console.log('PASS',JSON.stringify(report.summary));
 }catch(e){report.errors.push(e.stack);console.error(e.stack);process.exitCode=1;}
-finally{fs.writeFileSync(path.join(root,'Validation/Centered_Split_Checks.json'),JSON.stringify(report,null,2));}
+finally{fs.writeFileSync(REPORT,JSON.stringify(report,null,2));}

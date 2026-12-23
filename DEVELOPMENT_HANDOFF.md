@@ -1,5 +1,27 @@
 # Frame Builder development handoff
 
+## In progress: 3.53.0 frame joints, seams and easel (not released)
+
+- Owner approved on 2026-12-22: fix the Lightweight and Top-loading joints, the Top-loading top rail, frame seams that sit on UV tile seams, and the broken Borderless easel; then update the app and exported files. Stacked on the 3.52.1 branch. Publishing waits for a test print.
+- Measured on the generated joints at 0.16 mm clearance. Pull-apart play: 0.16 mm (was 0.30). Fold before the joint resists: Lightweight 1.3 degrees (was 4.1), Top-loading 0.9 (was 2.7). Snap catch: 0.50 mm (was 0.29).
+- Owner's first Lightweight print (2026-12-22): snap feel is right. The tongue half sat about 0.25 mm proud, the socket walls bulged beside the seam, and there was nothing to release the catch with. Changes: flat stops under the cheeks (the 45-degree ramps never touch), nearly square shoulders (45 degrees wedged the walls apart; likely cause, not yet confirmed by print), a 0.80 mm release tab behind deep rails, and no wall under 0.8 mm. frameLatchSlack (not in the interface) sets the room above the barb.
+- Owner's second Lightweight print (2026-12-22): 0.12 and 0.32 mm of room both snap very well, and 0.32 sits more flush at the top and bottom. 0.32 is now the default for deep rails.
+- Known: with a 180 mm bed at 16x20 in, a rigid stand passes just behind one release tab. It does not touch.
+- Owner's Top-loading print (2026-12-22): the top rail pair was extremely loose and flimsy; the main joint went together fine but its tongue half stood a bit proud (face not stated).
+- Top rail, first replacement: a separate snap-in key. Dropped after two prints (see below); the owner wants no separate lock, key or clip parts.
+- Main joint: cause not proven. Its tongue is 7.7 mm (4.7 on Lightweight) over the same 0.4 mm ramp gap, so a rough underside may hold it up. The ramp is now 0.3 mm lower past the stops. frameStopEase lowers the stops (0 on Lightweight, 0.2 on Top-loading).
+- Owner's third Top-loading print (2026-12-23): stops 0.2 mm lower sit more flush but the joint is a bit loose; the rail ends can shift against each other with the key.
+- Owner's fourth Top-loading print (2026-12-23): of three main pairs only the tightest is usable (frameLatchSlack -0.08, stops 0.2 lower, 0.10 mm side clearance): snug and pretty flush. The owner likes pressing its tab in by hand until it clicks. It is now the default in frameJointFit (0.06 mm under the clearance setting); do not loosen it. The key was still unusable.
+- Lightweight keeps its two-groove fit (owner, 2026-12-23) unless a later print shows a problem.
+- Top rail, third design: two arms side by side through the full 4.6 mm. None of its three fits even started to connect (owner, 2026-12-23: too complicated, details too fine for a 0.4 mm nozzle). Likely cause: long matching outlines from the first layer up, 0.06 to 0.10 mm of room and none at the middle seam. In a section check, 0.1 mm of first-layer spread per side already blocks entry. Do not retry new shapes in a 4.6 mm rail.
+- Top rail now: the Lightweight joint, unchanged (TOP_RAIL: 8 mm joint in a 9 mm rail). derive uses the deep front only when the top rail is split; d is then 14.4 mm at t=3. The main joint keeps its printed 11 mm shape and sits at the rear of the deeper rail (frameIntegral lift), so its tab still stands out 0.8 mm. Toolpaths match the accepted print. top-rail-joint-test-2 (one groove = default, two = main-joint clearances) is waiting on the owner's print.
+- The UV tile joint is settled (owner: "perfect", 2026-12-23) and merged from PR 24 at 8b06b7c.
+- With a one-piece top rail the front depth is 4.6 mm (was 3.6); total depth is unchanged for 3 mm panels.
+- Frame seams now sit at least 30 mm from a UV tile seam where the bed allows (18 mm for Borderless).
+- borderlessEaselWeb inverted when the easel's reach was long for its fixed height. The pocket now stops early and the rest stays solid.
+- check_centered_splits was out of date, not the geometry: short frames deliberately use a hanger inset of 14 to 22 mm.
+- Known and unchanged: Lightweight has two top clips at any size. Not physically tested.
+
 ## In progress: 3.52.1 loose corners and saved settings (not released)
 
 - Scope approved by the owner on 2026-12-22: fix the loose corner on larger UV bases, keep model settings between launches, and add an automatic loose-piece check. The test prints are accepted; merging and publishing wait for the owner's go-ahead.

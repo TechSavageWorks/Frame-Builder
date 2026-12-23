@@ -1,5 +1,5 @@
-/* Every printable part must be one closed solid, and joined UV tiles must not
- * occupy the same space (checked on representative layouts, since it is slow).
+/* Every printable part must be one closed solid, and joined parts must not
+ * occupy the same space (UV tiles: representative layouts, since it is slow).
  * Covers every preset panel size in both directions,
  * every frame style, and small beds with many tiles and the longest posts.
  * Run: node check_loose_pieces.cjs */
@@ -17,11 +17,14 @@ function cases(){
  for(const [w,h] of presets){
   // The tile solids do not depend on the frame style, so check them once.
   for(const [a,b] of [[w,h],[h,w]])list.push({scope:'panel',overlap:a===279.4,input:{frameStyle:'light',w:a,h:b}});
-  for(const frameStyle of STYLES)list.push({scope:'frame',input:{frameStyle,w,h}});
+  for(const frameStyle of STYLES)list.push({scope:'frame',overlap:true,input:{frameStyle,w,h}});
  }
  for(const [w,h,bed,panelPostLength] of [[279.4,355.6,180,56],[355.6,355.6,180,56],[300,300,180,72],[279.4,355.6,256,36],[279.4,355.6,256,72]])
   list.push({scope:'panel',overlap:panelPostLength===72,input:{frameStyle:'original',w,h,bedX:bed,bedY:bed,panelPostLength}});
  for(const extra of [{t:6},{panelJoint:.35,panelGrip:.12,panelCenterClearance:.2}])list.push({scope:'panel',input:{frameStyle:'light',w:279.4,h:355.6,...extra}});
+ // The easel used to collapse on tall frames and steep stand angles.
+ for(const extra of [{w:508,h:762},{w:609.6,h:914.4},{w:457.2,h:609.6,borderlessStandAngle:15}])list.push({scope:'frame',overlap:true,input:{frameStyle:'borderless',...extra}});
+ for(const frameStyle of STYLES)list.push({scope:'frame',overlap:true,input:{frameStyle,w:279.4,h:355.6,bedX:180,bedY:180}});
  return list;
 }
 function volume(solid){
@@ -33,16 +36,19 @@ function volume(solid){
  return Math.abs(v);
 }
 function check({scope,overlap,input},F,STEP){
- const errors=[],model=F.make({printedPanel:scope==='panel',t:3,standType:input.frameStyle==='borderless'?'breakaway':'rigid',...input}),o=model.params,cache=new WeakMap();
+ const errors=[],model=F.make({printedPanel:true,t:3,standType:input.frameStyle==='borderless'?'breakaway':'rigid',...input}),o=model.params,cache=new WeakMap();
  if(scope==='panel'&&!o.panelCount)errors.push('no UV tiles: '+o.panelLayout.error);
  const parts=model.parts.filter(p=>(p.type==='panel')===(scope==='panel'));
  for(const p of parts){try{STEP.topology(F.mesh(p.spec,cache));}catch(e){errors.push(p.name+': '+e.message);}}
  if(overlap){
   const near=(a,b)=>Math.abs(a.cell.col-b.cell.col)<=1&&Math.abs(a.cell.row-b.cell.row)<=1;
+  // Top-loading snaps press lightly when flush, a fit the owner chose from prints.
+  // check_frame_joints.cjs confirms that nothing else in those joints touches.
+  const allowed=o.frameStyle==='solid'?.4:.01;
   const solids=parts.map(p=>F.evaluate(p.spec,cache));
-  for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++)if(near(parts[i],parts[j])){
+  for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++)if(parts[i].cell&&parts[j].cell&&near(parts[i],parts[j])){
    const v=volume(solids[i].intersect(solids[j]));
-   if(v>.01)errors.push(parts[i].name+' and '+parts[j].name+' overlap by '+v.toFixed(2)+' mm3');
+   if(v>allowed)errors.push(parts[i].name+' and '+parts[j].name+' overlap by '+v.toFixed(2)+' mm3');
   }
  }
  return {parts:parts.length,tiles:scope==='panel'?o.panelLayout.nx+'x'+o.panelLayout.ny:'',errors};
