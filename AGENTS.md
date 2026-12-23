@@ -8,7 +8,7 @@ Reduce runner wait, reuse only matching verified results, cache pinned dependenc
 
 1. Read DEVELOPMENT_HANDOFF.md before changing source, distribution, build scripts, or releases.
 2. Canonical repository is https://github.com/TechSavage1989/Frame-Builder. It is public. Public source and compiled releases are owner-approved. Do not change visibility or choose a license without a separate request.
-3. Latest validated desktop release is Frame Builder 3.52.1, tag v3.52.1, application source 70908f39a554a0d5676804ae33ca971d87c7f3d1 (release run 51211987800, signed). Last accepted CAD baseline is Canvas Frame Builder 3.51.6. Start from maintained source and read the handoff, not an older ZIP.
+3. Latest validated desktop release is Frame Builder 3.53.0, tag v3.53.0, application source 7845baa13245202455e8e219088345bd31117de6 (release run 51251751729, signed). Last accepted CAD baseline is Canvas Frame Builder 3.51.6. Start from maintained source and read the handoff, not an older ZIP.
 4. Preserve all four frame styles, reinforced UV-panel joints, optional Front Snap frame springs, centered braces and mounts, accepted stand designs, bed exclusions, preview, saved preferences, and STL/STEP/3MF exports.
 5. Stable installed name is Frame Builder.exe; retain the actual existing filename when customized. Keep settings, logs, cache, downloads, staging records and one rollback backup in the legacy per-user Canvas Frame Builder storage. Target-volume staging is transient.
 6. Check automatically but never download, install or restart without user action. Guard active operations. Offline and failed checks must remain unknown, never up to date.
@@ -83,7 +83,7 @@ Where this file's project-specific rules differ from the shared standard, this f
 - UV tiles join with wedge tabs (PANEL_TAB, panelTabCenters and panelTab in frame_geometry.js) plus hooked arms on the outside perimeter only. Where tiles meet at an inner corner, slots from crossing seams must stay clear of each other. Do not restore the narrow inner posts: the owner's test print found them loose and one lifted off the bed. The tab and hook sizes are final from the owner's prints (2026-12-23); do not change them without a new print.
 - Model settings are stored as frame-builder.model-settings.v1, only after a valid preview. Unusable saved settings must fall back to the defaults: the updater's health check needs a ready preview, so a bad value would roll back an update. scripts/settings-integration.cjs covers this.
 
-## Frame joints and seams (3.53.0)
+## Frame joints and seams (3.53.0, released 2026-12-23)
 
 - After changing a frame joint, seam or easel also run `node cad_source/check_frame_joints.cjs` (about 2 minutes) and `node cad_source/check_centered_splits.cjs` (about 4 minutes); both run in CI job frame-geometry.
 - A split Top-loading top rail (4.6 mm) uses TOP_JOINT: the Original snap joint shape with thicker, spread prongs. Its fit, the slim cover post and the 0.2 mm set-back of the outer walls are the owner's choice. Nothing may stand behind that rail: the picture slides past it. This joint slides along the rail while the others drop in, so such a frame always has at least two rows. The owner wants no separate lock, key or clip parts and no small, intricate features. Compare sliced toolpaths before a test print.

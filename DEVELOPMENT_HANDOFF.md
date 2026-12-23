@@ -1,8 +1,12 @@
 # Frame Builder development handoff
 
-## In progress: 3.53.0 frame joints, seams and easel (not released)
+## Current verified state: 3.53.0 frame joints, front cover, seams and easel (released 2026-12-23)
 
-- Owner approved on 2026-12-22: fix the Lightweight and Top-loading joints, the Top-loading top rail, frame seams that sit on UV tile seams, and the broken Borderless easel; then update the app and exported files. Stacked on the 3.52.1 branch. Publishing waits for a test print.
+- Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.53.0. Tag v3.53.0 points at 7845baa13245202455e8e219088345bd31117de6 (PR 25). It is stable and latest.
+  - Release run 51251751729: started 04:58 UTC, published 05:13:30 and verified 05:18:48. About 12 minutes waited for exact-source CI 51251739192.
+  - Signing, hosted installer and rollback, and the real 3.52.1-to-3.53.0 UI update passed. Digests and step results are in validation/RELEASE_VERIFICATION_3.53.0.json.
+
+- Owner approved on 2026-12-22: fix the Lightweight and Top-loading joints, the Top-loading top rail, frame seams that sit on UV tile seams, and the broken Borderless easel; then update the app and exported files. The owner approved the release on 2026-12-23.
 - Measured on the generated joints at 0.16 mm clearance. Pull-apart play: 0.16 mm (was 0.30). Fold before the joint resists: Lightweight 1.3 degrees (was 4.1), Top-loading 0.9 (was 2.7). Snap catch: 0.50 mm (was 0.29).
 - Owner's first Lightweight print (2026-12-22): snap feel is right. The tongue half sat about 0.25 mm proud, the socket walls bulged beside the seam, and there was nothing to release the catch with. Changes: flat stops under the cheeks (the 45-degree ramps never touch), nearly square shoulders (45 degrees wedged the walls apart; likely cause, not yet confirmed by print), a 0.80 mm release tab behind deep rails, and no wall under 0.8 mm. frameLatchSlack (not in the interface) sets the room above the barb.
 - Owner's second Lightweight print (2026-12-22): 0.12 and 0.32 mm of room both snap very well, and 0.32 sits more flush at the top and bottom. 0.32 is now the default for deep rails.
@@ -29,9 +33,9 @@
 - 3MF plates (owner, 2026-12-23: "when parts can fit on one plate, they should"): pack first keeps the saved brim's room, then tries again without the automatic brim and uses that only when it saves a plate, writing brim_type no_brim for each part. UV tiles share a plate with the frame only when everything fits on one, since they are often another color. Borderless 8 x 10 halves do not nest on a 256 mm bed. Not yet opened in Bambu Studio.
 - Known and unchanged: Lightweight has two top clips at any size. Not physically tested.
 
-## Current verified state: 3.52.1 tile joint, loose corners and saved settings (released 2026-12-23)
+## Previous release: 3.52.1 tile joint, loose corners and saved settings (released 2026-12-23)
 
-- Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.52.1. Tag v3.52.1 points at 70908f39a554a0d5676804ae33ca971d87c7f3d1 (PR 24). It is stable and latest.
+- Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.52.1. Tag v3.52.1 points at 70908f39a554a0d5676804ae33ca971d87c7f3d1 (PR 24).
   - Release run 51211987800: started 00:48 UTC, published 01:03:36 and verified 01:07:30. About 11 minutes waited for exact-source CI 51211964214.
   - Signing, hosted installer and rollback, and the real 3.52.0-to-3.52.1 UI update passed. Digests and step results are in validation/RELEASE_VERIFICATION_3.52.1.json.
 
