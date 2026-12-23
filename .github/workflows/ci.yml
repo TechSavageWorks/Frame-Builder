@@ -40,6 +40,17 @@ jobs:
         run: node cad_source/makerworld/build.cjs --check
       - name: Random settings give the same parts as the app
         run: node cad_source/makerworld/check.cjs --seconds 30
+  printable-parts:
+    # Runs beside the Windows job, so it adds no waiting time.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check every preset size for loose or overlapping pieces
+        run: node cad_source/check_loose_pieces.cjs
   windows-portable:
     needs: source-checks
     # GitHub-hosted Windows only: Frame Builder's Windows jobs run Electron or the

@@ -30,6 +30,40 @@ function updateExportLabels(){
  $('fitTest').title='Export one matching sample of each connection at the current settings.';
 }
 
+// Model and printer settings come back after a reload, restart or update. Only
+// settings that produced a valid preview are stored, and stored settings that no
+// longer work fall back to the defaults, so a saved model can never stop the app
+// from opening. The export format, part spacing and 3MF options save themselves.
+const ModelSettingsKey='frame-builder.model-settings.v1';
+const savedControls=['preset','bedPreset','panelSource','panelSplit','frameStyle','standType','faceplateStyle','displayOrientation','sectionMode','twoPartDirection','bedSafetyProfile','frameSpringsEnabled','matchEaselBase','customMargins',...fields];
+let restoredSettings=false;
+function saveModelSettings(){
+ restoredSettings=false;
+ try{localStorage.setItem(ModelSettingsKey,JSON.stringify(Object.fromEntries(savedControls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))));}catch(_){}
+}
+function restoreModelSettings(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(ModelSettingsKey)||'null');}catch(_){}
+ if(!saved||typeof saved!=='object')return;
+ for(const id of savedControls){
+  const el=$(id),value=saved[id];
+  if(el.type==='checkbox'){if(typeof value==='boolean')el.checked=value;}
+  else if(typeof value!=='string')continue;
+  else if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===value))el.value=value;}
+  else if(value.trim()!==''&&Number.isFinite(Number(value)))el.value=value;
+ }
+ restoredSettings=true;
+}
+function resetModelSettings(){
+ restoredSettings=false;
+ for(const id of savedControls){
+  const el=$(id);
+  if(el.type==='checkbox')el.checked=el.defaultChecked;
+  else if(el.tagName==='SELECT')el.value=([...el.options].find(o=>o.defaultSelected)||el.options[0]).value;
+  else el.value=el.defaultValue;
+ }
+ setTemplateBed();updatePlatePackaging();update();
+}
+
 let legacyStandChoice='rigid';
 function update(){
  $('explode').value='0';$('explodeValue').textContent='0 mm';
@@ -184,7 +218,7 @@ function readme(o,raw){
  ...raw.filter(p=>!p.bundledIn).map(p=>'1 x '+p.name+' | '+p.printBounds.size.map(fmt).join(' x ')+' mm'+(p.includesBreakawayStand?' | easel attached by three sacrificial tabs':'')),
  'PRINTING','Use the supplied orientations, 100% scale, supports OFF. Use a 0.4 mm nozzle and 0.20 mm layers for the initial fit tests. Inspect the sliced toolpaths before printing. The frame is rear-face-down; any generated UV panels remain artwork-face-down. Do not use Auto Orient to flip these parts.',
  'FRAME ASSEMBLY',o.frameJointCount?'Join each row by sliding the rear tongues into their matching sockets; then join the rows. Keep the rear faces coplanar and stop when the front butt seams close. No loose keys or glue are required.':'The frame is one piece. No frame-section assembly is needed.',
- ...(o.panelCount>1?['PRINTED PANEL ASSEMBLY','Join the UV tiles into rows, then join complete rows with the artwork faces coplanar, using the existing integral locking edge posts. Keep the selected finished thickness unchanged.']:[]),
+ ...(o.panelCount>1?['PRINTED PANEL ASSEMBLY','Join the UV tiles into rows, then join complete rows with the artwork faces coplanar, using the integral wedge tabs and outer locking arms. Keep the selected finished thickness unchanged.']:[]),
  'PANEL INSERTION','Use a rigid panel or the complete rigid photo/backer stack at the selected thickness. Test the closed-border coupon first. From the front, tuck one edge below the narrow lip, gently flex the opposite border outward, then lower the panel onto the rear stops. Work around the adjacent sides gradually; do not force all four edges in at once or bend the artwork. The straight portions of the border retain the panel; the corner lips are relieved. To remove, gently spread one border outward while pushing that panel edge forward from the open back, then lift it out through the front. Do not pry against the artwork face. Loose paper alone is not a structural panel.',
  ...(o.includeStand?['BREAKAWAY EASEL','The easel is already part of the frame section marked above. Do not print a second copy unless replacing it. After cooling, cut the three '+fmt(o.sacrificialTabThickness)+' mm-thick tabs flush. Do not twist the thin front rim.',
  'Use matching 3.51.6 frame and easel parts. There are two shared connected keyholes total, not separate wall and stand sockets. For tabletop use, turn the empty backing 180 degrees from the wall orientation, then seat the artwork upright. The assembled tabletop preview already shows this reversed backing. Place the integrated keyed head into the shared opening at the lower center. Align both bearing features with the wider entry sections and slide DOWN toward the frame bottom by 8 mm until the latch clicks. Both capture lands must engage the far face of the rib. With the release untouched, gently check upward sliding, straight pull-out and rocking. To remove, support the frame, press the release pad away from the frame, hold it while sliding UP 8 mm, then withdraw the head. The same stand fits the other shared keyhole when the backing is turned for landscape use. No extra socket is required.',
@@ -379,8 +413,8 @@ function fitGuide(o,test=null){
   'Frame clearance: '+fmt(o.kc)+' mm per side; seating grip: '+fmt(o.jointGrip)+' mm per side. Connector underside clearance: '+fmt(o.frameRampClearance)+' mm vertically. Ramp base relief: '+fmt(o.frameBaseRelief)+' mm.'];
  if(test.testSelection.frameJointTypes)lines.push(o.closedFront?'FRAME: Place the socket face-down. Lower the male head from the back until the faces are flush and the male tongue clicks under the receiver ledge. To release, press the tongue toward the seam, then lift while holding it pressed. Do not slide the head sideways or bend the socket.':'FRAME: Lay the male and socket parts face-down. Align the tongues and push together along the rail until the barbs engage.');
  if(test.testSelection.frameJointTypes>1)lines.push('Use each male part with its matching Main or Top socket.');
- if(groups.has('uv_joint'))lines.push('UV PANEL: Print both UV faces down on PEI with a 0.4 mm nozzle and 0.20 mm layers. Start both posts together and push evenly, keeping the faces parallel, until both outside hooks engage. Check full seating, face alignment and retention.',
-  'Post clearance: '+fmt(o.panelJoint)+' mm. Structural edge-post engagement: '+fmt(o.panelPostLength)+' mm. Long edge-post reach: '+fmt(o.panelPostLength)+' mm. Hook engagement adjustment: '+fmt(o.panelGrip)+' mm. Flat tongue vertical clearance: '+fmt(o.panelCenterClearance)+' mm per face. Lower tongue clearance reduces vertical play; higher clearance eases insertion. Adjust in 0.01 mm steps from 0.06 to 0.20 mm and print a new matching pair. Use the tightest setting that seats fully without forcing.');
+ if(groups.has('uv_joint'))lines.push('UV PANEL: Print both UV faces down on PEI with a 0.4 mm nozzle and 0.20 mm layers. Start the arms and wide tabs together and push evenly, keeping the faces parallel, until both outside hooks engage. Check full seating, face alignment and retention.',
+  'Outer arm clearance: '+fmt(o.panelJoint)+' mm. Wedge tab clearance: '+fmt(o.panelJoint+.02)+' mm. Outer arm length: '+fmt(o.panelPostLength)+' mm. Hook engagement adjustment: '+fmt(o.panelGrip)+' mm. Flat tongue vertical clearance: '+fmt(o.panelCenterClearance)+' mm per face. Lower tongue clearance reduces vertical play; higher clearance eases insertion. Adjust in 0.01 mm steps from 0.06 to 0.20 mm and print a new matching pair. Use the tightest setting that seats fully without forcing.');
  if(groups.has('panel_retainer'))lines.push(test.testSelection.reusePanelAsThicknessGauge?'PANEL RETAINER: Use a plain outer edge of either UV test tile to check the retainer. Clip clearance: '+fmt(o.retainerClearance)+' mm. Release the clip outward before removing the tile.':'PANEL RETAINER: Use the included panel-thickness gauge to check the retainer. Clip clearance: '+fmt(o.retainerClearance)+' mm. Release the clip outward before removing the gauge.');
  if(groups.has('stand_mount'))lines.push('STAND: '+(o.standType==='fold'?'Fold away from the hooks and lock the brace before mounting. ':'')+'Hold the release tongue away from the frame, seat the hooks and slide upward about 2 mm. Release the tongue into its pocket and check that the foot cannot slide down. Pull the tongue away before sliding down to remove.');
  if(test.parts.some(p=>p.testRole==='faceplate'))lines.push('FACEPLATE: Assemble the matching frame joint, then press the cover into the joint slots. Remove it before releasing the joint.');
