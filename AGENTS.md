@@ -8,7 +8,7 @@ Reduce runner wait, reuse only matching verified results, cache pinned dependenc
 
 1. Read DEVELOPMENT_HANDOFF.md before changing source, distribution, build scripts, or releases.
 2. Canonical repository is https://github.com/TechSavage1989/Frame-Builder. It is public. Public source and compiled releases are owner-approved. Do not change visibility or choose a license without a separate request.
-3. Latest validated desktop release is Frame Builder 3.52.0, tag v3.52.0, application source fe2f4a1bf36b2fe80cc9c91192933079c05bf1cd (release run 50391451099, signed). Last accepted CAD baseline is Canvas Frame Builder 3.51.6. Start from maintained source and read the handoff, not an older ZIP.
+3. Latest validated desktop release is Frame Builder 3.52.1, tag v3.52.1, application source 70908f39a554a0d5676804ae33ca971d87c7f3d1 (release run 51211987800, signed). Last accepted CAD baseline is Canvas Frame Builder 3.51.6. Start from maintained source and read the handoff, not an older ZIP.
 4. Preserve all four frame styles, reinforced UV-panel joints, optional Front Snap frame springs, centered braces and mounts, accepted stand designs, bed exclusions, preview, saved preferences, and STL/STEP/3MF exports.
 5. Stable installed name is Frame Builder.exe; retain the actual existing filename when customized. Keep settings, logs, cache, downloads, staging records and one rollback backup in the legacy per-user Canvas Frame Builder storage. Target-volume staging is transient.
 6. Check automatically but never download, install or restart without user action. Guard active operations. Offline and failed checks must remain unknown, never up to date.
@@ -77,7 +77,7 @@ Where this file's project-specific rules differ from the shared standard, this f
 - README images come from scripts/capture-screenshots.cjs (light set plus dark-theme, settings and help). It clicks the segmented buttons, not the hidden selects, and captures with animations disabled. Evidence: validation/RELEASE_VERIFICATION_3.52.0.json.
 - Mark user-facing status with **⚠️ ACTION NEEDED:** (input only the owner can give) and **🚀 PUBLISHED:** (a verified release) only.
 
-## Loose pieces and saved settings (3.52.1)
+## Loose pieces and saved settings (3.52.1, released 2026-12-23)
 
 - After any geometry change run `node cad_source/check_loose_pieces.cjs` (about 3 minutes; CI job printable-parts). Every part must be one closed solid and joined UV tiles must not overlap, at every preset size.
 - UV tiles join with wedge tabs (PANEL_TAB, panelTabCenters and panelTab in frame_geometry.js) plus hooked arms on the outside perimeter only. Where tiles meet at an inner corner, slots from crossing seams must stay clear of each other. Do not restore the narrow inner posts: the owner's test print found them loose and one lifted off the bed. The tab and hook sizes are final from the owner's prints (2026-12-23); do not change them without a new print.
