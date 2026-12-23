@@ -254,7 +254,7 @@
 <div class="field">
 <label for="partSpacing">Spacing between parts <span class="labelunit">(mm)</span></label>
 <div class="inputunit"><input id="partSpacing" type="number" min="0" max="30" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div>
-<p class="hint">For arranged 3MF plates. Saved brim widths and reserved printer areas are included automatically. Larger values add part spacing.</p></div>
+<p class="hint">For arranged 3MF plates. Parts share a plate whenever they fit. An automatic brim is switched off when that saves a plate; a brim you choose and reserved printer areas are always kept. Larger values add part spacing.</p></div>
 <p class="hint">Reserved zones and brim clearance are shown in Print plates and enforced on all arranged exports. Parts rotate in the bed plane only; their print face stays down.</p>
 </section>
 <details class="fittuning card">
@@ -272,7 +272,7 @@
 <div class="field">
 <label for="extraBrim">Extra brim / skirt allowance per part <span class="labelunit">(mm)</span></label>
 <div class="inputunit"><input id="extraBrim" type="number" min="0" max="30" step="0.5" value="0"><span aria-hidden="true">mm</span></div></div>
-<p class="settingsnote">Saved brim settings are included automatically. Extra allowance can increase, but never reduce, that reserve. X1C cutter and calibration reserves cannot be disabled by reducing outer margins.</p></div></details>
+<p class="settingsnote">Saved brim settings are included, except an automatic brim that would cost an extra plate. Extra allowance can increase, but never reduce, that reserve. X1C cutter and calibration reserves cannot be disabled by reducing outer margins.</p></div></details>
 </div>
 </div>
 <div class="sidebarfooter">

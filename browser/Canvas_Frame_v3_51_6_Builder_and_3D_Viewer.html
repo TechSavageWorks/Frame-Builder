@@ -727,7 +727,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <div class="field">
 <label for="partSpacing">Spacing between parts <span class="labelunit">(mm)</span></label>
 <div class="inputunit"><input id="partSpacing" type="number" min="0" max="30" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div>
-<p class="hint">For arranged 3MF plates. Saved brim widths and reserved printer areas are included automatically. Larger values add part spacing.</p></div>
+<p class="hint">For arranged 3MF plates. Parts share a plate whenever they fit. An automatic brim is switched off when that saves a plate; a brim you choose and reserved printer areas are always kept. Larger values add part spacing.</p></div>
 <p class="hint">Reserved zones and brim clearance are shown in Print plates and enforced on all arranged exports. Parts rotate in the bed plane only; their print face stays down.</p>
 </section>
 <details class="fittuning card">
@@ -745,7 +745,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <div class="field">
 <label for="extraBrim">Extra brim / skirt allowance per part <span class="labelunit">(mm)</span></label>
 <div class="inputunit"><input id="extraBrim" type="number" min="0" max="30" step="0.5" value="0"><span aria-hidden="true">mm</span></div></div>
-<p class="settingsnote">Saved brim settings are included automatically. Extra allowance can increase, but never reduce, that reserve. X1C cutter and calibration reserves cannot be disabled by reducing outer margins.</p></div></details>
+<p class="settingsnote">Saved brim settings are included, except an automatic brim that would cost an extra plate. Extra allowance can increase, but never reduce, that reserve. X1C cutter and calibration reserves cannot be disabled by reducing outer margins.</p></div></details>
 </div>
 </div>
 <div class="sidebarfooter">
@@ -930,10 +930,18 @@ const FrameBedSafety=(()=>{
   // Generic beds keep user margins and explicit reserves, with an honest notice.
   return {version:'3.51.0',mode,printer:matching?info.printer:x1?'Bambu Lab X1 Carbon':'Custom / unmatched bed',profileMatched:matching,
    source:matching?'saved project + safety reservations':x1?'X1C safety reservations':'custom reservations',
-   regions,clearance_mm:clearance,skirtAllowance_mm:skirt,skirtEnvelope:skirt>0?'plate_bounding_rectangle':'none',brimSkirtAllowance_mm:halo,profileBrim_mm:brim,extraAllowance_mm:extra,
+   regions,clearance_mm:clearance,skirtAllowance_mm:skirt,skirtEnvelope:skirt>0?'plate_bounding_rectangle':'none',brimSkirtAllowance_mm:halo,profileBrim_mm:brim,autoBrim:type==='auto_brim',extraAllowance_mm:extra,
    frontReserved_mm:frontDepth,toolpathPadding_mm:clean(clearance+halo),
    notice:info&&!matching?'The saved project bed does not match. Its exclusions and brim settings are not applied; use a matching project or explicit custom reserves.':matching&&!x1?'Saved printer exclusion regions are protected. Custom start G-code and new calibration paths require appropriate additional reserves.':'X1C cutter, left strip and front calibration/priming reserves remain protected even with zero outer margins.',
    physicalPrintTested:false,toolpathSimulation:false};
+ }
+ // A saved "auto" brim is only an allowance: these flat parts rarely get one. A
+ // tighter layout may drop it, and must then switch the brim off for each part.
+ // A chosen brim width, extra allowance or skirt is never dropped.
+ function withoutAutoBrim(safety){
+  if(!safety.autoBrim||safety.autoBrimOff)return null;
+  const halo=clean(Math.max(safety.extraAllowance_mm,safety.skirtAllowance_mm));if(halo>=safety.brimSkirtAllowance_mm)return null;
+  return {...safety,autoBrimOff:true,brimSkirtAllowance_mm:halo,toolpathPadding_mm:clean(safety.clearance_mm+halo)};
  }
  function inflatedRegions(safety){const p=safety.toolpathPadding_mm;return safety.regions.map(r=>({...r,rect:{x:r.rect.x-p,y:r.rect.y-p,maxX:r.rect.maxX+p,maxY:r.rect.maxY+p}}));}
  function margins(o,safety){const m=o.margins||{left:o.margin??3,right:o.margin??3,front:o.margin??3,back:o.margin??3},p=safety.toolpathPadding_mm;
@@ -981,7 +989,7 @@ const FrameBedSafety=(()=>{
   }
   return null;
  }
- return {resolve,polygons,inflatedRegions,margins,validateEntry,validatePlate,triangleRect,envelopePosition};
+ return {resolve,withoutAutoBrim,polygons,inflatedRegions,margins,validateEntry,validatePlate,triangleRect,envelopePosition};
 })();
 if(typeof module!=='undefined')module.exports=FrameBedSafety;
 
@@ -3286,8 +3294,16 @@ const FramePlates = (() => {
   x0+=o.margins.left;x1+=o.margins.left;y0+=o.margins.front;y1+=o.margins.front;
   return o.skirtRegions.every(r=>x1<r.x-1e-7||x0>r.maxX+1e-7||y1<r.y-1e-7||y0>r.maxY+1e-7);
  }
- function locate(b,variants,o,res,seed){
+ function locate(b,variants,o,res,seed,left=false){
   let best=null;
+  // Start against the left edge in one fixed rotation, so a second frame half has
+  // room to nest beside the first one.
+  if(left&&!b.placed.length){
+   for(const shape of variants.filter(v=>v.mesh.angle===seed)){
+    const xmax=Math.floor((o.usableX-shape.mesh.w+1e-7)/res),ymax=Math.floor((o.usableY-shape.mesh.h+1e-7)/res);
+    for(let x=0;x<=xmax;x++)for(let y=0;y<=ymax;y++)if(skirtEnvelopeClear(b,shape,x,y,o,res)&&!collides(b,shape,x,y))return {shape,x,y,top:y*res+shape.mesh.h,right:x*res+shape.mesh.w};
+   }
+  }
   const ordered=variants.slice().sort((a,b)=>((a.mesh.angle-seed+360)%360)-((b.mesh.angle-seed+360)%360));
   for(const shape of ordered){
    const xmax=Math.floor((o.usableX-shape.mesh.w+1e-7)/res),ymax=Math.floor((o.usableY-shape.mesh.h+1e-7)/res);if(xmax<0||ymax<0)continue;
@@ -3320,10 +3336,11 @@ const FramePlates = (() => {
   const items=[];
   for(let i=0;i<raw.length;i++){
    check();options.progress?.('Preparing footprint '+(i+1)+' / '+raw.length);await tick();
-   const p=raw[i],cacheKey=res+'|'+o.usableX+'|'+o.usableY;
+   const p=raw[i],cacheKey=res;
    let cache=footprintCache.get(p);if(!cache){cache=new Map();footprintCache.set(p,cache);}
    let variants=cache.get(cacheKey);
-   if(!variants){variants=[];for(const angle of [0,90,180,270]){const mesh=rotation(p.printMesh,angle);if(mesh.w<=o.usableX+1e-7&&mesh.h<=o.usableY+1e-7)variants.push(raster(mesh,res));}cache.set(cacheKey,variants);}
+   if(!variants){variants=[];for(const angle of [0,90,180,270]){variants.push(raster(rotation(p.printMesh,angle),res));}cache.set(cacheKey,variants);}
+   variants=variants.filter(({mesh})=>mesh.w<=o.usableX+1e-7&&mesh.h<=o.usableY+1e-7);
    if(!variants.length)throw Error(p.name+' does not fit the usable printer bed.');
    items.push({index:i,name:p.name,type:p.type,part:p,variants,area:variants[0].count*res*res,max:Math.max(variants[0].mesh.w,variants[0].mesh.h),box:variants[0].mesh.w*variants[0].mesh.h});
   }
@@ -3340,23 +3357,30 @@ const FramePlates = (() => {
    for(let i=0;i<Math.max(frames.length,panels.length);i++){if(frames[i])order.push(frames[i]);if(panels[i])order.push(panels[i]);}order.push(...other);
    schedules.push({order,seed:0},{order:[...order].map(a=>a),seed:180});
   }
-  let best=null;
+  if(items.filter(a=>a.type==='frame').length>1)for(const seed of [0,90,180,270])schedules.push({sort:(a,b)=>(b.type==='frame')-(a.type==='frame')||b.box-a.box,seed,left:true});
+  // limit: give up on a pass once it needs more plates than would help.
+  const limit=options.limit??Infinity;let best=null;
+  if(items.reduce((sum,a)=>sum+a.area,0)>limit*o.usableX*o.usableY)return null;
   for(let attempt=0;attempt<schedules.length;attempt++){
-   const schedule=schedules[attempt],order=schedule.order||items.slice().sort(schedule.sort),plates=[];let placed=0;
+   const schedule=schedules[attempt],order=schedule.order||items.slice().sort(schedule.sort),plates=[];let placed=0,over=false;
    for(const item of order){
     check();options.progress?.('Arranging parts: pass '+(attempt+1)+' / '+schedules.length+', part '+(++placed)+' / '+items.length);await tick();
     let found=null,target=null;
-    for(const p of plates){const r=locate(p,item.variants,o,res,schedule.seed);if(r){found=r;target=p;break;}}
-    if(!found){target=newBoard();plates.push(target);found=locate(target,item.variants,o,res,schedule.seed);}
+    for(const p of plates){const r=locate(p,item.variants,o,res,schedule.seed,schedule.left);if(r){found=r;target=p;break;}}
+    if(!found){if(plates.length>=Math.min(limit,best?best.plates.length:Infinity)){over=true;break;}target=newBoard();plates.push(target);found=locate(target,item.variants,o,res,schedule.seed,schedule.left);}
     if(!found)throw Error('Cannot safely place '+item.name+' outside reserved areas with the current brim allowance. Use smaller generated sections or a larger/matching printer bed; the part will not be scaled or exported unsafely.');
     commit(target,found.shape,found.x,found.y,pad);target.placed.push({...found,item});
    }
+   if(over)continue;
    const compact=plates.reduce((sum,p)=>sum+Math.max(...p.placed.map(a=>a.right))*Math.max(...p.placed.map(a=>a.top)),0);
    if(!best||plates.length<best.plates.length||plates.length===best.plates.length&&compact<best.compact)best={plates,compact};
+   // Backing tiles are plain rectangles: if no two shared a plate, other orders will not help.
+   if(best.plates.length===items.length&&items.every(a=>a.type==='panel'))break;
    // A single plate is already minimal; extra passes can reduce the footprint
    // but do not reduce the number of print jobs. Keep two passes in that case.
    if(best.plates.length===1&&attempt>=1)break;
   }
+  if(!best)return null;
   const plates=best.plates.map((p,i)=>{
    const entries=p.placed.map(a=>({index:a.item.index,name:a.item.name,type:a.item.type,mesh:a.shape.mesh,shape:a.shape,x:clean(o.margins.left+a.x*res),y:clean(o.margins.front+a.y*res),z:0,angle:a.shape.mesh.angle,sourceRotation:a.item.part.rotation||0,width:a.shape.mesh.w,depth:a.shape.mesh.h,height:a.shape.mesh.z}));
    return {number:i+1,entries,count:entries.length};
@@ -3391,32 +3415,38 @@ const FramePlates = (() => {
   for(const plate of plan.plates){const key=[...plate.groupIds].sort().join('|');if(!peers.has(key))peers.set(key,[]);peers.get(key).push(plate);}
   for(const plates of peers.values())plates.forEach((plate,i)=>{plate.setPlate=i+1;plate.setPlateCount=plates.length;plate.setName=plate.label.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');plate.file=plate.setName+'/'+plate.setName+'_Plate_'+String(i+1).padStart(2,'0')+'_of_'+String(plates.length).padStart(2,'0')+'.3mf';});
   plan.groups=[...groups.values()].map(g=>({...g,partCount:g.parts.length,plateCount:g.plates.length}));
-  plan.groupPolicy='Matching parts stay together. A group spans consecutive plates only when its packed set needs more than one bed; unrelated parts never fill those split-group plates.';
+  plan.groupPolicy='As few plates as the parts allow. Supports and other small parts fill free space on the frame plates. The UV panel, often another color, shares a plate only when every part fits on one.';
   plan.version='3.51.0';return plan;
  }
- async function pack(raw,o,options={}){
-  if(!raw?.length)throw Error('No printable parts are available for this plate set.');
+ async function packGroups(raw,o,options={}){
   const groups=new Map();raw.forEach((p,i)=>{const f=family(p);if(!groups.has(f.id))groups.set(f.id,{...f,raw:[],indices:[]});groups.get(f.id).raw.push(p);groups.get(f.id).indices.push(i);});
-  const initial=await packIndependent(raw,o,options);
-  if(initial.plates.length===1||groups.size===1)return decorate(initial,raw);
-  const bundles=[];
+  const initial=await packIndependent(raw,o,groups.size===1?options:{...options,limit:1});
+  if(initial)return decorate(initial,raw);
+  const bundles=[],panel=group=>group.id==='uv_panel';
   for(const group of groups.values()){
-   options.progress?.('Keeping '+group.label.toLowerCase()+' together');
+   options.progress?.('Placing '+group.label.toLowerCase());
    const local=await packIndependent(group.raw,o,options);
-   if(local.plates.length===1){
-    let joined=false;
-    for(const bundle of bundles){
-     if(bundle.plan.plates.length!==1)continue;
-     const combinedRaw=[...bundle.raw,...group.raw],trial=await packIndependent(combinedRaw,o,options);
-     if(trial.plates.length===1){bundle.raw=combinedRaw;bundle.indices.push(...group.indices);bundle.plan=trial;joined=true;break;}
-    }
-    if(joined)continue;
+   let joined=false;
+   for(const bundle of bundles){
+    if(panel(group)||panel(bundle))continue;
+    const combinedRaw=[...bundle.raw,...group.raw],trial=await packIndependent(combinedRaw,o,{...options,limit:bundle.plan.plates.length+local.plates.length-1});
+    if(trial){bundle.raw=combinedRaw;bundle.indices.push(...group.indices);bundle.plan=trial;joined=true;break;}
    }
-   bundles.push({raw:group.raw,indices:group.indices,plan:local});
+   if(!joined)bundles.push({id:group.id,raw:group.raw,indices:[...group.indices],plan:local});
   }
   const plates=[];
   for(const bundle of bundles)for(const plate of bundle.plan.plates)plates.push({...plate,number:plates.length+1,entries:plate.entries.map(e=>({...e,index:bundle.indices[e.index]}))});
-  const plan=decorate({...initial,plates},raw);validate(plan);return plan;
+  const plan=decorate({...bundles[0].plan,partCount:raw.length,plates},raw);validate(plan);return plan;
+ }
+ async function pack(raw,o,options={}){
+  if(!raw?.length)throw Error('No printable parts are available for this plate set.');
+  const safety=options.safety||Safety.resolve(o),tight=Safety.withoutAutoBrim(safety);
+  let plan=null,failure=null;try{plan=await packGroups(raw,o,{...options,safety});}catch(e){if(!tight||options.cancelled?.())throw e;failure=e;}
+  if(!tight||plan?.plates.length===1)return plan;
+  // Nest closer, with the automatic brim off, only when that saves a plate.
+  options.progress?.('Trying to save a plate');
+  let closer=null;try{closer=await packGroups(raw,o,{...options,safety:tight});}catch(e){if(options.cancelled?.())throw e;if(!plan)throw failure;}
+  return !plan||closer&&closer.plates.length<plan.plates.length?closer:plan;
  }
  function plateFile(plate){return plate.file||'Plate_'+String(plate.number).padStart(2,'0')+'.3mf';}
  function manifest(plan){
@@ -3437,7 +3467,8 @@ const FramePlates = (() => {
   if(!templates)throw Error('The Bambu project reader is unavailable.');
   const saved=templates.assertBed(template,plan.bed);
   const required=Safety.resolve({bedX:plan.bed.width,bedY:plan.bed.depth,reservedFront:plan.bed.safety?.frontReserved_mm,exclusionClearance:plan.bed.safety?.clearance_mm,extraBrim:plan.bed.safety?.brimSkirtAllowance_mm},saved);
-  for(const plate of plan.plates){Safety.validatePlate(plate.entries,required);for(const entry of plate.entries)Safety.validateEntry(entry,required);}
+  const brimOff=!!plan.bed.safety?.autoBrimOff,allowed=brimOff?Safety.withoutAutoBrim(required)||required:required;
+  for(const plate of plan.plates){Safety.validatePlate(plate.entries,allowed);for(const entry of plate.entries)Safety.validateEntry(entry,allowed);}
   const info=projectInfo(plan),objects=[],build=[],configs=[],plateConfigs=[];
   let oid=2,uuidSeq=1;
   for(const [pi,plate] of plan.plates.entries()){
@@ -3450,7 +3481,7 @@ const FramePlates = (() => {
     const faces=e.mesh.faces.map(f=>'<triangle v1="'+f[0]+'" v2="'+f[1]+'" v3="'+f[2]+'"/>').join('');
     objects.push('<object id="'+id+'" p:UUID="'+bbsUuid(uuidSeq++)+'" type="model" name="'+esc(name)+'"><mesh><vertices>'+vertices+'</vertices><triangles>'+faces+'</triangles></mesh></object>');
     build.push('<item objectid="'+id+'" p:UUID="'+bbsUuid(uuidSeq++)+'" transform="1 0 0 0 1 0 0 0 1 0 0 0" printable="1"/>');
-    configs.push('<object id="'+id+'"><metadata key="name" value="'+esc(name)+'"/><metadata key="extruder" value="1"/></object>');
+    configs.push('<object id="'+id+'"><metadata key="name" value="'+esc(name)+'"/><metadata key="extruder" value="1"/>'+(brimOff?'<metadata key="brim_type" value="no_brim"/>':'')+'</object>');
     instances.push('<model_instance><metadata key="object_id" value="'+id+'"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="'+id+'"/></model_instance>');
    }
    const label=safeBambuName((plate.label||'Print plate')+(plate.setPlateCount>1?' '+plate.setPlate+' of '+plate.setPlateCount:''));
@@ -4117,7 +4148,7 @@ ${isProject?'Verify the imported printer, bed, nozzle, filament and process prof
 Keep 100% scale and the imported positions and orientations.
 Print every UV face directly on PEI. Keep fold-flat supports unfolded for printing.
 Turn supports off and print by layer.
-The supplied placements protect the zones and brim allowance listed above. Do not auto-arrange them.
+${!b.safety.autoBrimOff?'':isProject?'The automatic brim is switched off for every part, so more parts fit on each plate.\n':'Set the brim type to No-brim: the parts sit too close together for a brim.\n'}The supplied placements protect the zones and brim allowance listed above. Do not auto-arrange them.
 Purge towers, custom start G-code and sequential toolhead paths are not simulated. Recheck if slicer settings change.
 Check every plate in the slicer preview before printing.
 `;}

@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "product": "Frame Builder",
+  "appId": "com.techsavage3d.canvasframe",
+  "version": "3.52.1",
+  "tag": "v3.52.1",
+  "releaseSourceCommit": "70908f39a554a0d5676804ae33ca971d87c7f3d1",
+  "repository": "https://github.com/TechSavageWorks/Frame-Builder",
+  "visibility": "public",
+  "feed": "https://api.github.com/repos/TechSavage1989/Frame-Builder/releases/latest",
+  "previousVersion": "3.52.0",
+  "pullRequests": [
+    "https://github.com/TechSavageWorks/Frame-Builder/pull/24"
+  ],
+  "ciRuns": {
+    "exactSourceOnMain": 51211964214
+  },
+  "releaseRun": 51211987800,
+  "sourceTestCount": 32,
+  "status": "PASSED",
+  "change": "Wedge tabs and angled snap hooks on split UV bases, loose inner corner fix, saved model settings with Reset model, and a loose-piece check in CI",
+  "signing": {
+    "service": "Azure Artifact Signing",
+    "endpoint": "https://eus.codesigning.azure.net",
+    "account": "networktoolkit-signing",
+    "profile": "jpaull-codesign",
+    "signer": "CN=James Paull, O=James Paull, L=New Bedford, S=ma, C=US",
+    "signedAndVerified": [
+      "app/update-install.ps1",
+      "Frame Builder.exe (packaged app)",
+      "Frame_Builder_3.52.1_Windows_x64.exe"
+    ],
+    "status": "Valid"
+  },
+  "releaseSteps": [
+    {
+      "job": "build",
+      "name": "Verify immutable version and release source",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Run npm ci",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Run node scripts/negative-control.cjs",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Run npm run check",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Require green Windows CI for the exact release commit",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Install the Azure Artifact Signing client",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Sign in to Azure with OIDC (no stored password)",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Sign the update install script that ships inside the app",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Build and sign the app and the portable EXE",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Refuse any unsigned or wrongly signed executable",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Packaged visible-window and renderer-ready check",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Prepare immutable EXE, stable-named ZIP, manifest and digests",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Publish immutable pre-release",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Verify exact hosted tag, commit, assets and digests",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Real hosted download, native replacement, lock wait and rollback",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Promote only after native update and rollback pass",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Previous portable app uses real feed and native update controls",
+      "conclusion": "success"
+    },
+    {
+      "job": "build",
+      "name": "Retain exact release and validation evidence",
+      "conclusion": "success"
+    }
+  ],
+  "ciSteps": [
+    {
+      "job": "printable-parts",
+      "name": "Check every preset size for loose or overlapping pieces",
+      "conclusion": "success"
+    },
+    {
+      "job": "source-checks",
+      "name": "Enforce compact repository layout",
+      "conclusion": "success"
+    },
+    {
+      "job": "source-checks",
+      "name": "Run node scripts/negative-control.cjs",
+      "conclusion": "success"
+    },
+    {
+      "job": "source-checks",
+      "name": "Run node --test scripts/desktop.test.cjs scripts/update.test.cjs",
+      "conclusion": "success"
+    },
+    {
+      "job": "source-checks",
+      "name": "Run node scripts/sync-builder.cjs",
+      "conclusion": "success"
+    },
+    {
+      "job": "windows-portable",
+      "name": "Run npm ci",
+      "conclusion": "success"
+    },
+    {
+      "job": "windows-portable",
+      "name": "Native model, exports and production timer integration",
+      "conclusion": "success"
+    },
+    {
+      "job": "windows-portable",
+      "name": "Run npm run build:windows",
+      "conclusion": "success"
+    },
+    {
+      "job": "windows-portable",
+      "name": "Native packaged-window smoke test",
+      "conclusion": "success"
+    },
+    {
+      "job": "windows-portable",
+      "name": "Candidate Desktop and separate-volume installation and rollback",
+      "conclusion": "success"
+    },
+    {
+      "job": "windows-portable",
+      "name": "Keep Windows candidate for verification (not a stable release)",
+      "conclusion": "success"
+    },
+    {
+      "job": "windows-portable",
+      "name": "Retain validation report",
+      "conclusion": "success"
+    }
+  ],
+  "evidenceSource": "Step results from the GitHub Actions API. The per-check JSON reports are in each run's artifacts and were not downloaded for this record.",
+  "uiTransition": "The published 3.52.0 portable app discovered 3.52.1 from the real feed and installed it through its own update controls (scripts/hosted-update-integration.cjs ui)",
+  "geometry": {
+    "changed": "Joints of UV bases that print in more than one tile",
+    "compatibility": "New tiles do not fit tiles from 3.52.0 or earlier",
+    "loosePieceCheck": "55 models, 304 parts, passed"
+  },
+  "physicalTesting": {
+    "nozzle_mm": 0.4,
+    "accepted": "2026-12-23",
+    "scope": "The owner printed several four-tile joint tests and small hook samples, and accepted the final 2.05 mm hook sample",
+    "notPrinted": "A complete large base with the final hooks"
+  },
+  "assets": [
+    {
+      "name": "Frame_Builder_3.52.1_Windows_x64.exe",
+      "bytes": 100281296,
+      "sha256": "17f3ad3990456e4e4008590c1795ef6572836eb03f622c25049532c71ead921b",
+      "downloadUrl": "https://github.com/TechSavageWorks/Frame-Builder/releases/download/v3.52.1/Frame_Builder_3.52.1_Windows_x64.exe"
+    },
+    {
+      "name": "Frame_Builder_3.52.1_Windows_x64.zip",
+      "bytes": 100287319,
+      "sha256": "6590fd4b0cdd8ccea6333cb1e962bca73da493a5956fa6928a46cf9efa30a7d0",
+      "downloadUrl": "https://github.com/TechSavageWorks/Frame-Builder/releases/download/v3.52.1/Frame_Builder_3.52.1_Windows_x64.zip"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 296,
+      "sha256": "d0cd3b6fd51f867ce7c2c50c62423a966bdf38722fe1857fd0acc4cd44c665ba",
+      "downloadUrl": "https://github.com/TechSavageWorks/Frame-Builder/releases/download/v3.52.1/SHA256SUMS.txt"
+    },
+    {
+      "name": "update-manifest.json",
+      "bytes": 962,
+      "sha256": "0219c16bc62df03610fe28eb9f26a80f4be3ee2cd9eedc729a7634eadd7f9f4c",
+      "downloadUrl": "https://github.com/TechSavageWorks/Frame-Builder/releases/download/v3.52.1/update-manifest.json"
+    }
+  ],
+  "limitations": [
+    "The user's own PC has not been tested by this session",
+    "Feed and manifest URLs remain on TechSavage1989 and rely on GitHub redirects",
+    "No complete large base has been printed with the final hooks"
+  ],
+  "timings": {
+    "releaseRunStart": "2026-12-23T00:48:36Z",
+    "published": "2026-12-23T01:03:36Z",
+    "promotedStable": "2026-12-23T01:06:16Z",
+    "verified": "2026-12-23T01:07:30Z",
+    "note": "About 11 minutes of the release run waited for exact-source CI on the merge commit"
+  },
+  "verifiedAt": "2026-12-23T01:07:30Z"
+}
