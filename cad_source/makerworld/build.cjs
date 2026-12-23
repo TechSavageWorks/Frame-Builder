@@ -14,10 +14,10 @@ const {patched}=require('./patches.cjs');
 const PLATES=24; // MakerWorld runs the file once for each of these, about 0.2 s even when it is empty
 const HERE=__dirname,SOURCE=path.resolve(HERE,'..'),OUT=path.join(HERE,'files');
 const STYLES=[
- ['01 - Lightweight frame.scad','light','Lightweight frame'],
- ['02 - Front Snap Borderless frame.scad','borderless','Front Snap Borderless frame'],
- ['03 - Original snap frame.scad','original','Original snap frame'],
- ['04 - Top-loading frame.scad','solid','Top-loading frame']
+ ['Lightweight frame.scad','light','Lightweight frame'],
+ ['Front Snap Borderless frame.scad','borderless','Front Snap Borderless frame'],
+ ['Original Snap frame.scad','original','Original Snap frame'],
+ ['Top-loading frame.scad','solid','Top-loading frame']
 ];
 
 /* ---- controls ---- */
@@ -129,12 +129,12 @@ function settings(list,style){
  return `["@",[${values.map(v=>JSON.stringify(v[0])).join(',')}],[${values.map(v=>v[1]).join(',')}]]`;
 }
 function header([,style,title],app,library,version){
- const list=sections(app,style),out=[`// Frame Builder | ${title}`,'// Print at 100% scale without supports. Dimensions are in millimeters.'];
+ const list=sections(app,style),out=[`// Picture frame | ${title}`,'// Print at 100% scale without supports. Dimensions are in millimeters.'];
  for(const [name,controls] of list){
   out.push('',`/* [${name}] */`);
   for(const c of controls)out.push('// '+c.note,`${c.name} = ${c.value};${c.hint?' // '+c.hint:''}`);
  }
- out.push('','/* [Hidden] */',`// Made from Frame Builder ${version} by cad_source/makerworld/build.cjs. Do not edit.`,
+ out.push('','/* [Hidden] */',`// Made from app version ${version} by cad_source/makerworld/build.cjs. Do not edit.`,
   ...(['original','solid'].includes(style)?[]:['Cover_color = Frame_color;']),
   'function _pair(s,i=0)=s[i]=="x"?[_dec(_ss(s,0,i)),_dec(_ss(s,i+1,len(s)))]:_pair(s,i+1);',
   'function _dec(s,i=0)=i>=len(s)?_int(s):s[i]=="."?_int(_ss(s,0,i))+_int(_ss(s,i+1,len(s)))/pow(10,len(s)-i-1):_dec(s,i+1);',

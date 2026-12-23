@@ -1,4 +1,4 @@
-// Frame Builder | Top-loading frame
+// Picture frame | Top-loading frame
 // Print at 100% scale without supports. Dimensions are in millimeters.
 
 /* [Picture] */
@@ -90,7 +90,7 @@ Panel_lock_length = 40; // [36:2:72]
 Panel_lock_grip = 0.08; // [0:0.005:0.12]
 
 /* [Hidden] */
-// Made from Frame Builder 3.53.0 by cad_source/makerworld/build.cjs. Do not edit.
+// Made from app version 3.53.0 by cad_source/makerworld/build.cjs. Do not edit.
 function _pair(s,i=0)=s[i]=="x"?[_dec(_ss(s,0,i)),_dec(_ss(s,i+1,len(s)))]:_pair(s,i+1);
 function _dec(s,i=0)=i>=len(s)?_int(s):s[i]=="."?_int(_ss(s,0,i))+_int(_ss(s,i+1,len(s)))/pow(10,len(s)-i-1):_dec(s,i+1);
 PICTURE=Picture_size=="custom"?[Custom_width,Custom_height]:_pair(Picture_size);
@@ -586,7 +586,7 @@ function lines(s,i=0,line="",word="",out=[])=i>len(s)?concat(out,[line]):
   i==len(s)||s[i]==" "?(len(line)+len(word)>43?lines(s,i+1,word,"",concat(out,[line])):lines(s,i+1,line==""?word:str(line," ",word),"",out)):
   lines(s,i+1,line,str(word,s[i]),out);
 module notice(message){
-  echo(str("Frame Builder: ",message));
+  echo(str("Picture frame: ",message));
   rows=lines(message);
   color("#C0392B")for(i=[0:1:len(rows)-1])translate([0,-9*i,0])linear_extrude(1)text(rows[i],size=6,halign="center");
 }

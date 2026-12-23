@@ -1,4 +1,4 @@
-// Frame Builder | Original snap frame
+// Picture frame | Front Snap Borderless frame
 // Print at 100% scale without supports. Dimensions are in millimeters.
 
 /* [Picture] */
@@ -17,19 +17,17 @@ Panel_thickness = 3; // [0.8:0.1:12]
 // Print the fit tests first. They use the same settings as the full frame.
 Make = "all"; // [all:Everything,frame:Frame and stand only,base:Backing panel only,tests:Small fit tests]
 // Stand for a shelf or table. Every frame can also hang on a wall.
-Stand = "rigid"; // [none:None - wall display,rigid:Rigid rear supports,fold:Fold-flat rear supports]
+Stand = "breakaway"; // [none:None - wall display,breakaway:Integrated breakaway easel]
 // How the frame stands or hangs.
 Orientation = "portrait"; // [portrait:Portrait,landscape:Landscape]
 
 /* [Frame] */
-// Width of the front border.
-Border_width = 12; // [10:0.5:32]
-// How far the border covers the edge of the picture.
-Picture_overlap = 2; // [0.5:0.1:5]
-// A thin ring that snaps on the front and hides the joints. Automatic leaves it off for this frame.
-Front_cover = "auto"; // [auto:Automatic,on:Add to any split frame,off:None]
-// Small covers for the joints. Not used with a front cover.
-Joint_covers = "none"; // [none:None,plain:Plain,chamfered:Clipped corners,stepped:Stepped edge]
+// Width of the thin rim around the picture.
+Rim_width = 1.2; // [1:0.1:2.4]
+// How far the front lip covers the edge of the picture.
+Lip_overlap = 0.25; // [0.2:0.05:0.6]
+// Springs in the back let the rim flex while the panel snaps in.
+Frame_springs = true;
 
 /* [Printer] */
 // Frames larger than the bed are split into parts that lock together.
@@ -56,8 +54,6 @@ Part_spacing = 3; // [1:0.5:20]
 Frame_color = "#5B6579"; // color
 // Backing panel.
 Base_color = "#FFFFFF"; // color
-// Front cover or joint covers.
-Cover_color = "#00B1B7"; // color
 
 /* [Preview] */
 // Moves the parts apart in the preview only.
@@ -68,20 +64,8 @@ Separate_parts = 0; // [0:1:45]
 Panel_clearance = 0.35; // [0.2:0.05:0.75]
 // Space in the frame joints. Raise it when parts are too tight.
 Joint_clearance = 0.16; // [0.04:0.01:0.35]
-// Space at the clips that hold the panel.
-Clip_clearance = 0.1; // [0.05:0.05:0.3]
-// Space below the joint hooks.
-Joint_underside_clearance = 0.4; // [0.15:0.05:0.45]
-// Relief at the bottom of the joint for the first layers.
-Joint_base_relief = 0.25; // [0:0.05:0.3]
-// Extra grip in the frame joints. Raise it when joints are loose.
-Joint_grip = 0; // [0:0.005:0.12]
-// Space between the panel and the back of the frame.
-Space_behind_panel = 0.2; // [0.1:0.05:0.6]
-// Grip of the joint cover pegs.
-Cover_grip = 0.1; // [0:0.02:0.2]
-// Thickness of the bending lines of the fold-flat stand.
-Fold_thickness = 0.4; // [0.25:0.05:0.6]
+// Space between the picture and the front lip.
+Lip_clearance = 0.1; // [0.05:0.05:0.3]
 
 /* [Backing panel joints] */
 // Space in the joints between the tiles. Raise it when tiles are too tight.
@@ -93,8 +77,39 @@ Panel_lock_length = 40; // [36:2:72]
 // How firmly the locks hold.
 Panel_lock_grip = 0.08; // [0:0.005:0.12]
 
+/* [Borderless details] */
+// Thickness of the back at the joints.
+Connector_thickness = 3.2; // [3.2:0.2:5]
+// Thickness of the rear walls.
+Rear_wall = 1.2; // [0.8:0.1:2.4]
+// Thickness of the rear cross.
+Rear_base = 1.6; // [0.8:0.2:3.2]
+// Length without a lip at each corner.
+Corner_relief = 12; // [4:1:30]
+// Thickness of the wall hanger.
+Hanger_thickness = 1.6; // [0.8:0.1:5]
+
+/* [Easel details] */
+// Backward tilt in degrees.
+Easel_tilt = 12; // [8:1:15]
+// Gives the easel the thickness of the rear cross.
+Easel_matches_base = true;
+// Used when the easel does not match the rear cross.
+Easel_thickness = 1.6; // [0.8:0.2:3.2]
+// Thickness of the snap-off tabs that hold the easel while it prints.
+Tab_thickness = 0.4; // [0.2:0.1:1]
+// Width of the snap-off tabs.
+Tab_width = 0.8; // [0.4:0.1:2]
+// Thickness of the easel latch.
+Latch_arm = 1.8; // [1.2:0.1:2.4]
+// How deep the latch engages.
+Latch_depth = 1.6; // [1:0.1:2]
+// Spring tension of the latch.
+Latch_preload = 0.5; // [0:0.05:0.6]
+
 /* [Hidden] */
-// Made from Frame Builder 3.53.0 by cad_source/makerworld/build.cjs. Do not edit.
+// Made from app version 3.53.0 by cad_source/makerworld/build.cjs. Do not edit.
+Cover_color = Frame_color;
 function _pair(s,i=0)=s[i]=="x"?[_dec(_ss(s,0,i)),_dec(_ss(s,i+1,len(s)))]:_pair(s,i+1);
 function _dec(s,i=0)=i>=len(s)?_int(s):s[i]=="."?_int(_ss(s,0,i))+_int(_ss(s,i+1,len(s)))/pow(10,len(s)-i-1):_dec(s,i+1);
 PICTURE=Picture_size=="custom"?[Custom_width,Custom_height]:_pair(Picture_size);
@@ -102,7 +117,7 @@ BED=Printer_bed=="custom"?[Custom_bed_width,Custom_bed_depth]:_pair(Printer_bed)
 PLATE_COUNT=24;
 Bed_width=BED[0];
 Bed_depth=BED[1];
-SETTINGS=["@",["frameStyle","w","h","printedPanel","bedX","bedY","t","standType","displayOrientation","b","ov","frontCover","faceplateStyle","margin","bedSafetyProfile","sectionMode","twoPartDirection","panelSplit","pc","kc","retainerClearance","frameRampClearance","frameBaseRelief","jointGrip","rg","faceplateFit","standHinge","panelJoint","panelCenterClearance","panelPostLength","panelGrip"],["original",PICTURE[0],PICTURE[1],Panel=="printed"||Make=="base",Bed_width,Bed_depth,Panel_thickness,Stand,Orientation,Border_width,Picture_overlap,Front_cover,Joint_covers,Bed_margin,Bed_protection,Frame_sections,Two_part_split,Backing_sections,Panel_clearance,Joint_clearance,Clip_clearance,Joint_underside_clearance,Joint_base_relief,Joint_grip,Space_behind_panel,Cover_grip,Fold_thickness,Panel_joint_clearance,Panel_tongue_clearance,Panel_lock_length,Panel_lock_grip]];
+SETTINGS=["@",["frameStyle","w","h","printedPanel","bedX","bedY","t","standType","displayOrientation","borderlessRim","borderlessOverlap","frameSpringsEnabled","margin","bedSafetyProfile","sectionMode","twoPartDirection","panelSplit","pc","kc","retainerClearance","panelJoint","panelCenterClearance","panelPostLength","panelGrip","borderlessBack","borderlessWall","borderlessBase","borderlessCorner","hangerThickness","borderlessStandAngle","matchEaselBase","easelThickness","sacrificialTabThickness","sacrificialTabWidth","latchArm","latchEngagement","latchSpringBias"],["borderless",PICTURE[0],PICTURE[1],Panel=="printed"||Make=="base",Bed_width,Bed_depth,Panel_thickness,Stand,Orientation,Rim_width,Lip_overlap,Frame_springs,Bed_margin,Bed_protection,Frame_sections,Two_part_split,Backing_sections,Panel_clearance,Joint_clearance,Lip_clearance,Panel_joint_clearance,Panel_tongue_clearance,Panel_lock_length,Panel_lock_grip,Connector_thickness,Rear_wall,Rear_base,Corner_relief,Hanger_thickness,Easel_tilt,Easel_matches_base,Easel_thickness,Tab_thickness,Tab_width,Latch_arm,Latch_depth,Latch_preload]];
 
 function _g(o,k)=is_undef(o)?undef:o[2][search([k],o[1])[0]];
 function _i(o,k)=is_string(k)?_g(o,k):o[k];
@@ -590,7 +605,7 @@ function lines(s,i=0,line="",word="",out=[])=i>len(s)?concat(out,[line]):
   i==len(s)||s[i]==" "?(len(line)+len(word)>43?lines(s,i+1,word,"",concat(out,[line])):lines(s,i+1,line==""?word:str(line," ",word),"",out)):
   lines(s,i+1,line,str(word,s[i]),out);
 module notice(message){
-  echo(str("Frame Builder: ",message));
+  echo(str("Picture frame: ",message));
   rows=lines(message);
   color("#C0392B")for(i=[0:1:len(rows)-1])translate([0,-9*i,0])linear_extrude(1)text(rows[i],size=6,halign="center");
 }

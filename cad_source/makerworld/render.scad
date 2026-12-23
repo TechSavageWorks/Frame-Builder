@@ -35,7 +35,7 @@ function lines(s,i=0,line="",word="",out=[])=i>len(s)?concat(out,[line]):
   i==len(s)||s[i]==" "?(len(line)+len(word)>43?lines(s,i+1,word,"",concat(out,[line])):lines(s,i+1,line==""?word:str(line," ",word),"",out)):
   lines(s,i+1,line,str(word,s[i]),out);
 module notice(message){
-  echo(str("Frame Builder: ",message));
+  echo(str("Picture frame: ",message));
   rows=lines(message);
   color("#C0392B")for(i=[0:1:len(rows)-1])translate([0,-9*i,0])linear_extrude(1)text(rows[i],size=6,halign="center");
 }

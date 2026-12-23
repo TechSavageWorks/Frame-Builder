@@ -1,4 +1,4 @@
-// Frame Builder | Lightweight frame
+// Picture frame | Original Snap frame
 // Print at 100% scale without supports. Dimensions are in millimeters.
 
 /* [Picture] */
@@ -26,6 +26,10 @@ Orientation = "portrait"; // [portrait:Portrait,landscape:Landscape]
 Border_width = 12; // [10:0.5:32]
 // How far the border covers the edge of the picture.
 Picture_overlap = 2; // [0.5:0.1:5]
+// A thin ring that snaps on the front and hides the joints. Automatic leaves it off for this frame.
+Front_cover = "auto"; // [auto:Automatic,on:Add to any split frame,off:None]
+// Small covers for the joints. Not used with a front cover.
+Joint_covers = "none"; // [none:None,plain:Plain,chamfered:Clipped corners,stepped:Stepped edge]
 
 /* [Printer] */
 // Frames larger than the bed are split into parts that lock together.
@@ -52,6 +56,8 @@ Part_spacing = 3; // [1:0.5:20]
 Frame_color = "#5B6579"; // color
 // Backing panel.
 Base_color = "#FFFFFF"; // color
+// Front cover or joint covers.
+Cover_color = "#00B1B7"; // color
 
 /* [Preview] */
 // Moves the parts apart in the preview only.
@@ -72,6 +78,8 @@ Joint_base_relief = 0.25; // [0:0.05:0.3]
 Joint_grip = 0; // [0:0.005:0.12]
 // Space between the panel and the back of the frame.
 Space_behind_panel = 0.2; // [0.1:0.05:0.6]
+// Grip of the joint cover pegs.
+Cover_grip = 0.1; // [0:0.02:0.2]
 // Thickness of the bending lines of the fold-flat stand.
 Fold_thickness = 0.4; // [0.25:0.05:0.6]
 
@@ -86,8 +94,7 @@ Panel_lock_length = 40; // [36:2:72]
 Panel_lock_grip = 0.08; // [0:0.005:0.12]
 
 /* [Hidden] */
-// Made from Frame Builder 3.53.0 by cad_source/makerworld/build.cjs. Do not edit.
-Cover_color = Frame_color;
+// Made from app version 3.53.0 by cad_source/makerworld/build.cjs. Do not edit.
 function _pair(s,i=0)=s[i]=="x"?[_dec(_ss(s,0,i)),_dec(_ss(s,i+1,len(s)))]:_pair(s,i+1);
 function _dec(s,i=0)=i>=len(s)?_int(s):s[i]=="."?_int(_ss(s,0,i))+_int(_ss(s,i+1,len(s)))/pow(10,len(s)-i-1):_dec(s,i+1);
 PICTURE=Picture_size=="custom"?[Custom_width,Custom_height]:_pair(Picture_size);
@@ -95,7 +102,7 @@ BED=Printer_bed=="custom"?[Custom_bed_width,Custom_bed_depth]:_pair(Printer_bed)
 PLATE_COUNT=24;
 Bed_width=BED[0];
 Bed_depth=BED[1];
-SETTINGS=["@",["frameStyle","w","h","printedPanel","bedX","bedY","t","standType","displayOrientation","b","ov","margin","bedSafetyProfile","sectionMode","twoPartDirection","panelSplit","pc","kc","retainerClearance","frameRampClearance","frameBaseRelief","jointGrip","rg","standHinge","panelJoint","panelCenterClearance","panelPostLength","panelGrip"],["light",PICTURE[0],PICTURE[1],Panel=="printed"||Make=="base",Bed_width,Bed_depth,Panel_thickness,Stand,Orientation,Border_width,Picture_overlap,Bed_margin,Bed_protection,Frame_sections,Two_part_split,Backing_sections,Panel_clearance,Joint_clearance,Clip_clearance,Joint_underside_clearance,Joint_base_relief,Joint_grip,Space_behind_panel,Fold_thickness,Panel_joint_clearance,Panel_tongue_clearance,Panel_lock_length,Panel_lock_grip]];
+SETTINGS=["@",["frameStyle","w","h","printedPanel","bedX","bedY","t","standType","displayOrientation","b","ov","frontCover","faceplateStyle","margin","bedSafetyProfile","sectionMode","twoPartDirection","panelSplit","pc","kc","retainerClearance","frameRampClearance","frameBaseRelief","jointGrip","rg","faceplateFit","standHinge","panelJoint","panelCenterClearance","panelPostLength","panelGrip"],["original",PICTURE[0],PICTURE[1],Panel=="printed"||Make=="base",Bed_width,Bed_depth,Panel_thickness,Stand,Orientation,Border_width,Picture_overlap,Front_cover,Joint_covers,Bed_margin,Bed_protection,Frame_sections,Two_part_split,Backing_sections,Panel_clearance,Joint_clearance,Clip_clearance,Joint_underside_clearance,Joint_base_relief,Joint_grip,Space_behind_panel,Cover_grip,Fold_thickness,Panel_joint_clearance,Panel_tongue_clearance,Panel_lock_length,Panel_lock_grip]];
 
 function _g(o,k)=is_undef(o)?undef:o[2][search([k],o[1])[0]];
 function _i(o,k)=is_string(k)?_g(o,k):o[k];
@@ -583,7 +590,7 @@ function lines(s,i=0,line="",word="",out=[])=i>len(s)?concat(out,[line]):
   i==len(s)||s[i]==" "?(len(line)+len(word)>43?lines(s,i+1,word,"",concat(out,[line])):lines(s,i+1,line==""?word:str(line," ",word),"",out)):
   lines(s,i+1,line,str(word,s[i]),out);
 module notice(message){
-  echo(str("Frame Builder: ",message));
+  echo(str("Picture frame: ",message));
   rows=lines(message);
   color("#C0392B")for(i=[0:1:len(rows)-1])translate([0,-9*i,0])linear_extrude(1)text(rows[i],size=6,halign="center");
 }
