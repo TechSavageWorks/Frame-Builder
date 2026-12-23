@@ -36,9 +36,9 @@ node cad_source/makerworld/check.cjs --seconds 60 --openscad openscad
 
 ## What works
 
-- All four styles, every preset size and custom sizes, the printed backing panel with its joints, stands, wall hangers, joint covers, frame springs, printer bed size and margins, section choices and every fit control.
+- All four styles, every preset size and custom sizes, the printed backing panel with its joints, stands, wall hangers, the front cover, joint covers, frame springs, printer bed size and margins, section choices and every fit control.
 - Small fit tests from the same settings.
-- Print plates in the right orientation, on as few plates as the parts fit. Frame sections nest around each other, with the stands inside them. The frame, the backing panel and joint covers stay on separate plates, because they are often different colors.
+- Print plates in the right orientation, on as few plates as the parts fit. Frame sections nest around each other, with the stands inside them. The frame, the backing panel and the covers stay on separate plates, because they are often different colors.
 - A choice that cannot be made shows the app's own message in the preview. Backing panel plates can still be listed; do not print them for a frame that cannot be made.
 - The preview is drawn smaller than real size, because MakerWorld cannot zoom out to a whole frame. Print plates keep their real size.
 
@@ -54,7 +54,7 @@ node cad_source/makerworld/check.cjs --seconds 60 --openscad openscad
 
 Test each file in Parametric Model Maker first: open <https://makerworld.com/en/makerlab/parametricModelMaker?pageType=generator>, paste the file into **Code** and select **Generate**. That does not create a listing.
 
-MakerWorld stops after about 20 seconds and runs the whole file once for every `mw_plate_N` module, including empty ones, and once for the preview. So nothing is worked out at the top level of the file, each plate builds only its own parts, and the number of plate modules is kept low (`PLATES` in `build.cjs`). Measured on 2026-12-23 with nested plates: 8 x 10 in 7 s (Lightweight and Borderless), 16 x 20 in 14 s and 15 s, 18 x 24 in 16 to 18 s and 21 to 23 s. Borderless at 18 x 24 is close to the limit, and the time varies by a few seconds between runs.
+MakerWorld stops after about 20 seconds and runs the whole file once for every `mw_plate_N` module, including empty ones, and once for the preview. So nothing is worked out at the top level of the file, each plate builds only its own parts, and the number of plate modules is kept low (`PLATES` in `build.cjs`). Measured on 2026-12-23 with frame plates that skip the backing panel: 18 x 24 in took 15 to 17 s in Top-loading with its front cover (three runs), 17 s in Original snap with the cover, 16 s in Lightweight and 19 s in Borderless. 16 x 20 in took 16 to 17 s in the first, second and last of these. The time varies by a few seconds between runs.
 
 MakerWorld wants a cover that matches the real print and at least three photos of the print from different angles ([rule of 2026-11-19](https://forum.bambulab.com/t/new-rule-cover-real-photo-no-misleading-cover-30-days-to-comply/263032)). Rendered pictures can only support them.
 
