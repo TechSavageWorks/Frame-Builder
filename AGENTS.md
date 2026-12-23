@@ -88,6 +88,7 @@ Where this file's project-specific rules differ from the shared standard, this f
 - After changing a frame joint, seam or easel also run `node cad_source/check_frame_joints.cjs` (seconds) and `node cad_source/check_centered_splits.cjs` (about 4 minutes); both run in CI job frame-geometry.
 - A split Top-loading top rail uses the accepted Lightweight joint (TOP_RAIL), in a front made deep enough for it. Nothing may stand behind that rail: the picture slides past it. The owner wants no separate lock, key or clip parts and no small, intricate features. Three new joints for a thinner rail failed in print; reuse accepted joint shapes, and compare sliced toolpaths before a test print.
 - Lightweight and Top-loading share blindFrameJoint. Their fits in frameJointFit are final from the owner's prints. One outline makes both halves, so the shoulders always match. Keep them nearly square: at 45 degrees they spread the socket walls. Flat stops, not the ramps, set the depth. Design for a 0.4 mm nozzle: walls at least 0.8 mm, slots at least 0.3 mm. The tongue must rise at 45 degrees from the rail (no supports) and never show on the front face.
+- Arranged 3MF files use as few plates as the parts allow (owner rule, 2026-12-23). Never drop a brim the user chose, only an automatic one, and only when that saves a plate.
 - chooseLayout moves frame seams off UV tile seams without changing the section count. derive retries without a move that blocks a mount. UV tiles always stay equal.
 
 ## Cloud agent handoffs

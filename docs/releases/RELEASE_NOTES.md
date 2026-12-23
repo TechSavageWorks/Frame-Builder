@@ -7,6 +7,7 @@ Sturdier frame joints, and a Borderless easel that works on large frames.
 - When the Top-loading top rail is split (about 9 x 12 in and larger on a 256 mm bed), it now uses the same sturdy joint as the Lightweight frame. The rail is thicker to hold it: the picture sits 9 mm behind the front, and the frame is 14.4 mm deep with a 3 mm panel. With a one-piece top rail the frame stays 11 mm deep, and the picture sits 4.6 mm back (was 3.6 mm).
 - Frame seams no longer line up with the seams of a printed UV base, so each tile helps brace the frame.
 - The Front Snap Borderless easel is now a proper solid part on frames of about 20 x 30 in and larger, and on 18 x 24 in with a steep stand angle.
+- Arranged 3MF files now use fewer plates. Frame halves nest around each other with the supports inside, so an 8 x 10 in frame prints on one plate instead of three. An automatic brim is switched off when that saves a plate; a brim you choose is kept.
 - STL and 3MF exports now stop with a message if a part is not one closed solid, as STEP exports already did.
 
 **Do not mix old and new frame sections.** Lightweight and Top-loading sections do not fit sections printed from an earlier version. With a printed UV base, seams also move on the other frame styles, so reprint the whole frame.

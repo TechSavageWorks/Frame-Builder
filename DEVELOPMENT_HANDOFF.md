@@ -20,6 +20,7 @@
 - Frame seams now sit at least 30 mm from a UV tile seam where the bed allows (18 mm for Borderless).
 - borderlessEaselWeb inverted when the easel's reach was long for its fixed height. The pocket now stops early and the rest stays solid.
 - check_centered_splits was out of date, not the geometry: short frames deliberately use a hanger inset of 14 to 22 mm.
+- 3MF plates (owner, 2026-12-23: "when parts can fit on one plate, they should"): pack first keeps the saved brim's room, then tries again without the automatic brim and uses that only when it saves a plate, writing brim_type no_brim for each part. UV tiles share a plate with the frame only when everything fits on one, since they are often another color. Borderless 8 x 10 halves do not nest on a 256 mm bed. Not yet opened in Bambu Studio.
 - Known and unchanged: Lightweight has two top clips at any size. Not physically tested.
 
 ## In progress: 3.52.1 loose corners and saved settings (not released)

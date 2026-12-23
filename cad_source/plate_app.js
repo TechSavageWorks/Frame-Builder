@@ -83,7 +83,7 @@ ${isProject?'Verify the imported printer, bed, nozzle, filament and process prof
 Keep 100% scale and the imported positions and orientations.
 Print every UV face directly on PEI. Keep fold-flat supports unfolded for printing.
 Turn supports off and print by layer.
-The supplied placements protect the zones and brim allowance listed above. Do not auto-arrange them.
+${!b.safety.autoBrimOff?'':isProject?'The automatic brim is switched off for every part, so more parts fit on each plate.\n':'Set the brim type to No-brim: the parts sit too close together for a brim.\n'}The supplied placements protect the zones and brim allowance listed above. Do not auto-arrange them.
 Purge towers, custom start G-code and sequential toolhead paths are not simulated. Recheck if slicer settings change.
 Check every plate in the slicer preview before printing.
 `;}

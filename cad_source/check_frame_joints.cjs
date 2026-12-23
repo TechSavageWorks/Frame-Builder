@@ -69,5 +69,20 @@ for(const t of [3,6]){
   const rails=2*o.rl*o.t*(o.b+2);A(volume(behind)<rails,p.name+' stands in the way of the picture');
  }
 }
+// Parts share a plate whenever they fit: the 8 x 10 frame halves nest around each
+// other with both supports inside, and the automatic brim is then switched off.
+const S=require('./bed_safety.js'),P=require('./plate_layout.js'),base=require('./bambu_base_project.js'),info=require('./bambu_template.js').validate(base);
+(async()=>{
+ for(const frameStyle of ['light','solid','original']){
+  const m=F.make({frameStyle,w:203.2,h:254,t:3,standType:'rigid',printedPanel:false}),raw=m.parts.map(p=>({...p,printMesh:F.printMesh(F.mesh(p.spec),m.params,p)}));
+  const safety=S.resolve(m.params,info),plan=await P.pack(raw,m.params,{safety});
+  A.equal(plan.plates.length,1,frameStyle+' 8 x 10 parts no longer share one plate');A(plan.bed.safety.autoBrimOff);
+  const config=text=>new Map(P.projectFiles(text,base)).get('Metadata/model_settings.config');
+  A.equal(config(plan).split('key="brim_type" value="no_brim"').length-1,raw.length);
+  const roomy=await P.pack(raw.slice(0,1),m.params,{safety});A(!roomy.bed.safety.autoBrimOff&&!config(roomy).includes('brim_type'));
+ }
+ const fixed=S.resolve({bedX:256,bedY:256},{...info,config:{...info.config,brim_type:'outer_only'}});A.equal(S.withoutAutoBrim(fixed),null,'a brim the user chose must be kept');
+ console.log('PASS: 8 x 10 frames and supports share one plate');
+})().catch(e=>{console.error(e.stack);process.exitCode=1;});
 console.log('PASS: every joint wall and slot suits a 0.4 mm nozzle');
 console.log('PASS: frame joints hold and every frame seam clears the tile seams');
