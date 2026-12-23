@@ -123,6 +123,7 @@ function _g(o,k)=is_undef(o)?undef:o[2][search([k],o[1])[0]];
 function _i(o,k)=is_string(k)?_g(o,k):o[k];
 function _si(a,i,v)=is_string(i)?_p(a,i,v):[for(j=[0:1:max(len(a)-1,i)])j==i?v:a[j]];
 function _p(o,k,v)=let(i=search([k],o[1])[0])is_num(i)?[o[0],o[1],[for(j=[0:1:len(o[1])-1])j==i?v:o[2][j]]]:[o[0],concat(o[1],[k]),concat(o[2],[v])];
+function _om(o,k)=let(n=[for(i=[0:1:len(o[1])-1])if(len([for(x=k)if(x==o[1][i])x])==0)i])[o[0],[for(i=n)o[1][i]],[for(i=n)o[2][i]]];
 function _mg(a,b,i=0)=is_undef(b)||i>=len(b[1])?a:_mg(_p(a,b[1][i],b[2][i]),b,i+1);
 function _t(x)=is_list(x)?true:x?true:false;
 function _ob(x)=is_list(x)&&(x[0]=="@"||x[0]=="#"||x[0]=="$");

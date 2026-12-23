@@ -151,6 +151,7 @@ function patched(name,source){
   if(found?.length!==1)throw Error('MakerWorld patch does not match '+name+' exactly once: '+String(find).slice(0,90)+'. Review cad_source/makerworld/patches.cjs.');
   source=source.replace(find,replace);
  }
- return source;
+ // Turn a copy around: the compiler does not change a list in part of an expression.
+ return source.replace(/\?p\.reverse\(\):p\b/g,'?[...p].reverse():p');
 }
 module.exports={patched};

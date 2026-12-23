@@ -22,6 +22,7 @@ function _g(o,k)=is_undef(o)?undef:o[2][search([k],o[1])[0]];
 function _i(o,k)=is_string(k)?_g(o,k):o[k];
 function _si(a,i,v)=is_string(i)?_p(a,i,v):[for(j=[0:1:max(len(a)-1,i)])j==i?v:a[j]];
 function _p(o,k,v)=let(i=search([k],o[1])[0])is_num(i)?[o[0],o[1],[for(j=[0:1:len(o[1])-1])j==i?v:o[2][j]]]:[o[0],concat(o[1],[k]),concat(o[2],[v])];
+function _om(o,k)=let(n=[for(i=[0:1:len(o[1])-1])if(len([for(x=k)if(x==o[1][i])x])==0)i])[o[0],[for(i=n)o[1][i]],[for(i=n)o[2][i]]];
 function _mg(a,b,i=0)=is_undef(b)||i>=len(b[1])?a:_mg(_p(a,b[1][i],b[2][i]),b,i+1);
 function _t(x)=is_list(x)?true:x?true:false;
 function _ob(x)=is_list(x)&&(x[0]=="@"||x[0]=="#"||x[0]=="$");
@@ -92,7 +93,7 @@ class Compiler{
  pattern(p,scope,fn,declare){
   if(!p)return;
   if(p.type==='Identifier'){if(declare){const b=this.bind(p.name,{owner:fn});scope.set(p.name,b);}p.b=scope.get(p.name);}
-  else if(p.type==='ObjectPattern')p.properties.forEach(q=>this.pattern(q.type==='RestElement'?this.fail(q,'object rest'):q.value,scope,fn,declare));
+  else if(p.type==='ObjectPattern')p.properties.forEach(q=>this.pattern(q.value||q.argument,scope,fn,declare));
   else if(p.type==='ArrayPattern')p.elements.forEach(q=>this.pattern(q,scope,fn,declare));
   else if(p.type==='AssignmentPattern')this.pattern(p.left,scope,fn,declare);
   else if(p.type==='RestElement')this.pattern(p.argument,scope,fn,declare);
@@ -101,7 +102,7 @@ class Compiler{
  resolveFn(fn,scopes){
   const scope=new Map(),inner=[...scopes,scope];fn.isFn=true;
   fn.params.forEach(p=>this.pattern(p,scope,fn,true));
-  const defaults=p=>{if(!p)return;if(p.type==='AssignmentPattern'){this.resolveNode(p.right,inner,fn);defaults(p.left);}else if(p.type==='ObjectPattern')p.properties.forEach(q=>defaults(q.value));else if(p.type==='ArrayPattern')p.elements.forEach(defaults);};
+  const defaults=p=>{if(!p)return;if(p.type==='AssignmentPattern'){this.resolveNode(p.right,inner,fn);defaults(p.left);}else if(p.type==='ObjectPattern')p.properties.forEach(q=>defaults(q.value||q.argument));else if(p.type==='ArrayPattern')p.elements.forEach(defaults);};
   fn.params.forEach(defaults);
   if(fn.body.type==='BlockStatement')this.resolveBlock(fn.body.body,inner,fn);else this.resolveNode(fn.body,inner,fn);
  }
@@ -127,7 +128,7 @@ class Compiler{
     this.resolveNode(n.body,inner,fn);return;}
    case 'VariableDeclaration':for(const d of n.declarations){
      // Names were declared by resolveBlock.
-     const visit=p=>{if(!p)return;if(p.type==='AssignmentPattern'){this.resolveNode(p.right,scopes,fn);visit(p.left);}else if(p.type==='ObjectPattern')p.properties.forEach(q=>visit(q.value));else if(p.type==='ArrayPattern')p.elements.forEach(visit);};visit(d.id);
+     const visit=p=>{if(!p)return;if(p.type==='AssignmentPattern'){this.resolveNode(p.right,scopes,fn);visit(p.left);}else if(p.type==='ObjectPattern')p.properties.forEach(q=>visit(q.value||q.argument));else if(p.type==='ArrayPattern')p.elements.forEach(visit);};visit(d.id);
      this.resolveNode(d.init,scopes,fn);}return;
    case 'MemberExpression':this.resolveNode(n.object,scopes,fn);if(n.computed)this.resolveNode(n.property,scopes,fn);return;
    case 'Property':if(n.computed)this.resolveNode(n.key,scopes,fn);this.resolveNode(n.value,scopes,fn);return;
@@ -228,7 +229,7 @@ class Compiler{
    this.kids(x).forEach(go);
   };
   const decl=x=>{if(x.isFn){x.params.forEach(names);}if(x.type==='VariableDeclaration')x.declarations.forEach(d=>names(d.id));this.kids(x).forEach(decl);};
-  const names=p=>{if(!p)return;if(p.type==='Identifier')declared.add(p.b);else if(p.type==='ObjectPattern')p.properties.forEach(q=>names(q.value));else if(p.type==='ArrayPattern')p.elements.forEach(names);else if(p.type==='AssignmentPattern')names(p.left);};
+  const names=p=>{if(!p)return;if(p.type==='Identifier')declared.add(p.b);else if(p.type==='ObjectPattern')p.properties.forEach(q=>names(q.value||q.argument));else if(p.type==='ArrayPattern')p.elements.forEach(names);else if(p.type==='AssignmentPattern')names(p.left);};
   decl(n);go(n);for(const b of declared)r.delete(b);
   return n.changedSet=r;
  }
@@ -292,7 +293,7 @@ class Compiler{
   if(p.type==='Identifier'){if(/^[A-Za-z]\w*$/.test(value)&&!L.some(x=>x[0]===value&&false)){c.env.set(p.b,value);return;}const s=this.fresh(p.name);L.push([s,value]);c.env.set(p.b,s);return;}
   if(p.type==='AssignmentPattern'){const t=this.fresh('d');let v=value;if(!/^\w+$/.test(v)){L.push([t,v]);v=t;}this.destructure(p.left,`(is_undef(${v})?${this.ex(p.right,c)}:${v})`,c,L);return;}
   let v=value;if(!/^\w+$/.test(v)){v=this.fresh('d');L.push([v,value]);}
-  if(p.type==='ObjectPattern')for(const q of p.properties)this.destructure(q.value,`_g(${v},"${q.key.name}")`,c,L);
+  if(p.type==='ObjectPattern')for(const q of p.properties)this.destructure(q.value||q.argument,q.type==='RestElement'?`_om(${v},[${p.properties.filter(x=>x!==q).map(x=>`"${x.key.name}"`).join(',')}])`:`_g(${v},"${q.key.name}")`,c,L);
   else if(p.type==='ArrayPattern')p.elements.forEach((q,i)=>this.destructure(q,`${v}[${i}]`,c,L));
   else this.fail(p,'pattern');
  }
@@ -670,6 +671,7 @@ class Compiler{
    if(!cal.b)return `(assert(false,"${cal.name} does not exist")undef)`;
    this.fail(n,'call of '+cal.name);
   }
+  if(cal.isFn){const names=n.arguments.map(()=>this.fresh('x'));return `(let(${names.map((x,i)=>`${x}=${this.ex(n.arguments[i],c)}`).join(',')})${this.apply(cal,names,c)})`;} // a function used where it is written
   if(cal.type!=='MemberExpression')this.fail(n,'call');
   const m=cal.property.name,obj=cal.object;
   if(obj.type==='Identifier'&&!obj.b){
