@@ -13,7 +13,7 @@ const FramePlates = (() => {
  const safeBambuName=s=>String(s??'').replace(/[<>:\\/|?*"]/g,' ').replace(/\s+/g,' ').trim()||'Print plate';
  const tick=()=>new Promise(r=>setTimeout(r,0));
  const footprintCache=new WeakMap();
- const colors={frame:'#445965',frameKey:'#238392',panel:'#cbbd9e',panelKey:'#997940',faceplate:'#a17866',foot:'#658470',test:'#687c8e'};
+ const colors={frame:'#445965',frameKey:'#238392',panel:'#cbbd9e',panelKey:'#997940',faceplate:'#a17866',cover:'#6f8794',foot:'#658470',test:'#687c8e'};
  function rotation(mesh,angle){
   let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
   for(const p of mesh.vertices)for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a]);}
@@ -179,6 +179,7 @@ const FramePlates = (() => {
   if(['frame','frameKey'].includes(part.type))return {id:'frame',label:'Frame sections'};
   if(['panel','panelKey'].includes(part.type))return {id:'uv_panel',label:'UV panel'};
   if(part.type==='faceplate')return {id:'faceplates',label:'Faceplates'};
+  if(part.type==='cover')return {id:'front_cover',label:'Front cover'};
   if(part.type==='foot')return {id:'supports',label:'Rear supports'};
   return {id:part.type||'other',label:'Other parts'};
  }

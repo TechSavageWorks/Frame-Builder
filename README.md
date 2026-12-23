@@ -42,6 +42,7 @@ For makers who 3D print frames for UV-printed panels and want parts that fit the
 
 - **Four frame styles:** Original Snap, Top-Loading, Lightweight Adaptive Depth and Front Snap Borderless.
 - **Build to fit:** reinforced UV-panel joints, snap-locked frame joints, frame seams that avoid the UV base seams, optional Front Snap frame springs, one-/two-/four-section planning, centered braces, mounts and stands.
+- **Front cover:** a thin printed ring that snaps on the front of a split Top-loading or Original Snap frame and hides the joints.
 - **Panels:** standard or custom panel sizes and finished thickness, using an existing panel or a generated printable UV base.
 
 ### Inspect
@@ -131,6 +132,13 @@ The gallery covers each main feature; the Lightweight style appears in the hero 
 </details>
 
 <details>
+<summary>Front cover, exploded in front of a Top-loading frame</summary>
+
+<img src="docs/images/front-cover.png" alt="Exploded Top-loading frame with its front cover pieces in front of the frame sections">
+
+</details>
+
+<details>
 <summary>Frame settings: bezel, artwork overlap, joint faceplates and orientation</summary>
 
 <img src="docs/images/frame-settings.png" alt="Frame settings: bezel, artwork overlap, joint faceplates and orientation">
@@ -206,6 +214,7 @@ From 3.52.0, `Frame Builder.exe`, the portable download and the bundled update s
 - **Choose an output:** STL for print geometry, STEP for CAD solids, or 3MF for arranged plates. Review the selected 3MF packaging before slicing.
 - **Find assembly guidance:** open the **Assembly** tab under the viewer. **?** (or F1) shows the steps and shortcuts.
 - **Change the look:** the sun/moon button cycles **System**, **Light** and **Dark**; **Settings > Appearance** sets it directly. The theme never changes exported files.
+- **Hide the frame joints:** under **Frame > Front cover**, **Auto** adds a cover when a Top-loading top rail is split, **Add** also covers a split Original Snap frame, and **None** leaves it out. Join the frame, turn it face-up and press the cover on until it clicks.
 - **Tune a value:** most numbers show their default and range, a slider where it helps, and **Reset** to go back to the default. Hover or focus **?** for an explanation.
 
 - **Pick up where you left off:** panel, frame and printer settings are saved automatically once the preview is valid. **Settings > Model > Reset model** returns them to the defaults.
