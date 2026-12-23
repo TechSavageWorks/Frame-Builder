@@ -13,4 +13,4 @@ Sturdier frame joints, and a Borderless easel that works on large frames.
 
 To update from 3.52.1, choose Download update in the notice or in Settings > App updates, then Review and restart. For a manual installation, extract the Windows ZIP and replace your existing Frame Builder.exe while the app is closed.
 
-Windows x64 portable. The Lightweight frame joint, the main Top-loading joint and the UV tile joint were fitted through test prints with a 0.4 mm nozzle. The top rail reuses the Lightweight joint; its own test print is still pending. Printers differ, so print a fit test first.
+Windows x64 portable. The Lightweight frame joint, the main Top-loading joint and the UV tile joint were fitted through test prints with a 0.4 mm nozzle. The Top-loading top rail reuses the Lightweight joint and has not been printed separately. Printers differ, so print a fit test first.
