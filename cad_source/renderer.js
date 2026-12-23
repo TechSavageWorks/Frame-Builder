@@ -74,7 +74,7 @@ function cancelPreview(){
 function schedulePreview(input){
  cancelPreview();setStatus('updating','Updating model...');canvas.setAttribute('aria-busy','true');
  const revision=previewRevision;
- const fail=error=>{if(revision!==previewRevision)return;previewBusy=false;current=null;$('err').textContent=error.message;setStatus('invalid','Check settings');canvas.setAttribute('aria-busy','false');$('viewerSize').textContent='Check the settings. The last valid model is shown.';setExports(false);};
+ const fail=error=>{if(revision!==previewRevision)return;if(restoredSettings){resetModelSettings();return;}previewBusy=false;current=null;$('err').textContent=error.message;setStatus('invalid','Check settings');canvas.setAttribute('aria-busy','false');$('viewerSize').textContent='Check the settings. The last valid model is shown.';setExports(false);};
  const accept=({model,raw})=>{
   if(revision!==previewRevision)return;
   previewBusy=false;
@@ -84,7 +84,7 @@ function schedulePreview(input){
    if(sizeChanged){zoom=1;panX=0;panY=0;}calculateFit();lastPreview=next;
    $('viewerSize').textContent='Panel: '+fmt(next.w)+' x '+fmt(next.h)+' x '+fmt(next.t)+' mm | Frame: '+fmt(next.ow)+' x '+fmt(next.oh)+' mm';
    canvas.dataset.panelSize=[next.w,next.h,next.t].join(',');canvas.dataset.partCount=String(next.count);canvas.dataset.panelParts=String(next.panelCount);canvas.dataset.usableBed=[next.usableX,next.usableY].join(',');
-   setStatus('ready','Ready');canvas.setAttribute('aria-busy','false');setExports(true);redraw();
+   setStatus('ready','Ready');canvas.setAttribute('aria-busy','false');setExports(true);redraw();saveModelSettings();
   }catch(error){fail(error);}
  };
  const fallback=()=>{
@@ -212,7 +212,7 @@ function observeViewport(){
  viewportObserver.observe(canvas.parentElement);
 }
 observeViewport();
-selectMode('rotate');selectProjection('orthographic');update();
+selectMode('rotate');selectProjection('orthographic');restoreModelSettings();updatePlatePackaging();update();
 // Read-only diagnostics for support and regression testing.
 readViewTheme();window.addEventListener('frame-theme-change',()=>{readViewTheme();redraw();});
 window.CanvasFrameViewer=Object.freeze({version:'3.51.0',geometryVersion:'3.51.0',getState:()=>({viewerLocation:canvas.ownerDocument===document?($('viewerPane').classList.contains('is-expanded')?'expanded':'embedded'):'detached',yaw,pitch,zoom,panX,panY,mode:activeMode,projection,cameraDistance,cameraNear,cameraFar,renderer:canvas.dataset.renderer,previewEngine:canvas.dataset.previewEngine,status:canvas.dataset.previewStatus,params:lastPreview?{...lastPreview}:null,parts:SCENE.length,triangles:SCENE.reduce((n,o)=>n+o.faces.length,0),center:[...sceneCenter],baseScale,frameParts:MODEL?MODEL.params.count:0,stlBounds:RAW.map(p=>({name:p.name,size:p.printBounds.size,rotation:p.rotation})),inspected:$('partSelect').value,explode:Number($('explode').value),loading:isLoading}),getModel:()=>MODEL,getMeshes:()=>RAW.map(p=>({name:p.name,type:p.type,mesh:p.mesh,bounds:p.bounds,printMesh:p.printMesh,printBounds:p.printBounds,rotation:p.rotation})),getScene:()=>SCENE.map(p=>({name:p.name,type:p.type,vertices:p.vertices,faces:p.faces}))});

@@ -294,12 +294,17 @@ function renderSettingsBody(){
   settingsGroup('Appearance',null,el('div',{class:'settingrow'},el('span',{text:'Theme'}),themeChoice()))
  ];
  for(const section of settingsSections){try{const node=section.render();if(node)groups.push(node);}catch(_){}}
+ groups.push(settingsGroup('Model',null,el('div',{class:'settingrow'},el('span',{class:'muted',text:'Your model and printer settings are saved automatically..'}),el('button',{type:'button',class:'small',id:'resetModelButton',text:'Reset model',onclick:confirmModelReset}))));
  groups.push(settingsGroup('Layout',null,el('div',{class:'settingrow'},el('span',{class:'muted',text:'Restore the default sidebar and details sizes. The model does not change.'}),el('button',{type:'button',class:'small',text:'Reset layout',onclick:()=>{const b=byId('resetLayout');if(b)b.click();}}))));
  return groups;
 }
+function confirmModelReset(){
+ return dialog({title:'Reset the model?',subtitle:'This cannot be undone',body:['Every panel, frame and printer setting goes back to its default. Your theme, layout and imported printer project are kept.'],
+  actions:[{label:'Cancel',value:'cancel'},{label:'Reset model',kind:'primary',id:'confirmModelReset',value:'reset',run:()=>{resetModelSettings();}}]});
+}
 function showSettings(){
  settingsDialogOpen=true;
- const result=dialog({title:'Settings',subtitle:'Appearance, app updates and layout.',wide:true,body:renderSettingsBody(),actions:[{label:'Close',kind:'primary',value:'close'}],onClose:()=>{settingsDialogOpen=false;}});
+ const result=dialog({title:'Settings',subtitle:'Appearance, app updates, model and layout.',wide:true,body:renderSettingsBody(),actions:[{label:'Close',kind:'primary',value:'close'}],onClose:()=>{settingsDialogOpen=false;}});
  for(const group of byId('dlgBody').querySelectorAll('[data-theme-choice]'))syncChoiceGroup(group,currentTheme());
  return result;
 }
