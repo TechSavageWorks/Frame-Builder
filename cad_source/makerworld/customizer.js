@@ -66,9 +66,23 @@ const MakerWorldFrame=(()=>{
   const flip=part.printFlip?[1,0,0,0,0,-1,0,0,0,0,-1,0,0,0,0,1]:IDENTITY,b=extent(part.spec,flip,null);
   const w=b.max[0]-b.min[0],h=b.max[1]-b.min[1],angle=FrameV3.bedRotation(w,h,o);
   if(angle===null)throw Error('A part is larger than the usable print area. Choose a larger bed.');
-  const down=multiply([1,0,0,-b.min[0],0,1,0,-b.min[1],0,0,1,-b.min[2],0,0,0,1],flip);
-  const turn=[0,-1,0,h,1,0,0,0,0,0,1,0,0,0,0,1];
-  return {part,w:angle===90?h:w,h:angle===90?w:h,matrix:angle===90?multiply(turn,down):down};
+  return {part,w,h,angle,areas:footprint(part,b,o),down:multiply([1,0,0,-b.min[0],0,1,0,-b.min[1],0,0,1,-b.min[2],0,0,0,1],flip)};
+ }
+ // Rectangles [x0,y0,x1,y1] that cover the part on the bed. A frame section stays
+ // on the border of the frame, so other parts fit beside it and inside it.
+ function footprint(part,b,o){
+  const x0=b.min[0],y0=b.min[1],x1=b.max[0],y1=b.max[1];
+  if(part.type!=='frame'||part.printFlip||o.isBorderless)return [[0,0,x1-x0,y1-y0]];
+  return [[0,0,o.b,o.oh],[o.ow-o.b,0,o.ow,o.oh],[0,0,o.ow,o.b],[0,o.oh-o.b,o.ow,o.oh]]
+   .map(r=>[Math.max(r[0],x0)-x0,Math.max(r[1],y0)-y0,Math.min(r[2],x1)-x0,Math.min(r[3],y1)-y0]).filter(r=>r[2]-r[0]>1e-6&&r[3]-r[1]>1e-6);
+ }
+ // The pose turned on the bed by a quarter turn, k times.
+ function turned(p,k){
+  const {w,h}=p;
+  if(k===0)return {w,h,areas:p.areas,matrix:p.down};
+  if(k===1)return {w:h,h:w,areas:p.areas.map(r=>[h-r[3],r[0],h-r[1],r[2]]),matrix:multiply([0,-1,0,h,1,0,0,0,0,0,1,0,0,0,0,1],p.down)};
+  if(k===2)return {w,h,areas:p.areas.map(r=>[w-r[2],h-r[3],w-r[0],h-r[1]]),matrix:multiply([-1,0,0,w,0,-1,0,h,0,0,1,0,0,0,0,1],p.down)};
+  return {w:h,h:w,areas:p.areas.map(r=>[r[1],w-r[2],r[3],w-r[0]]),matrix:multiply([0,1,0,0,-1,0,0,w,0,0,1,0,0,0,0,1],p.down)};
  }
  function printPoses(parts,o){
   const poses=[];
@@ -81,22 +95,61 @@ const MakerWorldFrame=(()=>{
   return part.type==='faceplate'?2:0;
  }
  const ORDER=[1,0,2]; // backing panel, frame, joint covers
- // Rows of parts, deepest first. A part that needs the whole bed gets its own plate.
+ // The leftmost free place at height y, or null. Taken areas already include the gap.
+ function freeX(areas,taken,y,most){
+  const blocks=taken.flatMap(q=>areas.filter(r=>y+r[1]<q[3]-1e-7&&y+r[3]>q[1]+1e-7).map(r=>[q[0]-r[2],q[2]-r[0]]));
+  let x=0;
+  for(let i=0;i<=blocks.length;i++){
+   const ends=blocks.filter(b=>x>b[0]+1e-7&&x<b[1]-1e-7).map(b=>b[1]);
+   if(!ends.length)return x;
+   x=Math.max(...ends);
+   if(x>most+1e-7)return null;
+  }
+  return null;
+ }
+ // The lowest place on a plate for a part in one direction, or null.
+ function lowest(t,taken,W,H,below){
+  const top=Math.min(H,below)-t.h;
+  if(t.w>W+1e-7||top<-1e-7)return null;
+  const heights=[0,...taken.flatMap(q=>t.areas.map(r=>q[3]-r[1])).filter(y=>y>0&&y<=top+1e-7).sort((a,b)=>a-b)];
+  let last=-1;
+  for(const y of heights)if(y>last+1e-7){
+   last=y;
+   const x=freeX(t.areas,taken,y,W-t.w);
+   if(x!==null)return {x,y,w:t.w,h:t.h,areas:t.areas,matrix:t.matrix};
+  }
+  return null;
+ }
+ // The best place on a plate over all useful directions: lowest top edge first.
+ function place(p,taken,W,H){
+  let best=null;
+  for(const k of p.areas.length>1&&taken.length?[0,2,1,3]:[0,1]){
+   const spot=lowest(turned(p,k),taken,W,H,best?best.y+best.h-1e-6:Infinity);
+   if(spot)best=spot;
+  }
+  return best;
+ }
+ // Largest parts first, each on the first plate with room for it. Smaller parts
+ // go beside and inside the frame sections.
  function arrange(poses,o,gap,groups=ORDER){
   const reserved=o.sectionSafety?FrameBedSafety.inflatedRegions(o.sectionSafety):[];
   const front=Math.max(o.margins.front,...reserved.filter(r=>r.rect.maxY<o.bedY/2).map(r=>r.rect.maxY));
   const side=Math.max(o.margins.left,...reserved.filter(r=>r.rect.maxY>=o.bedY/2).map(r=>r.rect.maxX));
-  const W=o.bedX-side-o.margins.right,H=o.bedY-front-o.margins.back,plates=[];
+  const W=o.bedX-side-o.margins.right,H=o.bedY-front-o.margins.back;
+  let plates=[];
   for(const group of groups){
-   const list=poses.filter(p=>plateGroup(p.part)===group).sort((a,b)=>b.h-a.h);
-   let items=[],x=0,y=0,row=0;
+   const list=poses.filter(p=>plateGroup(p.part)===group).sort((a,b)=>b.w*b.h-a.w*a.h);
+   let open=[];
    for(const p of list){
-    if(items.length&&x+p.w>W){x=0;y+=row+gap;row=0;}
-    if(items.length&&(x+p.w>W||y+p.h>H)){plates.push({group,items});items=[];x=0;y=0;row=0;}
-    items.push({part:p.part,x,y,w:p.w,h:p.h,matrix:p.matrix});
-    x+=p.w+gap;row=Math.max(row,p.h);
+    let spot=null,at=0;
+    while(at<open.length&&!spot){spot=place(p,open[at].taken,W,H);if(!spot)at++;}
+    // A part that needs the whole bed gets its own plate.
+    if(!spot)spot=place(p,[],W,H)||{x:0,y:0,...turned(p,p.angle===90?1:0)};
+    const {x,y}=spot,item={part:p.part,x,y,w:spot.w,h:spot.h,matrix:spot.matrix},taken=spot.areas.map(r=>[x+r[0]-gap,y+r[1]-gap,x+r[2]+gap,y+r[3]+gap]);
+    const plate=at<open.length?{group,items:[...open[at].items,item],taken:[...open[at].taken,...taken]}:{group,items:[item],taken};
+    open=[...open.slice(0,at),plate,...open.slice(at+1)];
    }
-   if(items.length)plates.push({group,items});
+   plates=[...plates,...open];
   }
   return plates.map(q=>{
    const w=Math.max(...q.items.map(i=>i.x+i.w)),h=Math.max(...q.items.map(i=>i.y+i.h));

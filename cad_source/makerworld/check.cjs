@@ -5,7 +5,8 @@
  *
  * Random settings go through the app's geometry and the patched geometry. With
  * --openscad, the compiled file runs as well and every number of every part,
- * plate and preview position is compared.
+ * plate and preview position is compared. Parts nest on the plates, so the real
+ * meshes are also checked for parts that touch.
  */
 const fs=require('node:fs');
 const os=require('node:os');
@@ -20,7 +21,7 @@ let seed=Number(option('seed',1));
 function load(change){
  const context={TextEncoder};vm.createContext(context);
  const read=(name,file)=>{const text=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');return change?patched(name,text):text;};
- vm.runInContext(['bed_safety.js','frame_geometry.js'].map(n=>read(n,path.join(SOURCE,n))).join('\n')+'\n'+read('customizer.js',path.join(__dirname,'customizer.js'))+';globalThis.answer=(...a)=>{const M=MakerWorldFrame,[input,what,gap,explode,most,n]=a;return {all:M.build(input,what,gap,explode,most),plate:M.plate(input,what,gap,most,n),limit:M.plateLimit(input,what,most),frames:M.frameLimit(input)};};',context);
+ vm.runInContext(['csg_core.js','bed_safety.js','frame_geometry.js'].map(n=>read(n,path.join(SOURCE,n))).join('\n')+'\n'+read('customizer.js',path.join(__dirname,'customizer.js'))+';globalThis.answer=(...a)=>{const M=MakerWorldFrame,[input,what,gap,explode,most,n]=a;return {all:M.build(input,what,gap,explode,most),plate:M.plate(input,what,gap,most,n),limit:M.plateLimit(input,what,most),frames:M.frameLimit(input)};};globalThis.answer.mesh=s=>FrameV3.mesh(s);',context);
  return context.answer;
 }
 const random=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648,pick=list=>list[Math.floor(random()*list.length)];
@@ -61,6 +62,34 @@ function raised(s,z){
 }
 const onBed=plate=>plate.group!==1?plate:{...plate,items:plate.items.map(i=>({spec:raised(i.spec,i.matrix[11]),matrix:i.matrix.map((v,k)=>k===11?0:v)}))};
 
+/* ---- Room between the parts on a plate ---- */
+// The 1 mm squares of the bed that a part covers, seen from above.
+function covered(item,mesh){
+ const m=item.matrix,at=v=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2]+m[3],m[4]*v[0]+m[5]*v[1]+m[6]*v[2]+m[7]],cells=new Set(),add=(x,y)=>cells.add((Math.floor(x)+2000)*4000+Math.floor(y)+2000);
+ const {vertices,faces}=mesh(item.spec),flat=vertices.map(at);
+ for(const t of faces){
+  const p=t.map(i=>flat[i]),turn=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
+  for(let i=0;i<3;i++){const a=p[i],b=p[(i+1)%3],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*2)||1;for(let k=0;k<=n;k++)add(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);}
+  if(Math.abs(turn(p[0],p[1],p[2][0],p[2][1]))<1)continue;
+  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);
+  for(let x=Math.floor(Math.min(...xs))+.5;x<Math.max(...xs);x++)for(let y=Math.floor(Math.min(...ys))+.5;y<Math.max(...ys);y++){
+   const side=[0,1,2].map(i=>turn(p[i],p[(i+1)%3],x,y));
+   if(side.every(v=>v>=0)||side.every(v=>v<=0))add(x,y);
+  }
+ }
+ return cells;
+}
+// Parts are 3 mm apart, so no two may share or nearly share a square.
+function tooClose(plate,mesh){
+ const taken=new Map();
+ for(let i=0;i<plate.items.length;i++){
+  const cells=covered(plate.items[i],mesh);
+  for(const c of cells)for(const dx of [-4000,0,4000])for(const dy of [-1,0,1]){const other=taken.get(c+dx+dy);if(other!==undefined&&other!==i)return true;}
+  for(const c of cells)taken.set(c,i);
+ }
+ return false;
+}
+
 /* ---- OpenSCAD ---- */
 const DUMP=`
 function _dn(x)=x!=x?"null":let(a=abs(x),w0=floor(a),f0=round((a-w0)*1000000),w=f0>=1000000?w0+1:w0,f=f0>=1000000?0:f0,wh=floor(w/1000),fh=floor(f/1000))str("[\\"n\\",",x<0?-1:1,",",wh,",",w-wh*1000,",",fh,",",f-fh*1000,"]");
@@ -86,6 +115,7 @@ while(Date.now()-start<seconds*1000||count<20){
  if(plates.length>expected.limit)throw Error(`plateLimit is ${expected.limit}, but there are ${plates.length} plates (${what}): ${JSON.stringify(input)}`);
  const frames=what==='tests'?0:plates.filter(p=>p.group!==1).length;
  if(frames>expected.frames)throw Error(`frameLimit is ${expected.frames}, but there are ${frames} frame plates (${what}): ${JSON.stringify(input)}`);
+ if(plates.some(p=>p.group!==1&&p.items.length>1&&tooClose(p,app.mesh)))throw Error(`Parts touch on a plate (${what}): ${JSON.stringify(input)}`);
  // Without a preview message, plate n is the same plate as in the complete list.
  if(!expected.all.message&&difference(plates[n-1]||{group:0,items:[]},expected.plate)!==null)throw Error(`Plate ${n} differs from the complete list (${what}): ${JSON.stringify(input)}`);
  for(const [name,result] of [['patched source',json(short(input,what,3,0,MOST,n))],...(openscad?[['OpenSCAD',runScad(library,folder,input,what,n)]]:[])]){
