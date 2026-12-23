@@ -15,4 +15,4 @@ This version also includes everything from 3.52.1: the sturdier UV base joint, t
 
 To update from 3.52.0, choose Download update in the notice or in Settings > App updates, then Review and restart. For a manual installation, extract the Windows ZIP and replace your existing Frame Builder.exe while the app is closed.
 
-Windows x64 portable. The new joints are checked in software only. No physical print testing is included, so print a fit test first.
+Windows x64 portable. The Lightweight frame joint and the UV tile joint were fitted through test prints with a 0.4 mm nozzle. The Top-loading joints are still being test printed. Printers differ, so print a fit test first.
