@@ -12,7 +12,7 @@ function readPlateSafety(o=current||MODEL?.params){
  return FrameBedSafety.resolve({...o,bedSafetyProfile:$('bedSafetyProfile').value,reservedFront:Number($('reservedFront').value),exclusionClearance:Number($('exclusionClearance').value),extraBrim:Number($('extraBrim').value)},info);
 }
 function readPlateGap(){return $('partSpacing').value.trim()===''?NaN:Number($('partSpacing').value);}
-function plateRaw(raw,scope){return raw.filter(p=>!p.bundledIn).filter(p=>scope==='frame'?['frame','frameKey','faceplate','foot'].includes(p.type):scope==='panel'?['panel','panelKey'].includes(p.type):true);}
+function plateRaw(raw,scope){return raw.filter(p=>!p.bundledIn).filter(p=>scope==='frame'?['frame','frameKey','faceplate','cover','foot'].includes(p.type):scope==='panel'?['panel','panelKey'].includes(p.type):true);}
 function plateSnapshot(scope='all'){return {model:MODEL,raw:plateRaw(RAW,scope),plateGap:readPlateGap(),platePackaging:readPlatePackaging(),bambuTemplate:readBambuTemplate(),scope};}
 function validPlateGap(){const n=readPlateGap();return Number.isFinite(n)&&n>=0&&n<=30;}
 function setPlateButtons(){

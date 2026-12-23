@@ -15,7 +15,7 @@ async function writePlates(raw,model,output,gap=3,scope='all',packaging='portabl
  vm.runInContext(fs.readFileSync(path.join(__dirname,'plate_layout.js'),'utf8')+'\n'+app.slice(app.indexOf('function crc32('),app.indexOf('function readme('))+'\nthis.P=FramePlates;this.Z=zip;',context);
  const plateApp=fs.readFileSync(path.join(__dirname,'plate_app.js'),'utf8');
  vm.runInContext(plateApp.slice(plateApp.indexOf('function plateInstructions('),plateApp.indexOf('async function arrangedFiles('))+'\nthis.instructions=plateInstructions;',context);
- const selected=raw.filter(p=>!p.bundledIn).filter(p=>scope==='frame'?['frame','frameKey','faceplate','foot'].includes(p.type):scope==='panel'?['panel','panelKey'].includes(p.type):true);
+ const selected=raw.filter(p=>!p.bundledIn).filter(p=>scope==='frame'?['frame','frameKey','faceplate','cover','foot'].includes(p.type):scope==='panel'?['panel','panelKey'].includes(p.type):true);
  const plan=await context.P.pack(selected,model.params,{gap,safety:FrameBedSafety.resolve(model.params,BambuTemplate.validate(template))});fs.mkdirSync(output,{recursive:true});
  const choice=BambuTemplate.resolvePackaging(packaging,template,plan.bed);packaging=choice.packaging;
  const write=async(file,source)=>{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,Buffer.from(await context.Z(source).arrayBuffer()));};

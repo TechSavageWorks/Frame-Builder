@@ -11,11 +11,11 @@ const volume=solid=>{let v=0;for(const p of solid.polygons){const a=p.vertices[0
 const LIMITS={
  light:[{play:.2,pull:4,lift:1.2,up:.45}],
  // The accepted fit catches 0.08 mm early, so the halves rest just below flush.
- solid:[{play:.2,pull:6,lift:1.2,rest:-.1},{play:.2,pull:4,lift:1.2,up:.45}],
+ solid:[{play:.2,pull:6,lift:1.2,rest:-.1}], // its top rail joint is checked below
  original:[{play:.2,pull:7,lift:7},{play:.2,pull:2,lift:7}],
  borderless:[{play:.2,pull:2.5,lift:7}]};
 for(const [frameStyle,limits] of Object.entries(LIMITS)){
- const parts=F.frameJointFitTest({frameStyle,w:406.4,h:508,t:3,standType:'none'}).parts;
+ const parts=F.frameJointFitTest({frameStyle,w:406.4,h:508,t:3,standType:'none'}).parts.filter(p=>frameStyle!=='solid'||p.testGroup!=='Frame_Top_Joint');
  A.equal(parts.length,limits.length*2);
  limits.forEach((limit,k)=>{
   const [male,socket]=parts.slice(2*k,2*k+2),fixed=F.evaluate(socket.spec);
@@ -51,24 +51,56 @@ for(const frameStyle of ['light','solid'])for(const b of [12,14,18])for(const kc
  }
 }
 // The owner accepted these joints from prints: later changes must keep the shape
-// itself, wherever it sits. The top rail reuses the Lightweight joint, and the
-// picture slides past, so nothing in that joint may stand behind the rail.
+// itself, wherever it sits.
 const same=(o,j,p,k)=>['male','socket'].every(v=>{
- const part=(q,c)=>F.shift(F.frameIntegral(q,c,v),0,0,c.topRail?0:c.height-c.railHeight),a=part(o,j),b=part(p,k);
+ const part=(q,c)=>F.shift(F.frameIntegral(q,c,v),0,0,c.height-c.railHeight),a=part(o,j),b=part(p,k);
  // Compare below the rear surface: a deeper rail only makes the socket's opening taller.
  const zone=F.box(-1,0,0,14,14,k.height),solid=x=>F.evaluate({op:'intersect',items:[x,zone]}),[x,y]=[a,b].map(solid);
  return Math.abs(volume(x)-volume(y))<.01&&Math.abs(volume(x.intersect(y))-volume(y))<.01;});
+const rail={at:[0,6],axis:'x'};
 for(const t of [3,6]){
- const size={w:406.4,h:508,standType:'none'},top={at:[0,6],axis:'x'};
- const light=F.derive({...size,frameStyle:'light',t:3}),o=F.derive({...size,frameStyle:'solid',t}),one=F.derive({...size,w:203.2,h:254,frameStyle:'solid',t:3});
- A.equal(one.d,11);A.equal(one.front,4.6);
- A(same(o,{...top,height:8,railHeight:o.front,topRail:true},light,{...top,height:8,railHeight:8}),'the top rail joint is no longer the Lightweight joint');
- A(same(o,{...top,height:o.frameJointDepth,railHeight:o.d},one,{...top,height:11,railHeight:11}),'the main joint changed with the rail depth');
- for(const p of F.make({...size,frameStyle:'solid',t}).parts.filter(p=>p.cell&&p.cell.row===p.cell.ny-1)){
+ const size={w:406.4,h:508,standType:'none'},o=F.derive({...size,frameStyle:'solid',t}),one=F.derive({...size,w:203.2,h:254,frameStyle:'solid',t:3});
+ A.equal(o.front,4.6);if(t===3)A.equal(o.d,11);
+ A(same(o,{...rail,height:o.frameJointDepth,railHeight:o.d},one,{...rail,height:11,railHeight:11}),'the main joint changed with the rail depth');
+ // The picture slides past the top rail, so nothing may stand behind it.
+ for(const p of F.make({...size,frameStyle:'solid',t}).parts.filter(p=>p.type==='frame'&&p.cell.row===p.cell.ny-1)){
   const behind=F.evaluate({op:'intersect',items:[p.spec,F.box(o.q+.1,o.oh-o.b-1,o.front+.01,o.ow-2*o.q-.2,o.b+2,o.t)]});
   const rails=2*o.rl*o.t*(o.b+2);A(volume(behind)<rails,p.name+' stands in the way of the picture');
  }
 }
+// Top rail joint and front cover: volumes of the owner's accepted test pieces, and
+// how they seat. The prongs are drawn spread, so check them pressed together too.
+const move=(spec,x,y,z)=>F.evaluate({op:'transform',base:spec,matrix:[1,0,0,x,0,1,0,y,0,0,1,z,0,0,0,1]});
+for(const [frameStyle,accepted,force] of [['solid',[1812.35,1698.14,1724.52],20],['original',[950.06,877.72,1619.55],8]]){
+ const {params:o,parts}=F.frameJointFitTest({frameStyle,frontCover:'on',w:279.4,h:355.6,t:3,standType:'none'}),[male,socket,cover]=parts.filter(p=>p.testGroup==='Frame_Top_Joint');
+ [male,socket,cover].forEach((p,i)=>A(Math.abs(volume(F.evaluate(p.spec))-accepted[i])<.05,frameStyle+' '+p.name+' is no longer the accepted shape'));
+ const R=o.front,at={...rail,height:R},tongue=F.topRailTongue(o,at,-.16),hole=F.evaluate(socket.spec);
+ A(volume(F.evaluate(tongue).intersect(hole))<.2,frameStyle+': the pressed prongs do not fit their socket');
+ const press=volume(F.evaluate(male.spec).intersect(hole)),pull=volume(move(tongue,-.4,0,0).intersect(hole));
+ A(press>force*.7&&press<force*1.1,frameStyle+': prong preload changed');A(pull>.3,frameStyle+': the hooks do not catch');
+ // The post backs the prongs without touching them.
+ const post=F.coverPeg(o,at);for(const y of [-.03,0,.03])A(volume(move(post,0,y,0).intersect(F.evaluate(tongue)))<.01,frameStyle+': the cover post spreads the prongs');
+ const half=F.evaluate(socket.spec),on=volume(move(cover.spec,0,0,0).intersect(half)),lifted=volume(move(cover.spec,0,0,-.3).intersect(half));
+ A(on<.1,frameStyle+': the cover does not sit flat');A(lifted>.3,frameStyle+': the cover snaps do not catch');
+ console.log(frameStyle,'top rail joint and cover: preload',press.toFixed(1),'mm3, hook',pull.toFixed(2),'mm3, cover catch',lifted.toFixed(2),'mm3');
+}
+// Cover sections: each fits the bed, no seam or snap pocket meets a joint or a rear
+// mount, and every section is held by snaps.
+let covers=0;
+for(const bed of [180,220,256,300])for(const frameStyle of ['solid','original'])for(const [a,b] of [...inches,[24,36]])for(const [w,h] of [[a,b],[b,a]])for(const bezel of a===11?[10.8,12,20]:[12]){
+ const o=F.derive({frameStyle,frontCover:'on',w:w*25.4,h:h*25.4,t:3,b:bezel,bedX:bed,bedY:bed}),l=o.coverLayout,tag=[frameStyle,w+'x'+h,bed,bezel].join(' ');
+ if(!o.frameConnectors.length){A.equal(o.coverCount,0);continue;}
+ covers++;A(l.cells.length<=o.count,tag+': more cover pieces than frame sections');
+ const blocked=F.coverBlocked(o);
+ for(const s of l.snaps)for(const [lo,hi] of blocked[s.rail])A(s.at+11.8<=lo+1e-6||s.at-11.8>=hi-1e-6,tag+': snap at '+s.rail+' '+s.at+' is in the way');
+ for(const c of l.cells){A(F.bedRotation(c.w,c.h,o)!==null,tag+': a cover piece does not fit the bed');
+  const inside=l.snaps.filter(s=>{const [x,y]={bottom:[s.at,1],top:[s.at,o.oh-1],left:[1,s.at],right:[o.ow-1,s.at]}[s.rail];return x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h;});
+  A(inside.length>=(c.side?1:2),tag+': a cover piece has only '+inside.length+' snaps');}
+}
+A.equal(F.derive({frameStyle:'solid',w:203.2,h:254}).coverCount,0);A(F.derive({frameStyle:'solid',w:279.4,h:355.6}).coverCount>0);
+A.equal(F.derive({frameStyle:'solid',w:279.4,h:355.6,frontCover:'off'}).coverCount,0);A.equal(F.derive({frameStyle:'original',w:279.4,h:355.6}).coverCount,0);
+A.equal(F.derive({frameStyle:'light',w:279.4,h:355.6,frontCover:'on'}).coverCount,0);
+console.log('PASS:',covers,'cover layouts are clear of joints and mounts');
 // Parts share a plate whenever they fit: the 8 x 10 frame halves nest around each
 // other with both supports inside, and the automatic brim is then switched off.
 const S=require('./bed_safety.js'),P=require('./plate_layout.js'),base=require('./bambu_base_project.js'),info=require('./bambu_template.js').validate(base);

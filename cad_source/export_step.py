@@ -136,7 +136,7 @@ def export(specfile: pathlib.Path,out: pathlib.Path,checks: bool=True) -> dict:
         if p['type']=='foot':
             display=b.build(p['displaySpec']).translate(tuple(p['displayOffset']))
             stands.append((p['name'],display));structural_cores[p['name']]=display
-        elif p['type'] in ('frame','frameKey','faceplate'):
+        elif p['type'] in ('frame','frameKey','faceplate','cover'):
             displayed=b.build(p['displaySpec']) if p.get('displaySpec') else shape
             frames.append((p['name'],displayed));structural_cores[p['name']]=displayed
         elif p['type'] in ('panel','panelKey'): panels.append((p['name'],shape))
@@ -162,7 +162,8 @@ def export(specfile: pathlib.Path,out: pathlib.Path,checks: bool=True) -> dict:
             core_a=structural_cores.get(an,a);core_b=structural_cores.get(bn,other)
             intersection=core_a.intersect(core_b)
             residual=abs(intersection.Volume()) if intersection.Solids() else 0
-        faceplate='faceplate' in (types.get(an),types.get(bn))
+        # Snap posts and spread prongs are drawn as printed, so they press on their mates.
+        faceplate=bool({'faceplate','cover'}&{types.get(an),types.get(bn)}) or 'Top' in an and 'Top' in bn and data['params'].get('coverWanted') is not None
         expected=volume>1e-3 and (faceplate or residual<1e-3)
         report['intersections'].append({'a':an,'b':bn,'volume_mm3':volume,'unexplained_volume_mm3':residual,'intentional_elastic_fit':expected})
         if residual>1e-3 and not faceplate:raise ValueError(f'Unexpected assembly interference: {an}, {bn}, volume {residual}')
