@@ -80,7 +80,7 @@ Where this file's project-specific rules differ from the shared standard, this f
 ## Loose pieces and saved settings (3.52.1)
 
 - After any geometry change run `node cad_source/check_loose_pieces.cjs` (about 3 minutes; CI job printable-parts). Every part must be one closed solid and joined UV tiles must not overlap, at every preset size.
-- UV tiles join with wedge tabs (PANEL_TAB, panelTabCenters and panelTab in frame_geometry.js) plus hooked arms on the outside perimeter only. Where tiles meet at an inner corner, slots from crossing seams must stay clear of each other. Do not restore the narrow inner posts: the owner's test print found them loose and one lifted off the bed.
+- UV tiles join with wedge tabs (PANEL_TAB, panelTabCenters and panelTab in frame_geometry.js) plus hooked arms on the outside perimeter only. Where tiles meet at an inner corner, slots from crossing seams must stay clear of each other. Do not restore the narrow inner posts: the owner's test print found them loose and one lifted off the bed. The tab and hook sizes are final from the owner's prints (2026-12-23); do not change them without a new print.
 - Model settings are stored as frame-builder.model-settings.v1, only after a valid preview. Unusable saved settings must fall back to the defaults: the updater's health check needs a ready preview, so a bad value would roll back an update. scripts/settings-integration.cjs covers this.
 
 ## Cloud agent handoffs

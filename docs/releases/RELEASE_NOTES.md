@@ -3,7 +3,7 @@
 A sturdier joint for printed UV bases, and settings that stay put.
 
 - Printed UV base tiles now join with wide wedge tabs along every seam, in place of narrow posts, for a tighter and sturdier fit.
-- The outside edges of those tiles now lock with snap hooks that catch behind a step. The shortest arm length is now 36 mm.
+- The outside edges of those tiles now lock with angled snap hooks that lock behind a step. The shortest arm length is now 36 mm.
 - Larger printed UV bases no longer print with a loose piece at the inner corners, and the 11 x 14 in STEP set exports again.
 - Your model and printer settings are kept when you close and reopen the app.
 - Settings has a Reset model button that returns every panel, frame and printer setting to its default.
@@ -13,4 +13,4 @@ A sturdier joint for printed UV bases, and settings that stay put.
 
 To update from 3.52.0, choose Download update in the notice or in Settings > App updates, then Review and restart. For a manual installation, extract the Windows ZIP and replace your existing Frame Builder.exe while the app is closed.
 
-Windows x64 portable. The new joint is checked in software only. No physical print testing is included, so print a fit test first.
+Windows x64 portable. The new tile joint was fitted through several test prints with a 0.4 mm nozzle, ending with a small hook sample. A complete large base has not been test printed with the final hooks, and printers differ, so print a fit test first.
