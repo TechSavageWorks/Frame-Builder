@@ -1,5 +1,34 @@
 # Frame Builder development handoff
 
+## In progress: 3.53.0 frame joints, seams and easel (not released)
+
+- Owner approved on 2026-12-22: fix the Lightweight and Top-loading joints, the Top-loading top rail, frame seams that sit on UV tile seams, and the broken Borderless easel; then update the app and exported files. Stacked on the 3.52.1 branch. Publishing waits for a test print.
+- Measured on the generated joints at 0.16 mm clearance. Pull-apart play: 0.16 mm (was 0.30). Fold before the joint resists: Lightweight 1.3 degrees (was 4.1), Top-loading 0.9 (was 2.7). Snap catch: 0.50 mm (was 0.29).
+- Owner's first Lightweight print (2026-12-22): snap feel is right. The tongue half sat about 0.25 mm proud, the socket walls bulged beside the seam, and there was nothing to release the catch with. Changes: flat stops under the cheeks (the 45-degree ramps never touch), nearly square shoulders (45 degrees wedged the walls apart; likely cause, not yet confirmed by print), a 0.80 mm release tab behind deep rails, and no wall under 0.8 mm. frameLatchSlack (not in the interface) sets the room above the barb.
+- Owner's second Lightweight print (2026-12-22): 0.12 and 0.32 mm of room both snap very well, and 0.32 sits more flush at the top and bottom. 0.32 is now the default for deep rails.
+- Known: with a 180 mm bed at 16x20 in, a rigid stand passes just behind one release tab. It does not touch.
+- Owner's Top-loading print (2026-12-22): the top rail pair was extremely loose and flimsy; the main joint went together fine but its tongue half stood a bit proud (face not stated).
+- Top rail, first replacement: a separate snap-in key. Dropped after two prints (see below); the owner wants no separate lock, key or clip parts.
+- Main joint: cause not proven. Its tongue is 7.7 mm (4.7 on Lightweight) over the same 0.4 mm ramp gap, so a rough underside may hold it up. The ramp is now 0.3 mm lower past the stops. frameStopEase lowers the stops (0 on Lightweight, 0.2 on Top-loading).
+- Owner's third Top-loading print (2026-12-23): stops 0.2 mm lower sit more flush but the joint is a bit loose; the rail ends can shift against each other with the key.
+- Owner's fourth Top-loading print (2026-12-23): of three main pairs only the tightest is usable (frameLatchSlack -0.08, stops 0.2 lower, 0.10 mm side clearance): snug and pretty flush. The owner likes pressing its tab in by hand until it clicks. It is now the default in frameJointFit (0.06 mm under the clearance setting); do not loosen it. The key was still unusable.
+- Lightweight keeps its two-groove fit (owner, 2026-12-23) unless a later print shows a problem.
+- Top rail, third design: two arms side by side through the full 4.6 mm. None of its three fits even started to connect (owner, 2026-12-23: too complicated, details too fine for a 0.4 mm nozzle). Likely cause: long matching outlines from the first layer up, 0.06 to 0.10 mm of room and none at the middle seam. In a section check, 0.1 mm of first-layer spread per side already blocks entry. Do not retry new shapes in a 4.6 mm rail.
+- Top rail, fourth design: the Lightweight joint in a 9 mm rail. Never printed; the owner did not want a 14.4 mm deep frame.
+- Top rail now (owner's idea, 2026-12-23): the Original snap joint in the 4.6 mm rail, with a printed cover that snaps on the front of the whole frame and hides it. The frame is 11 mm deep again, plus the 1.6 mm cover.
+  - First print: 1.2 mm prongs were very loose, though the cover made them sturdier. Second print: 1.8 mm prongs drawn 0.40 mm spread fitted tightly (three grooves), but the cover's 1.8 mm center post spread them and the rail bulged about 0.2 to 0.3 mm past the cover (photo estimate).
+  - Final: the post is 1.4 mm (about 0.1 mm of room per side), and the socket walls' outer faces are set back 0.20 mm at the seam, tapering to nothing over 12 mm (owner's idea, like the UV hook arms). The owner accepted this version **without printing it** ("I trust the next iteration will be fine"). check_frame_joints.cjs holds the exact volumes of those test pieces.
+  - The top rail joint slides along the rail; the other Top-loading joints drop in from behind. One piece cannot do both, so chooseLayout needs two rows whenever the top rail is split. A 10 x 8 in landscape frame on a 256 mm bed therefore has four sections (was two).
+- Cover snaps: a stiff 8 mm post pushes a 1.2 mm bar in the frame, held at both ends of a 22 mm slot, and a 0.5 mm lip catches behind it. The deep snap (2.4 mm bar) was printed and is used everywhere except in the Original's 2.4 mm top rail, which has a shorter one (1.2 mm bar).
+- **Original snap with the cover has never been printed.** It is off by default and then the frame keeps its released geometry (compared part by part with main). With the cover on, its top rail uses the same new joint. A 0.6 mm lip was also drawn; 0.5 mm was kept because the longer lip would bend the bar about 20% more than the printed one. Checked in the model and in PrusaSlicer toolpaths (0.4 mm nozzle, 0.2 mm layers).
+- The UV tile joint is settled (owner: "perfect", 2026-12-23) and merged from PR 24 at 8b06b7c.
+- With a one-piece top rail the front depth is 4.6 mm (was 3.6); total depth is unchanged for 3 mm panels.
+- Frame seams now sit at least 30 mm from a UV tile seam where the bed allows (18 mm for Borderless).
+- borderlessEaselWeb inverted when the easel's reach was long for its fixed height. The pocket now stops early and the rest stays solid.
+- check_centered_splits was out of date, not the geometry: short frames deliberately use a hanger inset of 14 to 22 mm.
+- 3MF plates (owner, 2026-12-23: "when parts can fit on one plate, they should"): pack first keeps the saved brim's room, then tries again without the automatic brim and uses that only when it saves a plate, writing brim_type no_brim for each part. UV tiles share a plate with the frame only when everything fits on one, since they are often another color. Borderless 8 x 10 halves do not nest on a 256 mm bed. Not yet opened in Bambu Studio.
+- Known and unchanged: Lightweight has two top clips at any size. Not physically tested.
+
 ## Current verified state: 3.52.1 tile joint, loose corners and saved settings (released 2026-12-23)
 
 - Release https://github.com/TechSavageWorks/Frame-Builder/releases/tag/v3.52.1. Tag v3.52.1 points at 70908f39a554a0d5676804ae33ca971d87c7f3d1 (PR 24). It is stable and latest.

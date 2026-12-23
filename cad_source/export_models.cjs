@@ -12,7 +12,7 @@ function writeSTEP(raw,model,out){
  for(const p of parts.filter(p=>!p.bundledIn))fs.writeFileSync(path.join(out,'STEP','Parts',p.name+'_Print_Orientation.step'),STEP.write([{...p,transform:STEP.printTransform(p)}],p.name));
  if(!('panel' in model))return;
  const dir=path.join(out,'STEP','Assemblies');fs.mkdirSync(dir,{recursive:true});
- const F=load(),frame=parts.filter(p=>['frame','frameKey','faceplate'].includes(p.type)).map(p=>p.displaySpec?{...p,topology:STEP.topology(F.mesh(p.displaySpec))}:p),panel=parts.filter(p=>p.type==='panel'||p.type==='panelKey');
+ const F=load(),frame=parts.filter(p=>['frame','frameKey','faceplate','cover'].includes(p.type)).map(p=>p.displaySpec?{...p,topology:STEP.topology(F.mesh(p.displaySpec))}:p),panel=parts.filter(p=>p.type==='panel'||p.type==='panelKey');
  fs.writeFileSync(path.join(dir,'Frame_Assembly.step'),STEP.write(frame,'Frame_Assembly'));
  if(panel.length){fs.writeFileSync(path.join(dir,'UV_Base_Assembly.step'),STEP.write(panel,'UV_Base_Assembly'));fs.writeFileSync(path.join(dir,'Frame_and_UV_Base_Assembly.step'),STEP.write([...frame,...panel],'Frame_and_UV_Base_Assembly'));}
  const pose=p=>{const v=F.frameShelfPoint(p,model.params);return [v[0],-v[2],v[1]];};

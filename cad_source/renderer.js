@@ -6,7 +6,7 @@ let projection='orthographic',cameraDistance=500,cameraNear=1,cameraFar=2000;
 let program=null,meshes=[],softCtx=null,activeMode='rotate',drag=null;
 const pointers=new Map();
 const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
-const colors={frameKey:[88,137,148],faceplate:[176,146,105],frame:[55,65,73],clip:[106,121,133],key:[209,145,60],panel:[214,202,181],panelKey:[71,132,147],foot:[55,65,73],spacer:[106,121,133]};
+const colors={frameKey:[88,137,148],faceplate:[176,146,105],cover:[92,106,117],frame:[55,65,73],clip:[106,121,133],key:[209,145,60],panel:[214,202,181],panelKey:[71,132,147],foot:[55,65,73],spacer:[106,121,133]};
 // Screen colors follow the app theme (3.52). Exported files never use these.
 const darkColors={frame:[124,136,150],foot:[124,136,150],clip:[156,168,180],spacer:[156,168,180]};
 let viewBackground=[233,235,240],darkView=false;

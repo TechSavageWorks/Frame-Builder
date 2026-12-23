@@ -50,10 +50,18 @@ const FrameBedSafety=(()=>{
   // Generic beds keep user margins and explicit reserves, with an honest notice.
   return {version:'3.51.0',mode,printer:matching?info.printer:x1?'Bambu Lab X1 Carbon':'Custom / unmatched bed',profileMatched:matching,
    source:matching?'saved project + safety reservations':x1?'X1C safety reservations':'custom reservations',
-   regions,clearance_mm:clearance,skirtAllowance_mm:skirt,skirtEnvelope:skirt>0?'plate_bounding_rectangle':'none',brimSkirtAllowance_mm:halo,profileBrim_mm:brim,extraAllowance_mm:extra,
+   regions,clearance_mm:clearance,skirtAllowance_mm:skirt,skirtEnvelope:skirt>0?'plate_bounding_rectangle':'none',brimSkirtAllowance_mm:halo,profileBrim_mm:brim,autoBrim:type==='auto_brim',extraAllowance_mm:extra,
    frontReserved_mm:frontDepth,toolpathPadding_mm:clean(clearance+halo),
    notice:info&&!matching?'The saved project bed does not match. Its exclusions and brim settings are not applied; use a matching project or explicit custom reserves.':matching&&!x1?'Saved printer exclusion regions are protected. Custom start G-code and new calibration paths require appropriate additional reserves.':'X1C cutter, left strip and front calibration/priming reserves remain protected even with zero outer margins.',
    physicalPrintTested:false,toolpathSimulation:false};
+ }
+ // A saved "auto" brim is only an allowance: these flat parts rarely get one. A
+ // tighter layout may drop it, and must then switch the brim off for each part.
+ // A chosen brim width, extra allowance or skirt is never dropped.
+ function withoutAutoBrim(safety){
+  if(!safety.autoBrim||safety.autoBrimOff)return null;
+  const halo=clean(Math.max(safety.extraAllowance_mm,safety.skirtAllowance_mm));if(halo>=safety.brimSkirtAllowance_mm)return null;
+  return {...safety,autoBrimOff:true,brimSkirtAllowance_mm:halo,toolpathPadding_mm:clean(safety.clearance_mm+halo)};
  }
  function inflatedRegions(safety){const p=safety.toolpathPadding_mm;return safety.regions.map(r=>({...r,rect:{x:r.rect.x-p,y:r.rect.y-p,maxX:r.rect.maxX+p,maxY:r.rect.maxY+p}}));}
  function margins(o,safety){const m=o.margins||{left:o.margin??3,right:o.margin??3,front:o.margin??3,back:o.margin??3},p=safety.toolpathPadding_mm;
@@ -101,6 +109,6 @@ const FrameBedSafety=(()=>{
   }
   return null;
  }
- return {resolve,polygons,inflatedRegions,margins,validateEntry,validatePlate,triangleRect,envelopePosition};
+ return {resolve,withoutAutoBrim,polygons,inflatedRegions,margins,validateEntry,validatePlate,triangleRect,envelopePosition};
 })();
 if(typeof module!=='undefined')module.exports=FrameBedSafety;

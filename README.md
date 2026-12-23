@@ -41,7 +41,8 @@ For makers who 3D print frames for UV-printed panels and want parts that fit the
 ### Design
 
 - **Four frame styles:** Original Snap, Top-Loading, Lightweight Adaptive Depth and Front Snap Borderless.
-- **Build to fit:** reinforced UV-panel joints, optional Front Snap frame springs, one-/two-/four-section planning, centered braces, mounts and stands.
+- **Build to fit:** reinforced UV-panel joints, snap-locked frame joints, frame seams that avoid the UV base seams, optional Front Snap frame springs, one-/two-/four-section planning, centered braces, mounts and stands.
+- **Front cover:** a thin printed ring that snaps on the front of a split Top-loading or Original Snap frame and hides the joints.
 - **Panels:** standard or custom panel sizes and finished thickness, using an existing panel or a generated printable UV base.
 
 ### Inspect
@@ -131,6 +132,13 @@ The gallery covers each main feature; the Lightweight style appears in the hero 
 </details>
 
 <details>
+<summary>Front cover, exploded in front of a Top-loading frame</summary>
+
+<img src="docs/images/front-cover.png" alt="Exploded Top-loading frame with its front cover pieces in front of the frame sections">
+
+</details>
+
+<details>
 <summary>Frame settings: bezel, artwork overlap, joint faceplates and orientation</summary>
 
 <img src="docs/images/frame-settings.png" alt="Frame settings: bezel, artwork overlap, joint faceplates and orientation">
@@ -174,7 +182,7 @@ The gallery covers each main feature; the Lightweight style appears in the hero 
 
 | File | What it is |
 | --- | --- |
-| `Frame_Builder_<version>_Windows_x64.zip` | The portable app (for example `Frame_Builder_3.52.1_Windows_x64.zip`). Extract it and run `Frame Builder.exe`. **Start here.** |
+| `Frame_Builder_<version>_Windows_x64.zip` | The portable app (for example `Frame_Builder_3.53.0_Windows_x64.zip`). Extract it and run `Frame Builder.exe`. **Start here.** |
 | `Frame_Builder_<version>_Windows_x64.exe` | The app on its own, the file the in-app updater downloads. The versioned name is only the download name. |
 | `SHA256SUMS.txt` | SHA-256 hashes of the release files. |
 | `update-manifest.json` | The update manifest the app reads. |
@@ -206,6 +214,7 @@ From 3.52.0, `Frame Builder.exe`, the portable download and the bundled update s
 - **Choose an output:** STL for print geometry, STEP for CAD solids, or 3MF for arranged plates. Review the selected 3MF packaging before slicing.
 - **Find assembly guidance:** open the **Assembly** tab under the viewer. **?** (or F1) shows the steps and shortcuts.
 - **Change the look:** the sun/moon button cycles **System**, **Light** and **Dark**; **Settings > Appearance** sets it directly. The theme never changes exported files.
+- **Hide the frame joints:** under **Frame > Front cover**, **Auto** adds a cover when a Top-loading top rail is split, **Add** also covers a split Original Snap frame, and **None** leaves it out. Join the frame, turn it face-up and press the cover on until it clicks.
 - **Tune a value:** most numbers show their default and range, a slider where it helps, and **Reset** to go back to the default. Hover or focus **?** for an explanation.
 
 - **Pick up where you left off:** panel, frame and printer settings are saved automatically once the preview is valid. **Settings > Model > Reset model** returns them to the defaults.
@@ -249,6 +258,7 @@ Checks run at startup, every five minutes while online, and on a focus return af
 - **Export or restart unavailable:** wait for the model/export operation to finish and check any visible validation message.
 - **Update check failed:** check connectivity and retry when the app's cooldown permits. A failed check does not mean you are current.
 - **The update notice went away:** **Later** hides it for that version. Open **Settings > App updates** to download it.
+- **Frame sections from two versions don't fit:** 3.53.0 has a new joint on Lightweight and Top-loading frames, and moves frame seams away from the UV base seams. Print every section of a frame from the same version.
 - **A UV base corner came off as a loose piece, or tiles from two versions don't fit:** 3.52.1 has a new, sturdier joint on every base that prints in more than one tile. Earlier versions also cut a corner loose on bases split in both directions, such as 11 x 14 in. Print the whole base again from 3.52.1 or later; do not mix old and new tiles.
 - **Installation failed:** the updater checks the new window's health and attempts to restore the previous EXE. See the [handoff](DEVELOPMENT_HANDOFF.md) for logs and recovery storage.
 

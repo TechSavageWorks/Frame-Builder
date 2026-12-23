@@ -26,7 +26,7 @@ test('viewer windows do not expose Node or disable isolation', () => {
 
 test('the complete offline builder is packaged with the desktop app', () => {
   const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
-  assert(html.includes('V347_FULL_HEIGHT_FRAME'));
+  assert(html.includes('V3530_DOVETAIL_SNAP_FRAME'));
   assert(html.includes('V3510_ADAPTIVE_EASEL_CLOSED_PROFILES'));
   for (const control of ['easelThickness','matchEaselBase','sectionMode','twoPartDirection','hangerThickness', 'sacrificialTabThickness', 'sacrificialTabWidth']) assert(html.includes('id="' + control + '"'));
   assert(html.includes("op:'cylinder'"));

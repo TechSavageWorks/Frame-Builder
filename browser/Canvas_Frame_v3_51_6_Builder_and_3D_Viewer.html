@@ -245,7 +245,7 @@ canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .stylebadge{font-weight:600;color:var(--text)}
 .legend{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:4px 14px 10px;font-size:12px;color:var(--muted)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--frame-dot);vertical-align:-1px}
-.cream{background:var(--panel-dot)}.keycolor{background:#478493}.dot.framekeycolor{background:#588994}.dot.facecolor{background:#b09269}
+.cream{background:var(--panel-dot)}.keycolor{background:#478493}.dot.framekeycolor{background:#588994}.dot.facecolor{background:#b09269}.dot.covercolor{background:#5c6a75}
 .detachedplaceholder{flex:1;min-height:260px;padding:35px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:var(--surface-2)}
 .detachedplaceholder p{max-width:420px;color:var(--muted);font-size:13px}
 .placeholderactions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -613,6 +613,10 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <p class="hint">Artwork covered at each edge.</p></div></div>
 <div class="settingsnote" id="legacyBezelNote">A wider bezel does not cover more artwork unless you also increase the overlap.</div>
 <div class="faceplatesettings" id="legacyFaceplateFields">
+<div class="field" id="frontCoverGroup">
+<label for="frontCover">Front cover</label>
+<select id="frontCover" data-segmented data-short="auto=Auto;on=Add;off=None"><option value="auto" selected>Automatic</option><option value="on">Add to any split frame</option><option value="off">None</option></select>
+<p id="frontCoverHint" class="hint">A thin ring that snaps on the front and hides the joints.</p></div>
 <div class="field">
 <label for="faceplateStyle">Optional joint faceplates</label>
 <select id="faceplateStyle" data-segmented data-short="none=None;plain=Plain;chamfered=Clipped;stepped=Stepped"><option value="none" selected>None</option><option value="plain">Plain</option><option value="chamfered">Clipped corners</option><option value="stepped">Stepped edge</option></select>
@@ -727,7 +731,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <div class="field">
 <label for="partSpacing">Spacing between parts <span class="labelunit">(mm)</span></label>
 <div class="inputunit"><input id="partSpacing" type="number" min="0" max="30" step="0.5" value="3" inputmode="decimal"><span aria-hidden="true">mm</span></div>
-<p class="hint">For arranged 3MF plates. Saved brim widths and reserved printer areas are included automatically. Larger values add part spacing.</p></div>
+<p class="hint">For arranged 3MF plates. Parts share a plate whenever they fit. An automatic brim is switched off when that saves a plate; a brim you choose and reserved printer areas are always kept. Larger values add part spacing.</p></div>
 <p class="hint">Reserved zones and brim clearance are shown in Print plates and enforced on all arranged exports. Parts rotate in the bed plane only; their print face stays down.</p>
 </section>
 <details class="fittuning card">
@@ -745,7 +749,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <div class="field">
 <label for="extraBrim">Extra brim / skirt allowance per part <span class="labelunit">(mm)</span></label>
 <div class="inputunit"><input id="extraBrim" type="number" min="0" max="30" step="0.5" value="0"><span aria-hidden="true">mm</span></div></div>
-<p class="settingsnote">Saved brim settings are included automatically. Extra allowance can increase, but never reduce, that reserve. X1C cutter and calibration reserves cannot be disabled by reducing outer margins.</p></div></details>
+<p class="settingsnote">Saved brim settings are included, except an automatic brim that would cost an extra plate. Extra allowance can increase, but never reduce, that reserve. X1C cutter and calibration reserves cannot be disabled by reducing outer margins.</p></div></details>
 </div>
 </div>
 <div class="sidebarfooter">
@@ -769,7 +773,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <div class="toolbar inspectbar" aria-label="Model inspection"><label for="partSelect">Inspect</label><select id="partSelect"><option value="all">Full assembly</option></select><div class="visibility"><label><input id="panelToggle" type="checkbox" checked>Panel</label><label><input id="feetToggle" type="checkbox" checked>Stand</label></div><div class="explodegroup"><label for="explode">Explode</label><input id="explode" type="range" min="0" max="45" step="1" value="0" aria-describedby="explodeValue" title="Visual separation only; exported parts stay unchanged"><output id="explodeValue" for="explode">0 mm</output></div><button id="loadView" aria-pressed="false">Load panel</button><button id="standPrintView" type="button" hidden>Flat stand</button></div>
 <div id="assemblyViewNotice" class="viewermessage" role="status" hidden><span id="assemblyViewText"></span> <button id="resetAssemblyView" type="button">Show assembled</button></div>
 <div id="panelNotice" class="panelnotice" role="status" hidden></div><div id="canvasWrap" class="canvaswrap"><canvas id="view" tabindex="0" aria-label="3D model. Left drag rotates. Right, middle, or Shift drag pans. Scroll zooms. F fits the view. O switches camera projection."></canvas><div class="canvasnote">Drag: selected tool | Right / Shift-drag: pan | Wheel: zoom</div></div>
-<div id="viewerMeasurements" class="measurements" aria-live="polite"><span class="stylebadge" id="measureStyle"></span><span><span id="measureBorderLabel">Bezel</span>: <b id="measureBezel">12 mm</b></span><span>Overlap: <b id="measureOverlap">2 mm per edge</b></span><span>Bed before reserves: <b id="measureBed">250 x 250 mm</b></span><span id="measurePart" hidden></span></div><div class="legend"><span><i class="dot"></i>Frame &amp; stand</span><span><i class="dot cream"></i><span id="panelLegend">UV base</span></span><span id="keyLegend" hidden><i class="dot keycolor"></i>UV joint</span><span id="frameKeyLegend" hidden><i class="dot framekeycolor"></i>Frame rear key</span><span id="faceplateLegend" hidden><i class="dot facecolor"></i>Joint faceplate</span></div>
+<div id="viewerMeasurements" class="measurements" aria-live="polite"><span class="stylebadge" id="measureStyle"></span><span><span id="measureBorderLabel">Bezel</span>: <b id="measureBezel">12 mm</b></span><span>Overlap: <b id="measureOverlap">2 mm per edge</b></span><span>Bed before reserves: <b id="measureBed">250 x 250 mm</b></span><span id="measurePart" hidden></span></div><div class="legend"><span><i class="dot"></i>Frame &amp; stand</span><span><i class="dot cream"></i><span id="panelLegend">UV base</span></span><span id="keyLegend" hidden><i class="dot keycolor"></i>UV joint</span><span id="frameKeyLegend" hidden><i class="dot framekeycolor"></i>Frame rear key</span><span id="faceplateLegend" hidden><i class="dot facecolor"></i>Joint faceplate</span><span id="coverLegend" hidden><i class="dot covercolor"></i>Front cover</span></div>
 </div><div id="detachedPlaceholder" class="detachedplaceholder" hidden><h2>Viewer detached</h2><p>Changes here update the separate viewer. Keep this builder open.</p><div class="placeholderactions"><button id="focusViewer" type="button">Show viewer</button><button id="returnViewer" type="button">Return viewer here</button></div><p>Closing the viewer window returns it here.</p></div></div></section>
 <div id="detailsResize" class="splitter splitter-row" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="detailsCard" aria-label="Resize bottom panel" aria-describedby="panelResizeHelp" aria-valuemin="43" aria-valuemax="600" aria-valuenow="43" title="Drag up or down to resize details. Double-click to reset."></div>
 <section id="detailsCard" class="inspector is-collapsed" aria-label="Dimensions, parts and assembly"><div class="detailbar"><div class="detailtabs" role="tablist" aria-label="Model details"><button id="detailOverviewTab" role="tab" aria-selected="true" aria-controls="detailOverview" data-detail="Overview">Dimensions</button><button id="detailPartsTab" role="tab" aria-selected="false" aria-controls="detailParts" data-detail="Parts" tabindex="-1">Parts</button><button id="detailPlatesTab" role="tab" aria-selected="false" aria-controls="detailPlates" data-detail="Plates" tabindex="-1">Print plates</button><button id="detailAssemblyTab" role="tab" aria-selected="false" aria-controls="detailAssembly" data-detail="Assembly" tabindex="-1">Assembly</button><button id="detailExportTab" role="tab" aria-selected="false" aria-controls="detailExport" data-detail="Export" tabindex="-1">Export</button></div><button id="detailsToggle" type="button" aria-expanded="false" aria-controls="detailBody">Show details</button></div><div id="detailBody" class="detailbody" hidden>
@@ -785,13 +789,13 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 <section class="exportsection"><h3>Bed-arranged 3MF</h3><div class="exportgrid"><div class="downloadgroup"><button id="downloadPlatesExport" disabled>Complete model print plates</button><p class="hint">Includes every required part. Uses the 3MF export option in Printer: separate plate files, or one multi-plate project using imported Bambu settings.</p></div><div class="downloadgroup"><button id="downloadPlateFrame" disabled>Frame and stand print plates</button><p class="hint">Frame, optional covers and supports.</p></div><div class="downloadgroup"><button id="downloadPlatePanel" disabled>UV base print plates</button><p class="hint">Print the UV base separately for a different filament or profile.</p></div><p class="helprow">Complete STEP and STL sets also include these arranged 3MF files. They use the selected 3MF packaging. Verify your printer and filament profiles before slicing; no G-code is included.</p></div></section>
 <section class="exportsection" aria-labelledby="stepExportHeading"><h3 id="stepExportHeading">STEP CAD</h3><div class="exportgrid">
 <div class="downloadgroup"><button id="downloadSTEPAssembly" disabled>Frame and UV base assembly STEP</button><p id="stepAssemblyHint" class="hint">Named solid components in their assembled positions.</p></div>
-<div class="downloadgroup"><button id="downloadSTEPFrame" disabled>Frame-only assembly STEP</button><p class="hint">Frame sections and selected faceplates; no panel or stand.</p></div>
+<div class="downloadgroup"><button id="downloadSTEPFrame" disabled>Frame-only assembly STEP</button><p class="hint">Frame sections and any front cover or faceplates; no panel or stand.</p></div>
 <div class="downloadgroup" id="stepPanelGroup"><button id="downloadSTEPPanel" disabled>UV base STEP</button><p class="hint">Joined panel sections in their assembled positions.</p></div>
 <div class="downloadgroup"><button id="downloadSTEPPart" disabled>Inspected part STEP</button><p class="hint">Select a part in the viewer. Exports its print orientation.</p></div>
 <div class="downloadgroup"><button id="downloadSTEPShelf" disabled>Shelf display assembly STEP</button><p class="hint">Frame at shelf level, with its rear supports in display position. Use individual parts for printing.</p></div><p class="helprow">For all assemblies, individual parts and the selected stand, choose STEP CAD beside Download and download the complete STEP set. Files use mm. Camera, visibility and exploded views do not change exported geometry.</p>
 </div></section>
 <section class="exportsection"><h3>Connection test</h3><div class="exportgrid"><div class="downloadgroup"><button id="panelJointTest" disabled>UV joint fit test only</button><p class="hint">Exports one matching test pair using the current panel settings and selected file format. Print both UV faces down on PEI.</p></div><div class="downloadgroup"><button id="frameRepairTest" disabled>Frame and clip fit test</button><p class="hint">Matching frame joint samples, one rear clip and a panel-thickness gauge. Uses the current settings and selected file format.</p></div><div class="downloadgroup"><button id="frameJointTest" disabled>Frame joint test only</button><p class="hint">Exports one matching test pair per frame joint type using the current settings and selected file format.</p></div></div></section><section class="exportsection" aria-labelledby="stlExportHeading"><h3 id="stlExportHeading">STL and model sources</h3><div class="exportgrid">
-<div class="downloadgroup"><button id="downloadFrame" disabled>Frame and stand STL ZIP</button><p class="hint">Frame sections, selected faceplates and shelf stand.</p></div><div class="downloadgroup"><button id="downloadPanel" disabled>UV base STL ZIP</button><p class="hint">Matched panel sections with integral locking joints.</p></div><div class="downloadgroup"><button id="dlpart" disabled>Inspected part STL</button><p class="hint">Choose an individual part in the viewer first.</p></div><div class="downloadgroup"><button id="dlscad" disabled>Size-specific CAD sources</button><p class="hint">Parameters, geometry specification and SCAD files for this size.</p></div><p class="helprow">Print at 100% scale in the supplied orientations. Individual files contain geometry, not a printer profile.</p>
+<div class="downloadgroup"><button id="downloadFrame" disabled>Frame and stand STL ZIP</button><p class="hint">Frame sections, any front cover or faceplates, and shelf stand.</p></div><div class="downloadgroup"><button id="downloadPanel" disabled>UV base STL ZIP</button><p class="hint">Matched panel sections with integral locking joints.</p></div><div class="downloadgroup"><button id="dlpart" disabled>Inspected part STL</button><p class="hint">Choose an individual part in the viewer first.</p></div><div class="downloadgroup"><button id="dlscad" disabled>Size-specific CAD sources</button><p class="hint">Parameters, geometry specification and SCAD files for this size.</p></div><p class="helprow">Print at 100% scale in the supplied orientations. Individual files contain geometry, not a printer profile.</p>
 </div></section></div>
 </div></section></section></main>
 <p id="panelResizeHelp" class="visually-hidden">Drag a divider to resize its panel. Use the arrow keys for small adjustments, or hold Shift for larger steps. Home and End set the minimum and maximum. Double-click or press Enter to reset that panel. Escape cancels a drag. On narrow screens, the details divider is below the panel.</p>
@@ -930,10 +934,18 @@ const FrameBedSafety=(()=>{
   // Generic beds keep user margins and explicit reserves, with an honest notice.
   return {version:'3.51.0',mode,printer:matching?info.printer:x1?'Bambu Lab X1 Carbon':'Custom / unmatched bed',profileMatched:matching,
    source:matching?'saved project + safety reservations':x1?'X1C safety reservations':'custom reservations',
-   regions,clearance_mm:clearance,skirtAllowance_mm:skirt,skirtEnvelope:skirt>0?'plate_bounding_rectangle':'none',brimSkirtAllowance_mm:halo,profileBrim_mm:brim,extraAllowance_mm:extra,
+   regions,clearance_mm:clearance,skirtAllowance_mm:skirt,skirtEnvelope:skirt>0?'plate_bounding_rectangle':'none',brimSkirtAllowance_mm:halo,profileBrim_mm:brim,autoBrim:type==='auto_brim',extraAllowance_mm:extra,
    frontReserved_mm:frontDepth,toolpathPadding_mm:clean(clearance+halo),
    notice:info&&!matching?'The saved project bed does not match. Its exclusions and brim settings are not applied; use a matching project or explicit custom reserves.':matching&&!x1?'Saved printer exclusion regions are protected. Custom start G-code and new calibration paths require appropriate additional reserves.':'X1C cutter, left strip and front calibration/priming reserves remain protected even with zero outer margins.',
    physicalPrintTested:false,toolpathSimulation:false};
+ }
+ // A saved "auto" brim is only an allowance: these flat parts rarely get one. A
+ // tighter layout may drop it, and must then switch the brim off for each part.
+ // A chosen brim width, extra allowance or skirt is never dropped.
+ function withoutAutoBrim(safety){
+  if(!safety.autoBrim||safety.autoBrimOff)return null;
+  const halo=clean(Math.max(safety.extraAllowance_mm,safety.skirtAllowance_mm));if(halo>=safety.brimSkirtAllowance_mm)return null;
+  return {...safety,autoBrimOff:true,brimSkirtAllowance_mm:halo,toolpathPadding_mm:clean(safety.clearance_mm+halo)};
  }
  function inflatedRegions(safety){const p=safety.toolpathPadding_mm;return safety.regions.map(r=>({...r,rect:{x:r.rect.x-p,y:r.rect.y-p,maxX:r.rect.maxX+p,maxY:r.rect.maxY+p}}));}
  function margins(o,safety){const m=o.margins||{left:o.margin??3,right:o.margin??3,front:o.margin??3,back:o.margin??3},p=safety.toolpathPadding_mm;
@@ -981,7 +993,7 @@ const FrameBedSafety=(()=>{
   }
   return null;
  }
- return {resolve,polygons,inflatedRegions,margins,validateEntry,validatePlate,triangleRect,envelopePosition};
+ return {resolve,withoutAutoBrim,polygons,inflatedRegions,margins,validateEntry,validatePlate,triangleRect,envelopePosition};
 })();
 if(typeof module!=='undefined')module.exports=FrameBedSafety;
 
@@ -1036,11 +1048,26 @@ const FrameV3 = (() => {
  const intersect=(a,b)=>({op:'intersect',items:[a,b]});
  const copy=x=>JSON.parse(JSON.stringify(x));
  const clean=n=>Math.round(n*1e6)/1e6;
+ // Moving a seam can block a stand mount, hanger or clip. Skip such a move and
+ // try the next best one; the unmoved layout is always among the choices.
  function derive(p){
   if(p?.frameStyle==='borderless')return borderlessDerive(p);
+  const rejected=new Set();let first=null;
+  for(let i=0;i<40;i++){
+   const seen={layout:null};
+   try{return deriveLayout(p,rejected,seen);}
+   catch(e){
+    first??=e;const l=seen.layout;
+    if(!l||(!l.seamShift[0]&&!l.seamShift[1]))throw first;
+    rejected.add([l.nx,l.ny,...l.seamShift].join());
+   }
+  }
+  throw first;
+ }
+ function deriveLayout(p,rejected,seen){
   let o={w:203.2,h:254,t:3,b:12,ov:2,pc:.35,kc:.16,rg:.20,sectionMode:'auto',twoPartDirection:'auto',
     bedX:256,bedY:256,margin:3,customMargins:false,marginLeft:3,marginRight:3,marginFront:3,marginBack:3,
-    printedPanel:false,panelSplit:'auto',panelJoint:.12,panelCenterClearance:.08,panelPostLength:40,includeStand:true,standType:'rigid',standHinge:.4,frameStyle:'original',structure:'reinforced',jointGrip:0,panelGrip:.08,faceplateStyle:'none',faceplateFit:.10,retainerClearance:.10,frameRampClearance:.40,frameBaseRelief:.25,...p};
+    printedPanel:false,panelSplit:'auto',panelJoint:.12,panelCenterClearance:.08,panelPostLength:40,includeStand:true,standType:'rigid',standHinge:.4,frameStyle:'original',structure:'reinforced',jointGrip:0,panelGrip:.08,faceplateStyle:'none',faceplateFit:.10,frontCover:'auto',retainerClearance:.10,frameRampClearance:.40,frameBaseRelief:.25,...p};
   if(p&&p.standType===undefined&&p.includeStand===false)o.standType='none';
   if(!['none','rigid','fold'].includes(o.standType))throw Error('Select a valid shelf stand.');
   o.includeStand=o.standType!=='none';o.standHinge=Number(o.standHinge);
@@ -1051,6 +1078,9 @@ const FrameV3 = (() => {
   if(!Number.isFinite(o.faceplateFit)||o.faceplateFit<0||o.faceplateFit>.20)throw Error('Faceplate grip must be 0 to 0.20 mm.');
   o.styleName={original:'Original snap frame',solid:'Top-loading frame',light:'Lightweight - adaptive depth'}[o.frameStyle];
   o.isLight=o.frameStyle==='light';o.closedFront=o.frameStyle!=='original';
+  if(!['auto','on','off'].includes(o.frontCover))throw Error('Select a valid front cover option.');
+  // Automatic adds the cover only where the joint would show: a split Top-loading top rail.
+  o.coverWanted=o.isLight||o.frontCover==='off'?null:o.frontCover==='on'?'any':o.closedFront?'top':null;
   o.dualMounts=o.closedFront&&p?.dualMounts!==false;
   o.displayOrientation=p?.displayOrientation||'portrait';
   if(!['portrait','landscape'].includes(o.displayOrientation))throw Error('Select Portrait or Landscape display orientation.');
@@ -1063,10 +1093,10 @@ const FrameV3 = (() => {
   if(!['auto','horizontal','vertical'].includes(o.twoPartDirection))throw Error('Choose an automatic, horizontal or vertical two-part split.');
   o.sectionTemplateInfo=p?.sectionTemplateInfo||null;
   for(const k of ['jointGrip','panelGrip']){o[k]=Number(o[k]);if(!Number.isFinite(o[k])||o[k]<0||o[k]>.12)throw Error('Seating grip must be 0 to 0.12 mm per side.');}
-  o.jointLength=o.closedFront?18:14;
+  o.jointLength=14;
   o.panelJointLength=14;
 
-  o.loading=o.isLight?'rear':'top';o.front=o.isLight?.8:o.closedFront?3.6:F;
+  o.loading=o.isLight?'rear':'top';o.front=o.isLight?.8:o.closedFront?4.6:F;
   // Legacy V3 inputs used a NET square area, not a nominal bed dimension.
   if(p && p.bed!==undefined && p.bedX===undefined){o.bedX=Number(p.bed);o.bedY=Number(p.bed);o.margin=0;o.customMargins=false;}
   for(let k of ['bedX','bedY','margin','marginLeft','marginRight','marginFront','marginBack','panelJoint','panelPostLength']){
@@ -1116,18 +1146,20 @@ const FrameV3 = (() => {
   // Main connectors use the final wall height, including reinforcement.
   // The top-loading entrance strip uses its own local front height.
   if(o.reinforced)o.d=clean(Math.max(o.d,o.isLight?8:11));
-  o.frameJointDepth=o.d;
-  o.depthMode=o.reinforced?'panel_fit_reinforced':'panel_fit';o.connectionRevision=o.closedFront?'V347_FULL_HEIGHT_FRAME':'ORIGINAL_SNAP';o.panelConnectionRevision='V3521_WEDGE_TABS';o.standMountRevision='V347_LATCH_SEATING_ALLOWANCE';
-  o.jointDescription=o.closedFront?'Press-lock head with ramp base relief and 2 mm socket sidewalls':'Original integrated snap';
+  // Top-loading joints keep the depth that was test printed and sit at the rear of
+  // a deeper rail, so their fit and release tab never change.
+  o.frameJointDepth=o.closedFront&&!o.isLight?Math.min(o.d,11):o.d;
+  o.depthMode=o.reinforced?'panel_fit_reinforced':'panel_fit';o.connectionRevision=o.closedFront?'V3530_DOVETAIL_SNAP_FRAME':'ORIGINAL_SNAP';o.panelConnectionRevision='V3521_WEDGE_TABS';o.standMountRevision='V347_LATCH_SEATING_ALLOWANCE';
+  o.jointDescription=o.closedFront?'Press-lock with stepped shoulders, level stops, a snap barb and 1.7 mm socket sidewalls':'Original integrated snap';
   o.weightRating_kg=null;
 
-  o.blindFrameJoint=blindFrameDetails({H:o.frameJointDepth,width:o.q,g:o.kc,L:o.jointLength,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
+  o.blindFrameJoint=blindFrameDetails({H:o.frameJointDepth,width:o.q,...frameJointFit(o)});
   o.j=o.closedFront?o.blindFrameJoint.L+o.blindFrameJoint.bite:J;o.standSeat=o.isLight?2:6;
   o.hangerR=Math.min(o.isLight?2.7:3.4,(o.q-2)/2);o.hangerHead=clean(2*o.hangerR-.3);o.hangerSpacing=clean(o.ow-o.q);
   const hl=o.isLight?o.front+.2:o.d-5.2,hz=o.d-(o.hangerR-1.7)-.6;
   o.hangerHeadThickness=clean(Math.min(2.4,hz-hl-.2));o.hangerShank=3.2;
   o.jn=4;o.jbarb=.65;o.jslot=1.6;o.jflange=.65;
-  o.layout=chooseLayout(o);o.nx=o.layout.nx;o.ny=o.layout.ny;o.count=o.layout.cells.length;
+  o.rejectedSeamShifts=rejected;o.layout=seen.layout=chooseLayout(o);delete o.rejectedSeamShifts;o.nx=o.layout.nx;o.ny=o.layout.ny;o.count=o.layout.cells.length;
   o.panelLayout=o.printedPanel?choosePanelLayout(o):null;
   o.panelCount=o.panelLayout?o.panelLayout.cells.length:0;
   o.panelConnectors=o.panelCount>1?panelConnectorLayout(o.panelLayout,o):[];
@@ -1136,26 +1168,28 @@ const FrameV3 = (() => {
   o.panelSkin=o.t;
   o.panelFaceGap=0;o.uvFacesOnBed=true;o.panelLockingBaseline='V3.51.5';
   o.frameConnectors=frameConnectors(o);o.frameKeyCount=0;o.frameJointCount=o.frameConnectors.length;
-  if(o.closedFront)for(const j of o.frameConnectors){
-   const width=j.axis==='x'&&j.at[1]>o.oh-o.b-.1&&!o.isLight?o.b:o.q;
-   const d=blindFrameDetails({H:j.height,width,g:o.kc,L:o.jointLength,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
-   if(d.femaleSideWall<2-1e-8)throw Error('Increase bezel width or reduce artwork overlap to provide 2.0 mm frame socket sidewalls.');
+  if(o.closedFront)for(const j of o.frameConnectors.filter(j=>!j.topRail)){
+   const d=blindFrameDetails({H:j.height,width:o.q,...frameJointFit(o)});
+   if(d.femaleSideWall<1.7-1e-8)throw Error('Increase bezel width or reduce artwork overlap to provide 1.7 mm frame socket sidewalls.');
    if(d.engagement<.10-1e-8)throw Error('For the thinnest frame joint, reduce running clearance to '+(d.bite-.10).toFixed(2)+' mm or less to keep positive engagement.');
   }
-  o.faceplateCount=o.frameStyle==='original'&&o.faceplateStyle!=='none'?o.frameConnectors.length:0;
   standPlan(o);
   const mountPose=standMountPose(o,o.mountQuarterTurn);
   o.standDisplayRearReach=clean(o.standRearReach+mountPose.dz/CA);
   hangerPlan(o);
+  o.coverLayout=o.frameConnectors.length&&(o.coverWanted==='any'||o.coverWanted==='top'&&o.frameConnectors.some(j=>j.topRail))?coverLayout(o):null;
+  o.coverCount=o.coverLayout?o.coverLayout.cells.length:0;
+  // One cover hides every joint, so the small per-joint faceplates are not needed with it.
+  o.faceplateCount=o.frameStyle==='original'&&o.faceplateStyle!=='none'&&!o.coverCount?o.frameConnectors.length:0;
   o.retainerLocations=o.isLight?lightRetainers(o):[];o.retainerCount=o.retainerLocations.length;
-  o.totalCount=o.count+o.frameKeyCount+o.faceplateCount+o.panelCount+o.panelKeyCount+o.standCount;
+  o.totalCount=o.count+o.frameKeyCount+o.faceplateCount+o.coverCount+o.panelCount+o.panelKeyCount+o.standCount;
   return o;
  }
  // V3.50: independent front-loading frame style. Assembly coordinates retain
  // the legacy convention (front toward -Z). Only frame print meshes are turned
  // rear-face-down. The existing three frame types use their unchanged paths.
  function borderlessDerive(p){
-  const o=derive({...p,frameStyle:'original',standType:'none',includeStand:false,b:12,ov:2,printedPanel:false,sectionMode:'auto',twoPartDirection:'auto'});
+  const o=derive({...p,frameStyle:'original',frontCover:'off',standType:'none',includeStand:false,b:12,ov:2,printedPanel:false,sectionMode:'auto',twoPartDirection:'auto'});
   const number=(key,def,min,max,label)=>{const n=Number(p[key]??def);if(!Number.isFinite(n)||n<min||n>max)throw Error(label+' must be '+min+' to '+max+' mm.');return n;};
   o.isBorderless=true;
   o.sectionSafety=typeof FrameBedSafety!=='undefined'?FrameBedSafety.resolve({...o,...p},p.sectionTemplateInfo||null):null;
@@ -1264,9 +1298,9 @@ const FrameV3 = (() => {
  // The cutter grid is independent of the centered master frame. Offset seams,
  // not ribs, around the central crossing. Both offset directions are available
  // so a small bed does not force a connector or parked stand through a seam.
- function borderlessGrid(o,nx,ny,biasX=18,biasY=18){
-  const breaks=(n,M,bias)=>Array.from({length:n+1},(_,i)=>i===0?0:i===n?M:clean(i*M/n+(Math.abs(i*M/n-M/2)<18?bias:0)));
-  const xs=breaks(nx,o.ow,biasX),ys=breaks(ny,o.oh,biasY),cells=[];
+ function borderlessGrid(o,nx,ny,biasX=18,biasY=18,shiftX=0,shiftY=0){
+  const breaks=(n,M,bias,shift)=>Array.from({length:n+1},(_,i)=>i===0?0:i===n?M:clean(i*M/n+(Math.abs(i*M/n-M/2)<18?bias:0)+shift));
+  const xs=breaks(nx,o.ow,biasX,shiftX),ys=breaks(ny,o.oh,biasY,shiftY),cells=[];
   for(let row=0;row<ny;row++)for(let col=0;col<nx;col++){
    const x=xs[col],y=ys[row],w=clean(xs[col+1]-x),h=clean(ys[row+1]-y);
    const hitX=x<o.ow/2+o.crossWidth/2&&x+w>o.ow/2-o.crossWidth/2,hitY=y<o.oh/2+o.crossWidth/2&&y+h>o.oh/2-o.crossWidth/2;
@@ -1325,8 +1359,19 @@ const FrameV3 = (() => {
    socketsContained:true,connectorEnvelopesClear:true,receiverEnvelopesClear:true,connectedSections:visited.size,
    crossbarCenter_mm:[clean(o.ow/2),clean(o.oh/2)],hangersCentered:true};
  }
+ // Seams near the center already sit 18 mm off it, clear of a central tile seam.
+ // The others may move to get the same offset. The unmoved layout stays last.
+ function borderlessSeamMoves(o,layout,tiles){
+  const {nx,ny,bx,by}=layout;
+  const short=(n,bias,size,seams,shift)=>seams.length?Math.max(0,seamShortfall(Array.from({length:n-1},(_,i)=>(i+1)*size/n+(Math.abs((i+1)*size/n-size/2)<18?bias:0)+shift),seams)-12):0;
+  const moves=(n,bias,size,seams)=>[0,20,-20,30,-30].map(shift=>({shift,short:short(n,bias,size,seams,shift)}));
+  const xs=short(nx,bx,o.ow,tiles.x,0)?moves(nx,bx,o.ow,tiles.x):[{shift:0,short:0}],ys=short(ny,by,o.oh,tiles.y,0)?moves(ny,by,o.oh,tiles.y):[{shift:0,short:0}];
+  const cost=([x,y])=>(x.short+y.short)*1000+Math.abs(x.shift)+Math.abs(y.shift);
+  return xs.flatMap(x=>ys.map(y=>[x,y])).sort((a,b)=>cost(a)-cost(b)).map(([x,y])=>x.shift||y.shift?{...layout,cells:borderlessGrid(o,nx,ny,bx,by,x.shift,y.shift)}:layout)
+   .filter(l=>l===layout||!l.cells.some(c=>c.w<50||c.h<50||bedRotation(c.dx,c.dy,o)===null));
+ }
  function borderlessLayout(o){
-  const candidates=[];
+  const candidates=[],tiles=tileSeams(o);
   for(let nx=1;nx<=16;nx++)for(let ny=1;ny<=16;ny++){
    if(o.sectionMode!=='auto'&&nx*ny!==Number(o.sectionMode))continue;
    if(o.sectionMode==='4'&&(nx!==2||ny!==2))continue;
@@ -1335,13 +1380,13 @@ const FrameV3 = (() => {
    for(const bx of nx%2===0?[18,-18]:[18])for(const by of ny%2===0?[18,-18]:[18]){
     const cells=borderlessGrid(o,nx,ny,bx,by);
     if(cells.some(c=>c.w<50||c.h<50||bedRotation(c.dx,c.dy,o)===null))continue;
-    const layout={nx,ny,cells,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*10+Math.abs(nx-ny)+(bx<0?1:0)+(by<0?1:0)};
+    const layout={nx,ny,bx,by,cells,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*10+Math.abs(nx-ny)+(bx<0?1:0)+(by<0?1:0)};
     candidates.push(layout);
    }
   }
   candidates.sort((a,b)=>a.score-b.score);
   let parkingFailed=false;
-  for(const layout of candidates){
+  for(const layout of candidates.flatMap(l=>borderlessSeamMoves(o,l,tiles))){
    try{borderlessValidateLayout(o,layout);}catch(_){continue;}
    if(o.includeStand){const parking=borderlessParking({...o,layout},false);if(!parking){parkingFailed=true;continue;}layout.parking=parking;}
    return layout;
@@ -1526,8 +1571,16 @@ const FrameV3 = (() => {
  function borderlessEaselWeb(o){
   const R=o.standRearReach,k=o.standMountHeight,t=Math.tan(o.borderlessStandAngle*Math.PI/180);
   const a=3.45,b=R-4,top=k+10;
-  const sideAtTop=R+(10-R)*(top-R*t)/(k+40.8-R*t)-3.2;
   const lowA=a*t+3.2,lowB=b*t+3.2;
+  if(lowB>top-4){
+   // A long, low easel: the sloping foot edge meets the pocket's top before its
+   // far end. Stop the pocket where 4 mm of height is left, and keep the rest solid.
+   const end=(top-7.2)/t,middle=(lowA+top)/2,braceEnd=(middle-1.2-1.6)/t;
+   return {cut:[[a,lowA],[end,top-4],[end,top],[a,top]],
+    web:[[a-.2,lowA-.2],[end+.2,top-4.2],[end+.2,top+.2],[a-.2,top+.2]],
+    brace:[[a-.2,middle-1.2],[braceEnd,middle-1.2],[braceEnd,middle+1.2],[a-.2,middle+1.2]]};
+  }
+  const sideAtTop=R+(10-R)*(top-R*t)/(k+40.8-R*t)-3.2;
   const cut=[[a,lowA],[b,lowB],[sideAtTop,top],[a,top]];
   const web=[[a-.2,lowA-.2],[b+.2,lowB-.2],[sideAtTop+.2,top+.2],[a-.2,top+.2]];
   const middle=(Math.max(lowA,lowB)+top)/2;
@@ -1681,11 +1734,34 @@ const FrameV3 = (() => {
   return {params:o,parts,testSelection:{mode:'front_snap_'+mode,frameJointTypes:!['stand','border_stand'].includes(mode)&&o.frameJointCount?1:0,panelJointTypes:0,standType:['stand','all','border_stand'].includes(mode)?o.standType:'none',reusePanelAsThicknessGauge:false,partCount:parts.length}};
  }
 
- function gridCells(o,nx,ny){
-  const out=[],w=o.ow/nx,h=o.oh/ny;
+ // A frame seam directly over a UV tile seam lets both fold on one line. Offset
+ // seams make each tile brace the frame joint beside it. The tiles keep their
+ // equal sizes; frame seams move together, only as far as the bed allows.
+ const SEAM_OFFSET=30; // mm wanted between a frame seam and the nearest tile seam
+ function tileSeams(o){
+  const none={x:[],y:[]};
+  if(!o.printedPanel)return none;
+  const l=choosePanelLayout(o),edge=o.isBorderless?o.q+o.pc:o.b-o.ov;
+  if(l.error)return none;
+  const along=(n,size)=>Array.from({length:n-1},(_,i)=>edge+(i+1)*size/n);
+  return {x:along(l.nx,o.w),y:along(l.ny,o.h)};
+ }
+ function seamShortfall(seams,tiles){
+  let gap=Infinity;for(const a of seams)for(const b of tiles)gap=Math.min(gap,Math.abs(a-b));
+  return clean(Math.max(0,SEAM_OFFSET-gap));
+ }
+ function seamShifts(n,size,tiles){
+  if(n<2||!tiles.length)return [{shift:0,short:0}];
+  const at=shift=>Array.from({length:n-1},(_,i)=>(i+1)*size/n+shift),out=[];
+  for(let v=0;v<=50;v+=10)for(const shift of v?[v,-v]:[0])out.push({shift,short:seamShortfall(at(shift),tiles)});
+  return out;
+ }
+ function gridCells(o,nx,ny,shiftX=0,shiftY=0){
+  const out=[],breaks=(n,size,shift)=>Array.from({length:n+1},(_,i)=>i===0?0:i===n?size:i*size/n+shift);
+  const xs=breaks(nx,o.ow,shiftX),ys=breaks(ny,o.oh,shiftY);
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
    if(x>0&&x<nx-1&&y>0&&y<ny-1)continue;
-   const a={x:x*w,y:y*h,w,h,col:x,row:y,nx,ny};
+   const a={x:xs[x],y:ys[y],w:xs[x+1]-xs[x],h:ys[y+1]-ys[y],col:x,row:y,nx,ny,x0:xs[x],x1:xs[x+1],y0:ys[y],y1:ys[y+1]};
    if(nx===1&&ny>2&&y>0&&y<ny-1){out.push({...a,w:o.b,side:'left'},{...a,x:o.ow-o.b,w:o.b,side:'right'});}
    else if(ny===1&&nx>2&&x>0&&x<nx-1){out.push({...a,h:o.b,side:'bottom'},{...a,y:o.oh-o.b,h:o.b,side:'top'});}
    else out.push(a);
@@ -1698,18 +1774,30 @@ const FrameV3 = (() => {
   return out;
  }
  function chooseLayout(o){
-  const candidates=[];
+  const candidates=[],tiles=tileSeams(o);
   for(let nx=1;nx<=12;nx++)for(let ny=1;ny<=12;ny++){
    const count=nx*ny;
    if(o.sectionMode!=='auto'&&count!==Number(o.sectionMode))continue;
+   // The top rail joint slides together along the rail; the other Top-loading joints
+   // are lowered in from behind. One piece cannot do both, so the top row is always
+   // joined first and then lowered onto the row below.
+   if(o.closedFront&&!o.isLight&&nx>1&&ny<2)continue;
    if(o.sectionMode==='4'&&(nx!==2||ny!==2))continue;
    if(o.sectionMode==='2'&&o.twoPartDirection==='horizontal'&&ny!==2)continue;
    if(o.sectionMode==='2'&&o.twoPartDirection==='vertical'&&nx!==2)continue;
-   const cells=gridCells(o,nx,ny);
-   if(cells.some(c=>bedRotation(c.dx,c.dy,o)===null||Math.min(c.w,c.h)<Math.min(40,o.b)))continue;
-   candidates.push({nx,ny,cells,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*100+(o.closedFront&&nx>1?20000:0)+Math.abs(nx-ny)});
+   const fits=cells=>!cells.some(c=>bedRotation(c.dx,c.dy,o)===null||Math.min(c.w,c.h)<Math.min(40,o.b));
+   // Equal sections decide whether this division fits at all, so moving seams
+   // never changes how many sections a frame has.
+   if(!fits(gridCells(o,nx,ny)))continue;
+   // Clearing the tile seams comes first, then the smallest move.
+   const cost=([x,y])=>(x.short+y.short)*1000+Math.abs(x.shift)+Math.abs(y.shift);
+   const moves=seamShifts(nx,o.ow,tiles.x).flatMap(x=>seamShifts(ny,o.oh,tiles.y).map(y=>[x,y])).sort((a,b)=>cost(a)-cost(b));
+   const [x,y]=moves.find(([x,y])=>!o.rejectedSeamShifts?.has([nx,ny,x.shift,y.shift].join())&&fits(gridCells(o,nx,ny,x.shift,y.shift)))||[{shift:0},{shift:0}];
+   const cells=gridCells(o,nx,ny,x.shift,y.shift),shift=[x.shift,y.shift];
+   candidates.push({nx,ny,cells,seamShift:shift,score:cells.length*1e6+Math.max(...cells.map(c=>Math.max(c.dx,c.dy)))*100+(o.closedFront&&nx>1?20000:0)+Math.abs(nx-ny)});
   }
   if(!candidates.length){
+   if(o.sectionMode==='2'&&o.closedFront&&!o.isLight&&o.twoPartDirection!=='horizontal')throw Error('A Top-loading frame splits in two only as a top half and a bottom half, and these halves do not fit this bed. Select Automatic or 4 sections.');
    if(o.sectionMode!=='auto')throw Error('The requested '+o.sectionMode+'-section frame cannot fit this bed with the current frame geometry. Increase the usable bed, change the two-part direction, or select Automatic. Parts are never scaled or silently divided differently.');
    throw Error('No supported flat-print frame layout fits these dimensions and protected bed area.');
   }
@@ -1847,86 +1935,255 @@ const FrameV3 = (() => {
   throw Error('Unknown press-lock joint geometry.');
  }
  // Blind-front frame joint. The receiver keeps a continuous front floor.
- // A rising underside and a raked male spring grow from the rail during
- // face-down printing; the head is not a floating horizontal shelf.
- // UV tiles use the same closed-floor principle, through blindPanelJoint.
- function blindFrameDetails({H,width,g,L:requested=18,rampClearance=.40,baseRelief=.25}){
-  const projectionFloor=H>=6?1.0:H>=4?.8:.6,floor=Math.max(.8,projectionFloor),underClear=rampClearance,rampSlope=1;
-  const flare=.05,socketSideWall=2.0,head=Math.max(1.55,width/2-socketSideWall-flare-g),neck=head*.80;
-  const post=H>=6?1.40:.80;
-  const bite=H>=6?.45:H>=4?.34:.28,cap=H>=6?1.25:.90;
-  // Keep the full head projection independent of underside clearance.
-  // A 45-degree ramp preserves both projection and the front socket floor
-  // at the selected frame depth. The hook remains backed by the spring.
-  const L=clean(Math.min(requested,Math.max(.85,H-projectionFloor-cap-bite-1.10)));
-  const lockZ=H-cap-.06,half=Math.max(.65,Math.min(2.5,head-1.20));
-  const rootZ=floor+.30,relief=Math.max(.90,bite+.30),sideGap=.40;
+ // The tongue presses in from the back. Its underside rises at 45 degrees from
+ // the rail during face-down printing, so no part of it is a floating shelf.
+ // Two features share the work:
+ //  - Nearly square shoulders, the same shape on both halves, carry pulling and
+ //    bending. Their slack along the rail equals the running clearance.
+ //  - a spring in the middle of the tongue snaps a barb below a ledge
+ //    in the receiver, so the tongue cannot lift back out.
+ // latchSlack is the room above the barb. The owner printed 0.12 and 0.32 mm on
+ // the Lightweight joint; both snapped well and 0.32 sat more flush. The thin top
+ // rail keeps 0.12 because more would leave its ledge too thin.
+ // Fit per style, from the owner's prints. The longer Top-loading tongue sat proud
+ // until its stops went one 0.2 mm layer lower. Its barb is then drawn slightly above
+ // the ledge, and its sides run 0.06 mm closer than the clearance setting. The owner
+ // kept that fit (three grooves, 2026-12-23): it is snug, and the tab is pressed in by
+ // hand until it clicks. Looser versions had too much play.
+ function frameJointFit(o){
+  const snug=!o.isLight;
+  return {g:snug?clean(Math.max(.06,o.kc-.06)):o.kc,grip:o.jointGrip,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,
+   latchSlack:o.frameLatchSlack??(snug?-.08:.32),stopEase:o.frameStopEase??(snug?.20:0)};
+ }
+ // The Top-loading picture slides in directly behind the top rail, so nothing may
+ // stand behind it. This rail uses the Original snap frame's joint shape, with thicker
+ // prongs that are drawn spread apart and hooks that lean back. The owner chose this
+ // fit from prints (2026-12-23). A blind joint, a separate key and side arms all
+ // failed in this thin rail. The Original top rail uses the same joint under a cover.
+ // `outer` is the set-back of the thin socket walls at the seam: the prongs press them
+ // outward by about that much, so they end up level with the rest of the rail.
+ const TOP_JOINT={neck:2.7,barb:.5,flange:.65,rise:.8,hook:10.2,lean:.4,splay:.40,slot:.95,clearance:.04,preload:.10,bedRelief:.2,outer:.20,outerRun:12,depth:14.3}; // mm
+ // `splay` below zero shows the prongs as they sit, pressed together, in the socket.
+ function topRailTongue(o,j,splay=TOP_JOINT.splay){
+  const {neck:n,barb,flange:fl,rise,hook:X,lean,slot,bedRelief}=TOP_JOINT,R=j.height,place=p=>transform2(p,j.at,j.axis);
+  const root=fl*(1-.3/rise),y=(x,a)=>n+a+splay*Math.max(0,Math.min(1,(x-3)/(X-3)));
+  const arm=(sign,a)=>place([[-.8,-n-a],[3,-n-a],[X,-y(X,a)],[X+lean*barb,-y(X,a)-barb],[12,-y(X,a)-barb],[14,-1.6-a*.6-splay],[14,-slot-splay*.9],[3,-slot],[1.2,-slot],[1.2,0],[-.8,0]].map(([u,v])=>[u,v*-sign]));
+  const arms=[-1,1].map(sign=>profileStack([root-bedRelief,root,0,0,fl].map(a=>arm(sign,a)),[0,.3,rise,R-rise,R]));
+  // A bevel on the bed side of the slot leads the cover's post in.
+  const mouth=(half)=>place([[1.2,-half],[13.2,-half],[13.2,half],[1.2,half]]);
+  return cut(union(arms),loft(mouth(slot+.35),-.05,mouth(slot),.35));
+ }
+ function topRailSocket(o,j){
+  const {neck,barb,flange:fl,rise,hook:X,lean,depth,preload,outer,outerRun}=TOP_JOINT,R=j.height,c=clean(Math.max(.02,TOP_JOINT.clearance+o.kc-.16));
+  const m=neck+c,h=neck+barb+.12,x=X+preload-lean*c,B=o.b/2,place=p=>transform2(p,j.at,j.axis);
+  const outline=a=>place([[-.04,-m-a],[x,-m-a],[x+lean*(h-m),-h-a],[depth,-h-a],[depth,h+a],[x+lean*(h-m),h+a],[x,m+a],[-.04,m+a]]);
+  const trims=[-1,1].map(s=>prism(place([[-.1,s*(B+.1)],[outerRun,s*(B+.1)],[outerRun,s*B],[0,s*(B-outer)],[-.1,s*(B-outer)]]),-.1,R+.2));
+  return union(profileStack([fl+.02,fl,0,0,fl,fl+.02].map(outline),[-.02,0,rise,R-rise,R,R+.02]),trims);
+ }
+ // Front cover: a flat ring, as large as the frame, that hides the joints. Stiff posts
+ // on the cover push a flexible bar in the frame aside and catch behind it. The bar is
+ // held at both ends and prints flat on the bed. `short` is for the Original top rail,
+ // which is only 2.4 mm thick; its lip matches the printed one, so the bar bends no more.
+ const COVER={thickness:1.6,seam:.05,pocket:11,post:4,peg:.70,lip:.5,pitch:100,
+  deep:{bar:2.4,catchZ:2.25,top:4,flat:.2,run:1,lead:.4,through:4.8},short:{bar:1.2,catchZ:1.05,top:2.15,flat:.1,run:.45,lead:.25,through:2.6}}; // mm
+ // v is the distance from the frame's outer edge.
+ function coverSnapPlace(o,s,spec){
+  const {rail,at:u}=s,m={bottom:[1,0,0,u,0,1,0,0],top:[1,0,0,u,0,-1,0,o.oh],left:[0,1,0,0,1,0,0,u],right:[0,-1,0,o.ow,1,0,0,u]}[rail];
+  return {op:'transform',base:spec,matrix:[...m,0,0,1,0,0,0,0,1]};
+ }
+ function coverSnap(o,s){
+  const d=COVER[s.kind],shift=s.rail==='top'?0:Math.min(0,(o.q-5.3)/2-2.6),v=n=>clean(n+shift);
+  const {pocket:w,post:p,lip:e}=COVER,z=d.catchZ;
+  const cuts=union(box(-w,v(2.6),-.1,2*w,1,d.through+.1),box(-w,v(4.8),-.1,2*w,.6,d.through+.1),box(-p-.4,v(4.75),-.1,2*p+.8,3.15,d.through+.1),
+   box(-w,v(3.55),d.bar,2*w,1.3,d.through-d.bar),prism([[v(4.8-d.lead),-.01],[v(7.9+d.lead),-.01],[v(7.9),d.lead],[v(4.8),d.lead]],-p-.4,2*p+.8,'x'));
+  const post=prism([[v(4.8),-.1],[v(7.8),-.1],[v(7.8),d.top-.3],[v(7.5),d.top],[v(5.1),d.top],[v(4.8),Math.min(z+e+d.flat+d.run,d.top-.05)],[v(4.8-e),z+e+d.flat],[v(4.8-e),z+e],[v(4.8),z]],-p,2*p,'x');
+  return {cuts:coverSnapPlace(o,s,cuts),post:coverSnapPlace(o,s,post)};
+ }
+ // Lengths of each rail that a snap pocket must stay clear of.
+ function coverBlocked(o){
+  const corner=9.4,out={bottom:[[-9,corner],[o.ow-corner,o.ow+9]],top:[[-9,corner],[o.ow-corner,o.ow+9]],left:[[-9,corner],[o.oh-corner,o.oh+9]],right:[[-9,corner],[o.oh-corner,o.oh+9]]};
+  const add=(rails,a,b)=>{for(const r of rails)out[r].push([a,b]);},sides=['left','right'],ends=['bottom','top'];
+  for(const j of o.frameConnectors){const k=j.axis==='x'?0:1;add([k?(j.at[0]<o.ow/2?'left':'right'):j.at[1]<o.oh/2?'bottom':'top'],j.at[k]-4,j.at[k]+16.5);}
+  const cy=o.oh-(o.dualMounts?26:22);add(sides,cy-o.hangerR,cy+8+o.hangerR);
+  for(const y of o.alternateHangerStations)add(['right'],y-3,y+3);
+  if(o.dualMounts){
+   // The quarter-turn foot sockets sit in the shallow end of the top and bottom rails.
+   const pose=standMountPose(o,true),end=o.standHeight+pose.dy+5,a=o.standPorts[0]+4+pose.dy;
+   for(const p of o.standPorts)add(ends,p+pose.dy-5.8,p+pose.dy+1.4);
+   add(ends,a-.65,a+6);add(ends,end-1,end+o.d-pose.depth+1);
+  }
+  return out;
+ }
+ function coverRunSnaps(blocked,a,b){
+  const half=COVER.pocket+1.5,legal=[];
+  for(let u=Math.ceil(2*(a+half-.7))/2;u<=b-half+.7;u+=.5)if(!blocked.some(([lo,hi])=>u+half>lo&&u-half<hi))legal.push(u);
+  if(!legal.length)return [];
+  const out=[legal[0]];if(legal.at(-1)-legal[0]>=2*half)out.push(legal.at(-1));
+  for(let i=0;i<out.length-1;){
+   const mid=(out[i]+out[i+1])/2,pick=legal.filter(u=>u-out[i]>=2*half&&out[i+1]-u>=2*half).sort((x,y)=>Math.abs(x-mid)-Math.abs(y-mid))[0];
+   if(out[i+1]-out[i]>COVER.pitch&&pick!==undefined)out.splice(i+1,0,pick);else i++;
+  }
+  return out;
+ }
+ function coverCells(o,xs,ys){
+  const nx=xs.length-1,ny=ys.length-1,out=[];
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+   const midX=x>0&&x<nx-1,midY=y>0&&y<ny-1;if(midX&&midY)continue;
+   const a={x:xs[x],y:ys[y],w:clean(xs[x+1]-xs[x]),h:clean(ys[y+1]-ys[y]),col:x,row:y,nx,ny};
+   if(nx===1&&midY)out.push({...a,w:o.b,side:'left'},{...a,x:o.ow-o.b,w:o.b,side:'right'});
+   else if(ny===1&&midX)out.push({...a,h:o.b,side:'bottom'},{...a,y:o.oh-o.b,h:o.b,side:'top'});
+   else out.push(a.w>0&&midX?{...a,y:y?o.oh-o.b:0,h:o.b}:midY?{...a,x:x?o.ow-o.b:0,w:o.b}:a);
+  }
+  return out;
+ }
+ // The cover has its own seams. They stay off the frame joints, with a snap close to
+ // both sides of every seam, and use as few sections as the bed allows.
+ function coverLayout(o){
+  const blocked=coverBlocked(o);
+  const options=(n,size,rails)=>{
+   const out=[];
+   for(let k=0;k<=(n>1?40:0);k++)for(const shift of k?[2*k,-2*k]:[0]){
+    const at=Array.from({length:n+1},(_,i)=>i===0?0:i===n?size:clean(i*size/n+shift));let cost=0,ok=at.every((v,i)=>!i||v-at[i-1]>=40);
+    const snaps={};
+    for(const r of rails){
+     snaps[r]=[];
+     for(let i=0;ok&&i<n;i++){
+      const [a,b]=[at[i],at[i+1]],s=coverRunSnaps(blocked[r],a,b),joints=o.frameConnectors.filter(j=>(j.axis==='x')===(r==='bottom'||r==='top'));
+      if(!s.length||joints.some(j=>{const u=j.at[r==='bottom'||r==='top'?0:1];return i&&a>u-6&&a<u+18.5;})){ok=false;break;}
+      cost+=(i?s[0]-a-12:0)+(i<n-1?b-s.at(-1)-12:0);snaps[r].push(...s);
+     }
+    }
+    if(ok)out.push({at,snaps,cost:cost+k*.1});
+   }
+   return out.sort((x,y)=>x.cost-y.cost);
+  };
+  const memo={},axis=(k,n)=>memo[k+n]??=k==='x'?options(n,o.ow,['bottom','top']):options(n,o.oh,['left','right']);
+  const counts=[];for(let nx=1;nx<=12;nx++)for(let ny=1;ny<=12;ny++)counts.push([nx,ny,nx*ny-Math.max(0,nx-2)*Math.max(0,ny-2)+(nx===1&&ny>2?ny-2:0)+(ny===1&&nx>2?nx-2:0)]);
+  counts.sort((a,b)=>a[2]-b[2]||Math.abs(a[0]-a[1])-Math.abs(b[0]-b[1]));
+  for(const [nx,ny] of counts){
+   if(o.ow/nx<60||o.oh/ny<60)continue;
+   let best=null;
+   for(const x of axis('x',nx))for(const y of axis('y',ny)){
+    if(best&&x.cost+y.cost>=best.cost)break;
+    const cells=coverCells(o,x.at,y.at);
+    if(cells.some(c=>bedRotation(c.w,c.h,o)===null))continue;
+    best={cost:x.cost+y.cost,nx,ny,cells,snaps:[x.snaps,y.snaps].flatMap(s=>Object.entries(s)).flatMap(([rail,list])=>list.map(at=>({rail,at,kind:rail==='top'&&!o.closedFront?'short':'deep'})))};
+   }
+   if(best)return best;
+  }
+  throw Error('The front cover cannot clear the frame joints and rear mounts at this size. Change the bezel or usable bed, or set Front cover to None.');
+ }
+ function coverPockets(o){return o.coverLayout?union(o.coverLayout.snaps.map(s=>coverSnap(o,s).cuts)):null;}
+ // A slim post backs both prongs of a top rail joint. It must not touch them: a wider
+ // one spread the prongs and made the rail bulge (owner print, 2026-12-23).
+ function coverPeg(o,j){
+  const w=COVER.peg,top=j.height>3?4:2.15,k=j.height>3?2.4:1.2,[x,y]=j.at;
+  return prism([[y-w,-.1],[y+w,-.1],[y+w,k],[y+.4,top],[y-.4,top],[y-w,k]],x+7,5.5,'x');
+ }
+ function coverParts(o){
+  if(!o.coverLayout)return [];
+  const {cells,snaps,nx,ny}=o.coverLayout,t=COVER.thickness,B=o.b,ring=cut(box(0,0,-t,o.ow,o.oh,t),box(B,B,-t-.1,o.ow-2*B,o.oh-2*B,t+.2));
+  const point=s=>({bottom:[s.at,1],top:[s.at,o.oh-1],left:[1,s.at],right:[o.ow-1,s.at]})[s.rail];
+  return cells.map((c,i)=>{
+   const has=([x,y])=>x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h,e=COVER.seam,x0=c.x>0&&c.col>0?e:0,x1=c.col<nx-1?e:0,y0=c.row>0?e:0,y1=c.row<ny-1?e:0;
+   const plate=intersect(ring,box(c.x+x0,c.y+y0,-t-.1,c.w-x0-x1,c.h-y0-y1,t+.2));
+   const name=partName({count:cells.length,nx,ny},c,i).replace('Frame_','Front_Cover_');
+   return {name,type:'cover',cell:c,spec:union(plate,snaps.filter(s=>has(point(s))).map(s=>coverSnap(o,s).post),o.frameConnectors.filter(j=>j.topRail&&has([j.at[0]+9,j.at[1]])).map(j=>coverPeg(o,j))),printFace:'visible face on bed'};
+  });
+ }
+ // The joint pair and a piece of cover, as in the owner's accepted test print.
+ function topRailTests(o){
+  const R=o.front,label='Frame_Top_Joint',j={at:[0,o.b/2],axis:'x',height:R},x0=-34,x1=44;
+  const q={...o,oh:o.b,frameConnectors:[]},snaps=o.coverCount?[-17,28].map(at=>({rail:'top',at,kind:o.closedFront?'deep':'short'})):[],cuts=snaps.map(s=>coverSnap(q,s).cuts);
+  const part=(role,name,spec)=>({name:label+'_'+name,type:'test',testGroup:label,testRole:role,spec});
+  const out=[part('male','Male',cut(union(box(x0,0,0,-x0,o.b,R),topRailTongue(o,j)),cuts)),part('socket','Socket',cut(box(0,0,0,x1,o.b,R),topRailSocket(o,j),cuts))];
+  if(snaps.length)out.push(part('cover','Cover',union(box(x0,0,-COVER.thickness,x1-x0,o.b,COVER.thickness),snaps.map(s=>coverSnap(q,s).post),coverPeg(o,j))));
+  return out;
+ }
+ function blindFrameDetails({H,width,g,seamSlack=g,latchSlack=H>=6?.32:.12,stopEase=0,rampClearance=.40,baseRelief=.25}){
+  const deep=H>=6,floor=deep?1.0:.8,rampSlope=1;
+  // The ramps never touch: pressing on a 45-degree ramp also drives the halves
+  // apart. The flat stops below set the depth instead.
+  const underClear=deep?rampClearance:Math.min(rampClearance,.25);
+  // Every wall here is at least two lines of a 0.4 mm nozzle; 1.7 mm is four.
+  const flare=.05,socketSideWall=1.7,head=Math.max(1.55,width/2-socketSideWall-flare-g);
+  const shoulder=deep?.65:.80,neck=head-shoulder;
+  // Nearly square shoulders. At 45 degrees they wedged the receiver's side walls
+  // outward and left a bulge beside the seam (owner print, 2026-12-22).
+  const shoulderRun=deep?.25:.30;
+  const post=deep?.90:.80,bite=deep?.66:.42,cap=deep?1.0:.60;
+  // The catch is flat and sits on a 0.2 mm layer line. A slight lean cannot be
+  // printed: it only leaves a one-layer sliver.
+  const lockZ=clean(H-cap),hookRise=.28;
+  // The barb starts above the ramp, so the tongue is as long as the depth allows.
+  // The spring stands out behind deep rails so a fingernail can release it. The
+  // picture slides behind the thin top rail, so there it stays flush.
+  const tab=deep?.80:0;
+  const L=clean(Math.min(8,lockZ-bite-hookRise-floor-underClear));
+  const rootZ=floor+.30,relief=bite+.24,sideGap=.35;
+  // The cheek beside the spring joins the rail through the neck low down, so it
+  // must be printable there. The spring widens again above the shoulder.
+  const minCheek=.85,half=clean(Math.max(.65,Math.min(2.5,neck-sideGap-minCheek)));
+  const hookHalf=deep?clean(Math.max(half,Math.min(1.40,head-sideGap-minCheek))):half;
+  // The receiver's lip in front of each shoulder is this long: two nozzle lines.
+  const start=clean(Math.max(.90,.81+seamSlack-g*shoulderRun/shoulder));
+  // Flat stops under both cheeks hold the two faces level. They sit on a layer
+  // line, and the 0.6 mm step prints without support.
+  const stopRun=.60,stopZ=clean(Math.ceil((floor+underClear+start+shoulderRun+(deep?.80:.05)+stopRun)/.2-1e-6)*.2),stopX=clean(stopZ-stopRun-floor-underClear);
   const baseReliefRun=clean(Math.min(2,L*.80)),baseReliefFull=clean(baseReliefRun*.45);
-  return {H,width,g,L,requested,head,neck,flare,floor,underClear,rampSlope,baseRelief,baseReliefRun,baseReliefFull,post,bite,cap,lockZ,half,rootZ,relief,sideGap,
+  return {H,width,g,L,head,neck,shoulder,start,flare,floor,underClear,rampSlope,baseRelief,baseReliefRun,baseReliefFull,post,bite,cap,hookRise,lockZ,half,hookHalf,minCheek,seamSlack,tab,shoulderRun,stopRun,stopZ,stopX,rampDrop:deep?.30:0,stopEase,rootZ,relief,sideGap,
    engagement:Math.max(0,bite-g),deflection:Math.max(0,bite-g+.03),
-   shoulderGap:.12,socketBridge:Math.max(0,bite+.16-g),
-   femaleSideWall:width/2-head-flare-g,frontFloor_mm:floor,baseRelief_mm:baseRelief,
+   shoulderEngagement_mm:clean(shoulder-g),axialPlay_mm:seamSlack,shoulderGap:latchSlack,
+   femaleSideWall:clean(width/2-head-flare-g),frontFloor_mm:floor,baseRelief_mm:baseRelief,
    tipDepth_mm:clean(H-floor-underClear-rampSlope*L),undersideVerticalClearance_mm:underClear,undersideNormalClearance_mm:underClear/Math.sqrt(1+rampSlope*rampSlope),minimumGrip:.0};
  }
  function blindFrameJoint(args,variant='male'){
-  const {at,axis,H,width,g,grip=0,printTune=false,sideGapOverride=null,panelRobust=false}=args,d=panelRobust?blindPanelDetails(args):blindFrameDetails(args);
+  const {at,axis,H,width,g,grip=0}=args,d=blindFrameDetails(args);
   const openingHeight=Math.max(H,args.openingHeight||H);
-  const panelTune=printTune==='panel',tuned=!!printTune;
-  const {L,head,neck,flare,floor,underClear,post,bite,cap,lockZ,half,rootZ,relief}=d,rampSlope=d.rampSlope||1;
-  const sideGap=Number.isFinite(sideGapOverride)?sideGapOverride:d.sideGap;
+  const {L,head,neck,shoulder,shoulderRun,start:s,flare,floor,underClear,post,bite,hookRise,lockZ,half,hookHalf,rootZ,relief,sideGap,rampSlope}=d;
   const place=p=>transform2(p,at,axis);
   const matrix=axis==='x'?[1,0,0,at[0],0,1,0,at[1],0,0,1,0,0,0,0,1]:[0,-1,0,at[0],1,0,0,at[1],0,0,1,0,0,0,0,1];
   const xz=(p,hw=width+3)=>({op:'transform',base:prism(p,-hw,2*hw,'y'),matrix});
   const rect=(a,b,c,e)=>place([[a,c],[b,c],[b,e],[a,e]]);
-  const R=floor+post+relief+2,a=floor+underClear,s=L*.20,c=Math.min(.30,L*.18);
-  function profile(e=0){return place([[-R,-neck-e],[s,-neck-e],[s,-head+c-e],[s+c,-head-e],[L-c,-head-e],[L,-head+c-e],[L,head-c+e],[L-c,head+e],[s+c,head+e],[s,head-c+e],[s,neck+e],[-R,neck+e]]);}
+  const R=floor+post+relief+2,a=floor+underClear,c=.30;
+  // One outline for both halves. `e` widens the receiver; the shoulder stations
+  // move so that the shoulders have `seamSlack` along the rail.
+  const move=e=>e>0?g*shoulderRun/shoulder-d.seamSlack:0;
+  const outline=(e,m)=>place([[-R,-neck-e],[s+m,-neck-e],[s+shoulderRun+m,-head-e],[L-c,-head-e],[L,-head+c-e],[L,head-c+e],[L-c,head+e],[s+shoulderRun+m,head+e],[s+m,neck+e],[-R,neck+e]]);
+  const profile=(e=0)=>outline(e,0),receiver=e=>outline(e,move(e));
   const za=floor+.25,zb=H-.60;
   const aboveRamp=(z0)=>xz([[-R,z0-rampSlope*R],[L+2,z0+rampSlope*(L+2)],[L+2,H+5],[-R,H+5]]);
-  // Matching ramps rise 1 mm per mm of projection.
-  // The underside gap is independent of XY running clearance and grip ribs.
-  // Widen the head gradually in XY so the first overhanging layers grow
-  // from the rail, and retain a supported connection beneath the hook.
-  function printProfile(e=0){
-   const grow=Math.max(.80,head-neck+.20),x2=Math.min(L-c,s+grow);
-   // Thin UV heads can use the full available ramp length, making x2 and
-   // L-c coincide. Remove coincident vertices rather than changing the
-   // structural outline or the final mating dimensions.
-   const pts=[[-R,-neck-e],[s,-neck-e],[x2,-head-e],[L-c,-head-e],[L,-head+c-e],[L,head-c+e],[L-c,head+e],[x2,head+e],[s,neck+e],[-R,neck+e]];
-   const cleanPts=pts.filter((p,i,a)=>!i||Math.abs(p[0]-a[i-1][0])>1e-7||Math.abs(p[1]-a[i-1][1])>1e-7);
-   return place(cleanPts);
-  }
-  const panelTuneZ=Math.min(zb-.08,Math.max(za+.25,a+Math.min(L,.80)+.45));
-  const tunedProfile=profileStack([printProfile(),printProfile(),printProfile(flare),printProfile(flare)],[0,za,zb,H]);
-  const standardProfile=profileStack([profile(),profile(),profile(flare),profile(flare)],[0,za,zb,H]);
-  const aboveZ=z0=>xz([[-R,z0],[L+2,z0],[L+2,H+5],[-R,H+5]]);
-  // UV heads keep the print-tuned lower corner only near the underside, then
-  // recover the original full-width mating shape above panelTuneZ. The small
-  // overlap avoids a coplanar Boolean boundary while preserving the proven fit.
-  const maleEnvelope=panelTune
-   ?union(intersect(tunedProfile,aboveRamp(a)),intersect(standardProfile,aboveZ(panelTuneZ-.05)))
-   :intersect(tuned?tunedProfile:standardProfile,aboveRamp(a));
-  // Spring thickness is increased, with a 20% thicker root transition.
-  // Its inner and side reliefs follow the rising underside, preserving
-  // layer-to-layer support and an anchored root inside the owning section.
+  const maleEnvelope=intersect(profileStack([profile(),profile(),profile(flare),profile(flare)],[0,za,zb,H]),aboveRamp(a));
+  // The spring has a 20% thicker root. Its reliefs follow the rising underside,
+  // preserving layer-to-layer support and a root anchored in the owning section.
   const outer=z=>Math.min(L,(z-a)/rampSlope);
-  const thick=z=>post*(1+(panelRobust?.25:.20)*Math.max(0,1-(z-rootZ)/1.20));
-  const knots=[rootZ,rootZ+1.2,a+rampSlope*L,H+.06].filter(z=>z>=rootZ&&z<=H+.06).sort((x,y)=>x-y).filter((z,i,v)=>!i||z-v[i-1]>1e-6);
-  const inner=knots.map(z=>rect(outer(z)-thick(z)-relief,outer(z)-thick(z),-half-sideGap,half+sideGap));
-  const sides=[-1,1].map(sign=>knots.map(z=>rect(outer(z)-thick(z)-.025,L+bite+.25,sign<0?-half-sideGap:half,sign<0?-half:half+sideGap)));
+  const thick=z=>post*(1+.20*Math.max(0,1-(z-rootZ)/1.20));
+  // Below this height the cheek still joins the rail at the narrow neck.
+  const wideZ=a+rampSlope*(s+shoulderRun+.15+post+relief),grow=hookHalf-half;
+  const halfAt=z=>grow>0?Math.min(hookHalf,half+Math.max(0,z-wideZ)):half;
+  const knots=[rootZ,rootZ+1.2,wideZ,wideZ+grow,a+rampSlope*L,H+.06].filter(z=>z>=rootZ&&z<=H+.06).sort((x,y)=>x-y).filter((z,i,v)=>!i||z-v[i-1]>1e-6);
+  // Beveled corners at the cheek roots let the nozzle fill them.
+  const bevel=.30;
+  const inner=knots.map(z=>{const x0=outer(z)-thick(z)-relief,x1=outer(z)-thick(z),h=halfAt(z)+sideGap;
+   return place([[x0,-h+bevel],[x0+bevel,-h],[x1,-h],[x1,h],[x0+bevel,h],[x0,h-bevel]]);});
+  const sides=[-1,1].map(sign=>knots.map(z=>{const h=halfAt(z);return rect(outer(z)-thick(z)-.025,L+bite+.25,sign<0?-h-sideGap:h,sign<0?-h:h+sideGap);}));
   const reliefWell=union(profileStack(inner,knots),...sides.map(ps=>profileStack(ps,knots)));
-  const body=cut(maleEnvelope,reliefWell),zStart=panelRobust?Math.max(lockZ-bite-.10,a+Math.max(.55,L-.15)):lockZ-bite-.28;
-  const hook=xz([[L-.12,zStart],[L,zStart],[L+bite,lockZ-.18],[L+bite,lockZ],[L-.12,lockZ]],half);
-  const core=union(body,hook),ribs=[];
-  // Short heads may still be widening where the grip ribs start. Anchor
-  // those ribs to the actual shoulder and grow them up to the socket wall.
-  const shoulderEnd=Math.min(L-c,s+Math.max(.80,head-neck+.20));
-  const shoulderWidth=x=>x<=s?neck:x<shoulderEnd?neck+(head-neck)*(x-s)/(shoulderEnd-s):x>L-c?head-(x-(L-c)):head;
-  for(const u of [L*.48,L*.78])for(const sign of [-1,1]){
-   const rx=Math.min(.45,L*.12),tapered=tuned&&!panelTune&&head-shoulderWidth(u)>.12;
-   const ribWidth=x=>tapered?shoulderWidth(x):head;
-   const baseZ=a+rampSlope*(u+rx)+.10,z0=panelTune?Math.max(baseZ,panelTuneZ+.06):baseZ,z1=z0+Math.max(.35,g+grip+.06+(tapered?head-ribWidth(u):0)),z2=Math.max(z1+.08,H-.65),z3=H-.18;
-   const rp=(z,extra,atRoot=false)=>{const f=flare*Math.max(0,Math.min(1,(z-za)/(zb-za)));return place([[u-rx,sign*(ribWidth(u-rx)+f-.12)],[u,sign*((atRoot?ribWidth(u):head)+f+extra)],[u+rx,sign*(ribWidth(u+rx)+f-.12)],[u,sign*(ribWidth(u)+f-.20)]]);};
-   if(grip>0&&z2<z3)ribs.push(profileStack([rp(z0,0,true),rp(z1,g+grip),rp(z2,g+grip),rp(z3,0,true)],[z0,z1,z2,z3]));
+  const zStart=lockZ-bite-hookRise;
+  const hook=xz([[L-.12,zStart],[L,zStart],[L+bite,lockZ-.18],[L+bite,lockZ],[L-.12,lockZ]],hookHalf);
+  const release=d.tab?[prism(rect(L-post,L,-hookHalf,hookHalf),H-.40,.40+d.tab)]:[];
+  // The stop's underside on the cheeks, and its seat in the receiver.
+  const pads=(x0,x1,z0,z1,from)=>[-1,1].map(sign=>prism(rect(x0,x1,sign<0?-head-1:from,sign<0?-from:head+1),z0,z1-z0));
+  const stopCut=pads(d.stopX,d.stopX+d.stopRun+.1,floor-.5,d.stopZ,half+sideGap/2);
+  const stopSeat=pads(d.stopX+g+.04,L+1,floor-.5,d.stopZ-.01-d.stopEase,half+sideGap/2+.10);
+  const core=union(cut(maleEnvelope,reliefWell,...stopCut),hook,...release),ribs=[];
+  // Optional seating ribs sit on the full-width head, above the ramp.
+  if(grip>0){
+   const rx=Math.min(.45,L*.12),lo=s+shoulderRun+rx,hi=L-c-rx;
+   for(const u of hi-lo>1.2?[lo,hi]:[(lo+hi)/2])for(const sign of [-1,1]){
+    const z0=a+rampSlope*(u+rx)+.10,z1=z0+Math.max(.35,g+grip+.06),z2=Math.max(z1+.08,H-.65),z3=H-.18;
+    const rp=(z,extra)=>{const f=flare*Math.max(0,Math.min(1,(z-za)/(zb-za)));return place([[u-rx,sign*(head+f-.12)],[u,sign*(head+f+extra)],[u+rx,sign*(head+f-.12)],[u,sign*(head+f-.20)]]);};
+    if(z2<z3)ribs.push(profileStack([rp(z0,0),rp(z1,g+grip),rp(z2,g+grip),rp(z3,0)],[z0,z1,z2,z3]));
+   }
   }
   if(variant==='maleCore')return core;
   if(variant==='ribs')return union(ribs);
@@ -1938,17 +2195,21 @@ const FrameV3 = (() => {
     ...sides.map(ps=>profileStack([ps.at(-1),ps.at(-1)],[H,openingHeight+.06])));
   }
   if(variant==='hook')return hook;
-  const socketEnvelope=profileStack([profile(g),profile(g),profile(flare+g),profile(flare+g)],[0,za,zb,openingHeight+.06]);
+  const socketEnvelope=profileStack([receiver(g),receiver(g),receiver(flare+g),receiver(flare+g)],[0,za,zb,openingHeight+.06]);
   // Small tip clearance is separate from the hook's positive engagement.
   const endClear=xz([[L-.15,0],[L+g,0],[L+g,openingHeight+.06],[L-.15,openingHeight+.06]],head-c+g);
   // Relieve only the bottom of the receiver near the seam. Its continuous
-  // front floor and 2 mm sidewalls remain intact; the far end still locates
+  // front floor and sidewalls remain intact; the far end still locates
   // the head at the selected ramp clearance. The male length is unchanged.
   const baseRelief=d.baseRelief||0,baseRun=d.baseReliefRun||0,baseFull=d.baseReliefFull||0;
   const floorPoints=baseRelief>0?[[0,floor],[baseRelief,floor],[baseFull,floor+baseFull-baseRelief],[baseRun,floor+baseRun]]:[[0,floor]];
-  const socketRamp=xz([[-R,floor-rampSlope*R],...floorPoints,[L+2,floor+rampSlope*(L+2)],[L+2,openingHeight+5],[-R,openingHeight+5]]);
-  const socket=intersect(union(socketEnvelope,endClear),socketRamp);
-  const pocket=xz([[L-.08,zStart-.16],[L+bite+.16,zStart-.16],[L+bite+.16,lockZ+d.shoulderGap],[L-.08,lockZ+d.shoulderGap]],half+.16);
+  // Past the stops the ramp levels off, then runs lower, so a long tongue whose underside printed
+  // rough cannot rest on it and stand proud.
+  const clearX=d.stopX+d.stopRun,drop=d.rampDrop;
+  const socketRamp=xz([[-R,floor-rampSlope*R],...floorPoints,[clearX,floor+rampSlope*clearX],[clearX+drop,floor+rampSlope*clearX],[L+2,floor+rampSlope*(L+2)-drop],[L+2,openingHeight+5],[-R,openingHeight+5]]);
+  const socket=cut(intersect(union(socketEnvelope,endClear),socketRamp),...stopSeat);
+  const top=lockZ+d.shoulderGap;
+  const pocket=xz([[L-.08,zStart-.16],[L+bite+.25,zStart-.16],[L+bite+.25,top],[L-.08,top]],hookHalf+.16);
   if(variant==='socket')return union(socket,pocket);
   if(variant==='tooth')return union([]);
   if(variant==='capturePocket')return pocket;
@@ -1957,8 +2218,9 @@ const FrameV3 = (() => {
  }
 
  function frameIntegral(o,j,variant='male'){
-  const width=j.axis==='x'&&j.at[1]>o.oh-o.b-.1&&!o.isLight?o.b:o.q;
-  return blindFrameJoint({at:j.at,axis:j.axis,H:j.height,openingHeight:j.railHeight,width,g:o.kc,grip:o.jointGrip,L:o.jointLength,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,printTune:'frame'},variant);
+  // The main joint sits at the rear of the rail.
+  const lift=clean(j.railHeight-j.height),opening=clean(j.railHeight-lift);
+  return shift(blindFrameJoint({at:j.at,axis:j.axis,H:j.height,openingHeight:opening,width:o.q,...frameJointFit(o)},variant),0,0,lift);
  }
 
  // V3.37: the posts provide both alignment and positive retention.
@@ -2236,10 +2498,10 @@ const FrameV3 = (() => {
   return profileStack([profile(fl+.02),profile(fl),profile(0),profile(0),profile(fl),profile(fl+.02)],[-.02,0,rise,height-rise,height,height+.02]);
  }
  function getJoints(o,c){
-  const joints=[],{nx,ny}=c,xL=c.col*o.ow/nx,xR=(c.col+1)*o.ow/nx,yB=c.row*o.oh/ny,yT=(c.row+1)*o.oh/ny;
+  const joints=[],{nx,ny}=c,xL=c.x0,xR=c.x1,yB=c.y0,yT=c.y1;
   const H=o.closedFront?o.frameJointDepth:o.d;
-  const horiz=[];if(c.row===0&&c.side!=='top')horiz.push({y:o.q/2,height:H,railHeight:o.d});if(c.row===ny-1&&c.side!=='bottom')horiz.push({y:o.isLight?o.oh-o.q/2:o.oh-o.b/2,height:o.isLight?H:o.front,railHeight:o.isLight?o.d:o.front});
-  for(let v of horiz){if(c.col>0)joints.push({kind:'female',at:[xL,v.y],axis:'x',height:v.height,railHeight:v.railHeight});if(c.col<nx-1)joints.push({kind:'male',at:[xR,v.y],axis:'x',height:v.height,railHeight:v.railHeight});}
+  const horiz=[];if(c.row===0&&c.side!=='top')horiz.push({y:o.q/2,height:H,railHeight:o.d});if(c.row===ny-1&&c.side!=='bottom')horiz.push({y:o.isLight?o.oh-o.q/2:o.oh-o.b/2,height:o.isLight?H:o.front,railHeight:o.isLight?o.d:o.front,...(!o.isLight&&(o.closedFront||o.coverWanted)?{topRail:true}:{})});
+  for(let v of horiz){if(c.col>0)joints.push({kind:'female',at:[xL,v.y],axis:'x',...(({y,...rest})=>rest)(v)});if(c.col<nx-1)joints.push({kind:'male',at:[xR,v.y],axis:'x',...(({y,...rest})=>rest)(v)});}
   const vert=[];if(c.col===0&&c.side!=='right')vert.push(o.q/2);if(c.col===nx-1&&c.side!=='left')vert.push(o.ow-o.q/2);
   for(let x of vert){if(c.row>0)joints.push({kind:'female',at:[x,yB],axis:'y',height:H,railHeight:o.d});if(c.row<ny-1)joints.push({kind:'male',at:[x,yT],axis:'y',height:H,railHeight:o.d});}
   return joints;
@@ -2279,7 +2541,7 @@ const FrameV3 = (() => {
   for(const [lo,hi] of blocked){const next=[];for(const [a,b] of spans){if(hi<=a||lo>=b)next.push([a,b]);else{if(lo>a)next.push([a,lo]);if(hi<b)next.push([hi,b]);}}spans=next;}
   const stations=[];
   for(let row=0;row<o.ny;row++){
-   const y0=row*o.oh/o.ny,y1=(row+1)*o.oh/o.ny,target=(y0+y1)/2;
+   const {y0,y1}=o.layout.cells.find(c=>c.row===row),target=(y0+y1)/2;
    const available=spans.map(([a,b])=>[Math.max(a,y0+half+2),Math.min(b,y1-half-2)]).filter(([a,b])=>b>=a);
    available.sort((a,b)=>Math.abs(Math.max(a[0],Math.min(a[1],target))-target)-Math.abs(Math.max(b[0],Math.min(b[1],target))-target));
    if(available.length)stations.push(clean(Math.max(available[0][0],Math.min(available[0][1],target))));
@@ -2345,18 +2607,19 @@ const FrameV3 = (() => {
   for(const j of o.frameConnectors){
    const top=j.axis==='x'&&j.at[1]>o.oh-o.b-.1&&!o.isLight;
    const width=top?o.b:o.q,key=[j.height,width].map(clean).join('|');
-   if(!kinds.has(key))kinds.set(key,{height:j.height,railHeight:j.railHeight,width,top});
+   if(!kinds.has(key))kinds.set(key,{height:j.height,railHeight:j.railHeight,width,top,topRail:!!j.topRail});
   }
   return [...kinds.values()].sort((a,b)=>Number(a.top)-Number(b.top));
  }
  function frameJointTests(o){
   const parts=[],kinds=frameFitKinds(o);
   for(const k of kinds){
+   if(k.topRail){parts.push(...topRailTests(o));continue;}
    const label=kinds.length===1?'Frame_Joint':k.top?'Frame_Top_Joint':'Frame_Main_Joint';
    const center=k.width/2,at=[0,center],H=k.height,D=k.railHeight||H;
    const channel=k.top?box(-32,0,0,66,o.b,D):union(box(-32,0,0,66,o.b,o.front),box(-32,0,0,66,o.q,D),prism([[o.q-.02,o.zr],[o.q+o.rl,o.zr+o.rl+.02],[o.q+o.rl,D],[o.q-.02,D]],-32,66,'x'));
    const left=intersect(channel,box(-32,0,0,32,o.b,D)),right=intersect(channel,box(0,0,0,34,o.b,D));
-   const shape=v=>o.closedFront?blindFrameJoint({at,axis:'x',H,openingHeight:D,width:k.width,g:o.kc,grip:o.jointGrip,L:o.jointLength,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,printTune:'frame'},v):v==='male'?male(o,at,'x',H):female(o,at,'x',H);
+   const shape=v=>o.closedFront?frameIntegral(o,{at,axis:'x',height:H,railHeight:D},v):v==='male'?male(o,at,'x',H):female(o,at,'x',H);
    const a=o.closedFront?cut(union(left,shape('male')),shape('well')):union(left,shape('male'));
    const b=o.closedFront?union(cut(right,shape('socket')),shape('tooth')):cut(right,shape('socket'));
    parts.push({name:label+'_Male',type:'test',testGroup:label,testRole:'male',spec:a},
@@ -2628,9 +2891,10 @@ const FrameV3 = (() => {
 
  function make(oInput){
   const o=derive(oInput);if(o.isBorderless)return borderlessMake(o);
-  const base=cut(frameBody(o),standReceiverCuts(o)),parts=[];
+  const base=cut(frameBody(o),standReceiverCuts(o),coverPockets(o)),parts=[];
   for(let [i,c] of o.layout.cells.entries()){
-   let spec=intersect(base,box(c.x,c.y,-.02,c.w,c.h,o.d+.04));const joints=getJoints(o,c);
+   let spec=intersect(base,box(c.x,c.y,-.02,c.w,c.h,o.d+.04));const all=getJoints(o,c),joints=all.filter(j=>!j.topRail),top=all.filter(j=>j.topRail);
+   spec=cut(union(spec,top.filter(j=>j.kind==='male').map(j=>topRailTongue(o,j))),top.filter(j=>j.kind==='female').map(j=>topRailSocket(o,j)));
    if(o.closedFront){
     spec=cut(spec,joints.filter(j=>j.kind==='female').map(j=>frameIntegral(o,j,'socket')));
     spec=union(spec,joints.map(j=>frameIntegral(o,j,j.kind==='male'?'male':'tooth')));
@@ -2639,9 +2903,10 @@ const FrameV3 = (() => {
     spec=union(spec,joints.filter(j=>j.kind==='male').map(j=>male(o,j.at,j.axis,j.height)));
     spec=cut(spec,joints.filter(j=>j.kind==='female').map(j=>female(o,j.at,j.axis,j.height)));
    }
-   parts.push({name:partName(o,c,i),type:'frame',spec,cell:c,joints,pressFitSpec:o.closedFront?union(joints.filter(j=>j.kind==='male').map(j=>frameIntegral(o,j,'ribs'))):null});
+   parts.push({name:partName(o,c,i),type:'frame',spec,cell:c,joints:all,pressFitSpec:o.closedFront?union(joints.filter(j=>j.kind==='male').map(j=>frameIntegral(o,j,'ribs'))):null});
   }
   if(o.faceplateCount)for(const [i,j] of o.frameConnectors.entries())parts.push({name:'Joint_Faceplate_'+o.faceplateStyle+'_'+String(i+1).padStart(2,'0'),type:'faceplate',spec:jointFaceplate(o,j),connector:j,fit:'elastic_interference',nominalGrip_mm:o.faceplateFit});
+  parts.push(...coverParts(o));
   parts.push(...rearStandParts(o));
   parts.push(...panelParts(o));
   return {params:o,parts,panel:box(o.b-o.ov,o.b-o.ov,o.front,o.w,o.h,o.t)};
@@ -2798,7 +3063,7 @@ const FrameV3 = (() => {
   if(s.op==='cut')return 'difference(){'+scad(s.base)+'\n'+s.items.map(scad).join('\n')+'}';
   if(s.op==='intersect')return 'intersection(){'+s.items.map(scad).join('\n')+'}';
  }
- return {curvePoints,curveAsPrism,splitBezier,previewOffset,borderlessGrid,borderlessLayout,borderlessValidateLayout,borderlessJointBounds,borderlessReceiverBounds,borderlessParking,borderlessFlexureWindows,borderlessRearFlexures,borderlessTests,borderlessLatchDetails,borderlessDerive,borderlessBody,borderlessRim,borderlessRimDetails,borderlessStandLocal,borderlessReverseFrame,borderlessStandDisplay,borderlessHanger,borderlessJoints,standMountPose,mountTransform,hangerCuts,compactHanger,lightRetainers,lightRetainerDetails,lightRetainer,validatePanelFront,panelSeamSection,panelContinuousSeam,panelSeamCrossCorner,panelRailDetails,panelRailMale,panelRailSocket,blindFrameDetails,blindFrameJoint,jointDetails,derive,make,fitTest,panelFitTest,standFitTest,frameJointFitTest,frameRepairFitTest,selectedFitTests,frameFitKinds,frameShelfPoint,rearStandParts,standReceiverCuts,integralJoint,frameIntegral,panelCellJoints,standLatchGeometry,jointFaceplate,frameBody,bedRotation,shift,mesh,evaluate,solidMesh,bounds,printMesh,binarySTL,scad,prismMesh,loftMesh,box,F,J};
+ return {curvePoints,curveAsPrism,splitBezier,previewOffset,borderlessGrid,borderlessLayout,borderlessValidateLayout,borderlessJointBounds,borderlessReceiverBounds,borderlessParking,borderlessFlexureWindows,borderlessRearFlexures,borderlessTests,borderlessLatchDetails,borderlessDerive,borderlessBody,borderlessRim,borderlessRimDetails,borderlessStandLocal,borderlessReverseFrame,borderlessStandDisplay,borderlessHanger,borderlessJoints,standMountPose,mountTransform,hangerCuts,compactHanger,lightRetainers,lightRetainerDetails,lightRetainer,validatePanelFront,panelSeamSection,panelContinuousSeam,panelSeamCrossCorner,panelRailDetails,panelRailMale,panelRailSocket,blindFrameDetails,blindFrameJoint,frameJointFit,jointDetails,derive,make,fitTest,panelFitTest,standFitTest,frameJointFitTest,frameRepairFitTest,selectedFitTests,frameFitKinds,frameShelfPoint,rearStandParts,standReceiverCuts,integralJoint,frameIntegral,panelCellJoints,standLatchGeometry,jointFaceplate,TOP_JOINT,COVER,coverBlocked,coverPeg,topRailTongue,topRailSocket,coverLayout,coverPockets,coverParts,frameBody,bedRotation,shift,mesh,evaluate,solidMesh,bounds,printMesh,binarySTL,scad,prismMesh,loftMesh,box,F,J};
 })();
 if(typeof module!=='undefined')module.exports=FrameV3;
 
@@ -3121,7 +3386,7 @@ const FramePlates = (() => {
  const safeBambuName=s=>String(s??'').replace(/[<>:\\/|?*"]/g,' ').replace(/\s+/g,' ').trim()||'Print plate';
  const tick=()=>new Promise(r=>setTimeout(r,0));
  const footprintCache=new WeakMap();
- const colors={frame:'#445965',frameKey:'#238392',panel:'#cbbd9e',panelKey:'#997940',faceplate:'#a17866',foot:'#658470',test:'#687c8e'};
+ const colors={frame:'#445965',frameKey:'#238392',panel:'#cbbd9e',panelKey:'#997940',faceplate:'#a17866',cover:'#6f8794',foot:'#658470',test:'#687c8e'};
  function rotation(mesh,angle){
   let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
   for(const p of mesh.vertices)for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p[a]);hi[a]=Math.max(hi[a],p[a]);}
@@ -3181,8 +3446,16 @@ const FramePlates = (() => {
   x0+=o.margins.left;x1+=o.margins.left;y0+=o.margins.front;y1+=o.margins.front;
   return o.skirtRegions.every(r=>x1<r.x-1e-7||x0>r.maxX+1e-7||y1<r.y-1e-7||y0>r.maxY+1e-7);
  }
- function locate(b,variants,o,res,seed){
+ function locate(b,variants,o,res,seed,left=false){
   let best=null;
+  // Start against the left edge in one fixed rotation, so a second frame half has
+  // room to nest beside the first one.
+  if(left&&!b.placed.length){
+   for(const shape of variants.filter(v=>v.mesh.angle===seed)){
+    const xmax=Math.floor((o.usableX-shape.mesh.w+1e-7)/res),ymax=Math.floor((o.usableY-shape.mesh.h+1e-7)/res);
+    for(let x=0;x<=xmax;x++)for(let y=0;y<=ymax;y++)if(skirtEnvelopeClear(b,shape,x,y,o,res)&&!collides(b,shape,x,y))return {shape,x,y,top:y*res+shape.mesh.h,right:x*res+shape.mesh.w};
+   }
+  }
   const ordered=variants.slice().sort((a,b)=>((a.mesh.angle-seed+360)%360)-((b.mesh.angle-seed+360)%360));
   for(const shape of ordered){
    const xmax=Math.floor((o.usableX-shape.mesh.w+1e-7)/res),ymax=Math.floor((o.usableY-shape.mesh.h+1e-7)/res);if(xmax<0||ymax<0)continue;
@@ -3215,10 +3488,11 @@ const FramePlates = (() => {
   const items=[];
   for(let i=0;i<raw.length;i++){
    check();options.progress?.('Preparing footprint '+(i+1)+' / '+raw.length);await tick();
-   const p=raw[i],cacheKey=res+'|'+o.usableX+'|'+o.usableY;
+   const p=raw[i],cacheKey=res;
    let cache=footprintCache.get(p);if(!cache){cache=new Map();footprintCache.set(p,cache);}
    let variants=cache.get(cacheKey);
-   if(!variants){variants=[];for(const angle of [0,90,180,270]){const mesh=rotation(p.printMesh,angle);if(mesh.w<=o.usableX+1e-7&&mesh.h<=o.usableY+1e-7)variants.push(raster(mesh,res));}cache.set(cacheKey,variants);}
+   if(!variants){variants=[];for(const angle of [0,90,180,270]){variants.push(raster(rotation(p.printMesh,angle),res));}cache.set(cacheKey,variants);}
+   variants=variants.filter(({mesh})=>mesh.w<=o.usableX+1e-7&&mesh.h<=o.usableY+1e-7);
    if(!variants.length)throw Error(p.name+' does not fit the usable printer bed.');
    items.push({index:i,name:p.name,type:p.type,part:p,variants,area:variants[0].count*res*res,max:Math.max(variants[0].mesh.w,variants[0].mesh.h),box:variants[0].mesh.w*variants[0].mesh.h});
   }
@@ -3235,23 +3509,30 @@ const FramePlates = (() => {
    for(let i=0;i<Math.max(frames.length,panels.length);i++){if(frames[i])order.push(frames[i]);if(panels[i])order.push(panels[i]);}order.push(...other);
    schedules.push({order,seed:0},{order:[...order].map(a=>a),seed:180});
   }
-  let best=null;
+  if(items.filter(a=>a.type==='frame').length>1)for(const seed of [0,90,180,270])schedules.push({sort:(a,b)=>(b.type==='frame')-(a.type==='frame')||b.box-a.box,seed,left:true});
+  // limit: give up on a pass once it needs more plates than would help.
+  const limit=options.limit??Infinity;let best=null;
+  if(items.reduce((sum,a)=>sum+a.area,0)>limit*o.usableX*o.usableY)return null;
   for(let attempt=0;attempt<schedules.length;attempt++){
-   const schedule=schedules[attempt],order=schedule.order||items.slice().sort(schedule.sort),plates=[];let placed=0;
+   const schedule=schedules[attempt],order=schedule.order||items.slice().sort(schedule.sort),plates=[];let placed=0,over=false;
    for(const item of order){
     check();options.progress?.('Arranging parts: pass '+(attempt+1)+' / '+schedules.length+', part '+(++placed)+' / '+items.length);await tick();
     let found=null,target=null;
-    for(const p of plates){const r=locate(p,item.variants,o,res,schedule.seed);if(r){found=r;target=p;break;}}
-    if(!found){target=newBoard();plates.push(target);found=locate(target,item.variants,o,res,schedule.seed);}
+    for(const p of plates){const r=locate(p,item.variants,o,res,schedule.seed,schedule.left);if(r){found=r;target=p;break;}}
+    if(!found){if(plates.length>=Math.min(limit,best?best.plates.length:Infinity)){over=true;break;}target=newBoard();plates.push(target);found=locate(target,item.variants,o,res,schedule.seed,schedule.left);}
     if(!found)throw Error('Cannot safely place '+item.name+' outside reserved areas with the current brim allowance. Use smaller generated sections or a larger/matching printer bed; the part will not be scaled or exported unsafely.');
     commit(target,found.shape,found.x,found.y,pad);target.placed.push({...found,item});
    }
+   if(over)continue;
    const compact=plates.reduce((sum,p)=>sum+Math.max(...p.placed.map(a=>a.right))*Math.max(...p.placed.map(a=>a.top)),0);
    if(!best||plates.length<best.plates.length||plates.length===best.plates.length&&compact<best.compact)best={plates,compact};
+   // Backing tiles are plain rectangles: if no two shared a plate, other orders will not help.
+   if(best.plates.length===items.length&&items.every(a=>a.type==='panel'))break;
    // A single plate is already minimal; extra passes can reduce the footprint
    // but do not reduce the number of print jobs. Keep two passes in that case.
    if(best.plates.length===1&&attempt>=1)break;
   }
+  if(!best)return null;
   const plates=best.plates.map((p,i)=>{
    const entries=p.placed.map(a=>({index:a.item.index,name:a.item.name,type:a.item.type,mesh:a.shape.mesh,shape:a.shape,x:clean(o.margins.left+a.x*res),y:clean(o.margins.front+a.y*res),z:0,angle:a.shape.mesh.angle,sourceRotation:a.item.part.rotation||0,width:a.shape.mesh.w,depth:a.shape.mesh.h,height:a.shape.mesh.z}));
    return {number:i+1,entries,count:entries.length};
@@ -3271,6 +3552,7 @@ const FramePlates = (() => {
   if(['frame','frameKey'].includes(part.type))return {id:'frame',label:'Frame sections'};
   if(['panel','panelKey'].includes(part.type))return {id:'uv_panel',label:'UV panel'};
   if(part.type==='faceplate')return {id:'faceplates',label:'Faceplates'};
+  if(part.type==='cover')return {id:'front_cover',label:'Front cover'};
   if(part.type==='foot')return {id:'supports',label:'Rear supports'};
   return {id:part.type||'other',label:'Other parts'};
  }
@@ -3286,32 +3568,38 @@ const FramePlates = (() => {
   for(const plate of plan.plates){const key=[...plate.groupIds].sort().join('|');if(!peers.has(key))peers.set(key,[]);peers.get(key).push(plate);}
   for(const plates of peers.values())plates.forEach((plate,i)=>{plate.setPlate=i+1;plate.setPlateCount=plates.length;plate.setName=plate.label.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');plate.file=plate.setName+'/'+plate.setName+'_Plate_'+String(i+1).padStart(2,'0')+'_of_'+String(plates.length).padStart(2,'0')+'.3mf';});
   plan.groups=[...groups.values()].map(g=>({...g,partCount:g.parts.length,plateCount:g.plates.length}));
-  plan.groupPolicy='Matching parts stay together. A group spans consecutive plates only when its packed set needs more than one bed; unrelated parts never fill those split-group plates.';
+  plan.groupPolicy='As few plates as the parts allow. Supports and other small parts fill free space on the frame plates. The UV panel, often another color, shares a plate only when every part fits on one.';
   plan.version='3.51.0';return plan;
  }
- async function pack(raw,o,options={}){
-  if(!raw?.length)throw Error('No printable parts are available for this plate set.');
+ async function packGroups(raw,o,options={}){
   const groups=new Map();raw.forEach((p,i)=>{const f=family(p);if(!groups.has(f.id))groups.set(f.id,{...f,raw:[],indices:[]});groups.get(f.id).raw.push(p);groups.get(f.id).indices.push(i);});
-  const initial=await packIndependent(raw,o,options);
-  if(initial.plates.length===1||groups.size===1)return decorate(initial,raw);
-  const bundles=[];
+  const initial=await packIndependent(raw,o,groups.size===1?options:{...options,limit:1});
+  if(initial)return decorate(initial,raw);
+  const bundles=[],panel=group=>group.id==='uv_panel';
   for(const group of groups.values()){
-   options.progress?.('Keeping '+group.label.toLowerCase()+' together');
+   options.progress?.('Placing '+group.label.toLowerCase());
    const local=await packIndependent(group.raw,o,options);
-   if(local.plates.length===1){
-    let joined=false;
-    for(const bundle of bundles){
-     if(bundle.plan.plates.length!==1)continue;
-     const combinedRaw=[...bundle.raw,...group.raw],trial=await packIndependent(combinedRaw,o,options);
-     if(trial.plates.length===1){bundle.raw=combinedRaw;bundle.indices.push(...group.indices);bundle.plan=trial;joined=true;break;}
-    }
-    if(joined)continue;
+   let joined=false;
+   for(const bundle of bundles){
+    if(panel(group)||panel(bundle))continue;
+    const combinedRaw=[...bundle.raw,...group.raw],trial=await packIndependent(combinedRaw,o,{...options,limit:bundle.plan.plates.length+local.plates.length-1});
+    if(trial){bundle.raw=combinedRaw;bundle.indices.push(...group.indices);bundle.plan=trial;joined=true;break;}
    }
-   bundles.push({raw:group.raw,indices:group.indices,plan:local});
+   if(!joined)bundles.push({id:group.id,raw:group.raw,indices:[...group.indices],plan:local});
   }
   const plates=[];
   for(const bundle of bundles)for(const plate of bundle.plan.plates)plates.push({...plate,number:plates.length+1,entries:plate.entries.map(e=>({...e,index:bundle.indices[e.index]}))});
-  const plan=decorate({...initial,plates},raw);validate(plan);return plan;
+  const plan=decorate({...bundles[0].plan,partCount:raw.length,plates},raw);validate(plan);return plan;
+ }
+ async function pack(raw,o,options={}){
+  if(!raw?.length)throw Error('No printable parts are available for this plate set.');
+  const safety=options.safety||Safety.resolve(o),tight=Safety.withoutAutoBrim(safety);
+  let plan=null,failure=null;try{plan=await packGroups(raw,o,{...options,safety});}catch(e){if(!tight||options.cancelled?.())throw e;failure=e;}
+  if(!tight||plan?.plates.length===1)return plan;
+  // Nest closer, with the automatic brim off, only when that saves a plate.
+  options.progress?.('Trying to save a plate');
+  let closer=null;try{closer=await packGroups(raw,o,{...options,safety:tight});}catch(e){if(options.cancelled?.())throw e;if(!plan)throw failure;}
+  return !plan||closer&&closer.plates.length<plan.plates.length?closer:plan;
  }
  function plateFile(plate){return plate.file||'Plate_'+String(plate.number).padStart(2,'0')+'.3mf';}
  function manifest(plan){
@@ -3332,7 +3620,8 @@ const FramePlates = (() => {
   if(!templates)throw Error('The Bambu project reader is unavailable.');
   const saved=templates.assertBed(template,plan.bed);
   const required=Safety.resolve({bedX:plan.bed.width,bedY:plan.bed.depth,reservedFront:plan.bed.safety?.frontReserved_mm,exclusionClearance:plan.bed.safety?.clearance_mm,extraBrim:plan.bed.safety?.brimSkirtAllowance_mm},saved);
-  for(const plate of plan.plates){Safety.validatePlate(plate.entries,required);for(const entry of plate.entries)Safety.validateEntry(entry,required);}
+  const brimOff=!!plan.bed.safety?.autoBrimOff,allowed=brimOff?Safety.withoutAutoBrim(required)||required:required;
+  for(const plate of plan.plates){Safety.validatePlate(plate.entries,allowed);for(const entry of plate.entries)Safety.validateEntry(entry,allowed);}
   const info=projectInfo(plan),objects=[],build=[],configs=[],plateConfigs=[];
   let oid=2,uuidSeq=1;
   for(const [pi,plate] of plan.plates.entries()){
@@ -3345,7 +3634,7 @@ const FramePlates = (() => {
     const faces=e.mesh.faces.map(f=>'<triangle v1="'+f[0]+'" v2="'+f[1]+'" v3="'+f[2]+'"/>').join('');
     objects.push('<object id="'+id+'" p:UUID="'+bbsUuid(uuidSeq++)+'" type="model" name="'+esc(name)+'"><mesh><vertices>'+vertices+'</vertices><triangles>'+faces+'</triangles></mesh></object>');
     build.push('<item objectid="'+id+'" p:UUID="'+bbsUuid(uuidSeq++)+'" transform="1 0 0 0 1 0 0 0 1 0 0 0" printable="1"/>');
-    configs.push('<object id="'+id+'"><metadata key="name" value="'+esc(name)+'"/><metadata key="extruder" value="1"/></object>');
+    configs.push('<object id="'+id+'"><metadata key="name" value="'+esc(name)+'"/><metadata key="extruder" value="1"/>'+(brimOff?'<metadata key="brim_type" value="no_brim"/>':'')+'</object>');
     instances.push('<model_instance><metadata key="object_id" value="'+id+'"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="'+id+'"/></model_instance>');
    }
    const label=safeBambuName((plate.label||'Print plate')+(plate.setPlateCount>1?' '+plate.setPlate+' of '+plate.setPlateCount:''));
@@ -3419,9 +3708,9 @@ const uiElements=new Map([...document.querySelectorAll('[id]')].map(el=>[el.id,e
 const $=id=>uiElements.get(id)||document.getElementById(id),fmt=n=>Number(n.toFixed(3)).toString();
 let current=null,MODEL=null,RAW=[],isLoading=false,exportBusy=false;
 const fields=['easelThickness','reservedFront','exclusionClearance','extraBrim','borderlessRim','borderlessOverlap','borderlessBack','borderlessWall','borderlessBase','hangerThickness','sacrificialTabThickness','sacrificialTabWidth','borderlessCorner','latchArm','latchEngagement','latchSpringBias','borderlessStandAngle','w','h','t','b','ov','pc','kc','rg','retainerClearance','frameRampClearance','frameBaseRelief','bedX','bedY','margin','marginLeft','marginRight','marginFront','marginBack','panelJoint','panelCenterClearance','panelPostLength','faceplateFit','standHinge','jointGrip','panelGrip'];
-function friendly(n){return n.replace(/^Frame_/,'Frame ').replace(/^UV_Panel_/,'UV base ').replace(/^UV_Rear_Key_/,'UV rear key ').replace(/^UV_Locking_Spline_/,'UV locking spline ').replace(/^Joint_Faceplate_/,'Joint faceplate ').replaceAll('_',' ');}
-function getInput(){return {frameSpringsEnabled:$('frameSpringsEnabled').checked,matchEaselBase:$('matchEaselBase').checked,sectionMode:$('sectionMode').value,twoPartDirection:$('twoPartDirection').value,...Object.fromEntries(fields.map(k=>[k,$(k).value.trim()===''?NaN:Number($(k).value)])),printedPanel:$('panelSource').value==='printed',panelSplit:$('panelSplit').value,customMargins:$('customMargins').checked,includeStand:$('standType').value!=='none',standType:$('standType').value,frameStyle:$('frameStyle').value,bedSafetyProfile:$('bedSafetyProfile').value,displayOrientation:$('displayOrientation').value,structure:'reinforced',faceplateStyle:$('faceplateStyle').value};}
-function inputSnapshot(o){return Object.fromEntries([...fields,'frameSpringsEnabled','matchEaselBase','sectionMode','twoPartDirection','bedSafetyProfile','printedPanel','panelSplit','customMargins','includeStand','standType','frameStyle','displayOrientation','structure','faceplateStyle'].map(k=>[k,o[k]]));}
+function friendly(n){return n.replace(/^Frame_/,'Frame ').replace(/^UV_Panel_/,'UV base ').replace(/^UV_Rear_Key_/,'UV rear key ').replace(/^UV_Locking_Spline_/,'UV locking spline ').replace(/^Joint_Faceplate_/,'Joint faceplate ').replace(/^Front_Cover_/,'Front cover ').replaceAll('_',' ');}
+function getInput(){return {frameSpringsEnabled:$('frameSpringsEnabled').checked,matchEaselBase:$('matchEaselBase').checked,sectionMode:$('sectionMode').value,twoPartDirection:$('twoPartDirection').value,...Object.fromEntries(fields.map(k=>[k,$(k).value.trim()===''?NaN:Number($(k).value)])),printedPanel:$('panelSource').value==='printed',panelSplit:$('panelSplit').value,customMargins:$('customMargins').checked,includeStand:$('standType').value!=='none',standType:$('standType').value,frameStyle:$('frameStyle').value,bedSafetyProfile:$('bedSafetyProfile').value,displayOrientation:$('displayOrientation').value,structure:'reinforced',faceplateStyle:$('faceplateStyle').value,frontCover:$('frontCover').value};}
+function inputSnapshot(o){return Object.fromEntries([...fields,'frameSpringsEnabled','matchEaselBase','sectionMode','twoPartDirection','bedSafetyProfile','printedPanel','panelSplit','customMargins','includeStand','standType','frameStyle','displayOrientation','structure','faceplateStyle','frontCover'].map(k=>[k,o[k]]));}
 function setExports(ready){
  const ok=!!ready&&!!current&&!exportBusy&&canvas.dataset.previewStatus==='ready';
  for(const id of ['download','downloadFrame','dlscad','downloadSTEPAssembly','downloadSTEPFrame'])$(id).disabled=!ok;
@@ -3450,7 +3739,7 @@ function updateExportLabels(){
 // longer work fall back to the defaults, so a saved model can never stop the app
 // from opening. The export format, part spacing and 3MF options save themselves.
 const ModelSettingsKey='frame-builder.model-settings.v1';
-const savedControls=['preset','bedPreset','panelSource','panelSplit','frameStyle','standType','faceplateStyle','displayOrientation','sectionMode','twoPartDirection','bedSafetyProfile','frameSpringsEnabled','matchEaselBase','customMargins',...fields];
+const savedControls=['preset','bedPreset','panelSource','panelSplit','frameStyle','standType','faceplateStyle','frontCover','displayOrientation','sectionMode','twoPartDirection','bedSafetyProfile','frameSpringsEnabled','matchEaselBase','customMargins',...fields];
 let restoredSettings=false;
 function saveModelSettings(){
  restoredSettings=false;
@@ -3503,9 +3792,11 @@ function update(){
  $('foldSettings').hidden=$('standType').value!=='fold';
  $('displayOrientation').disabled=style==='original';$('mountOrientationHint').textContent=borderless?'Two shared keyholes serve both wall and tabletop use. Turn the backing 180 degrees before seating the artwork to change between wall and stand display. The tabletop preview shows this reversed frame.':style==='original'?'The original snap frame uses its current mounting orientation.':'Both mounting directions are included. Move the same two feet to the matching sockets. This selector changes the assembled preview and shelf assembly exports.';
  $('standHint').textContent=borderless?(stand.value==='none'?'Wall display only. No breakaway easel is generated.':'The easel is joined to one frame section by three thin tabs. Its single keyed head engages the shared opening. Slide DOWN toward the frame bottom until the latch clicks. Press the release pad away, then slide UP to remove.'):$('standType').value==='none'?'Select a stand to include rear supports in the export.':$('standType').value==='fold'?'Fold and lock each support. Hold the release tongue away, seat the hooks, slide upward and release the tongue into its pocket.':'Hold the release tongue away, seat the hooks, slide upward and release the tongue into its pocket. Pull the tongue back to remove.';
- $('b').min=light?'8':'10';$('faceplateStyle').disabled=style!=='original';
- $('faceplateFitGroup').hidden=style!=='original'||$('faceplateStyle').value==='none';
- $('faceplateHint').textContent=style==='original'?'Optional covers for exposed joint slots. Print separately and press into the assembled frame.':'Available with Original snap frame.';
+ $('b').min=light?'8':'10';const covered=style==='original'&&$('frontCover').value==='on';$('faceplateStyle').disabled=style!=='original'||covered;
+ $('frontCoverGroup').hidden=light||borderless;
+ $('frontCoverHint').textContent=style==='solid'?'A thin ring that snaps on the front and hides the joints. Auto adds it when the top rail is split. A one-piece frame needs none.':'A thin ring that snaps on the front and hides the joints. Auto leaves it off for this frame. A one-piece frame needs none.';
+ $('faceplateFitGroup').hidden=style!=='original'||covered||$('faceplateStyle').value==='none';
+ $('faceplateHint').textContent=covered?'Not needed: the front cover hides every joint slot.':style==='original'?'Optional covers for exposed joint slots. Print separately and press into the assembled frame.':'Available with Original snap frame.';
  $('lightDepthHint').hidden=!light;
  if(light)$('lightDepthHint').textContent='Frame depth follows the panel thickness and clearances.';
  $('styleHint').textContent=borderless?'Thin reinforced backing, corner-relieved retaining lip and '+($('frameSpringsEnabled').checked?'optional rear-plane springs enabled':'solid rear perimeter, springs disabled')+' with two shared wall / easel keyholes. Front loading; rear-face-down printing.':light?'Load the panel from the rear.':'Load the panel through the top opening.';
@@ -3524,8 +3815,8 @@ function applyDerivedSettings(o){
 
 function populate(o,raw){
  const baseText=o.panelCount?o.panelCount+' tile'+(o.panelCount===1?'':'s'):o.printedPanel?'Does not fit':'Existing panel';
- $('stats').innerHTML='<div class="countgrid"><div><strong>'+o.count+'</strong>Frame sections</div><div><strong>'+o.frameJointCount+'</strong>Frame joints</div><div><strong>'+o.panelCount+'</strong>Base tiles</div></div><div class="summaryline">'+o.totalCount+' parts total'+(o.faceplateCount?' | '+o.faceplateCount+' faceplates':'')+(o.includeStand?(o.isBorderless?' | 1 breakaway easel included':' | 2 rear supports'):'')+'</div>';
- $('frameAccessoriesSpec').textContent=o.frameJointCount+' / '+o.faceplateCount;$('styleSpec').textContent=o.styleName+' / '+o.loading+' loading';
+ $('stats').innerHTML='<div class="countgrid"><div><strong>'+o.count+'</strong>Frame sections</div><div><strong>'+o.frameJointCount+'</strong>Frame joints</div><div><strong>'+o.panelCount+'</strong>Base tiles</div></div><div class="summaryline">'+o.totalCount+' parts total'+(o.faceplateCount?' | '+o.faceplateCount+' faceplates':'')+(o.coverCount?' | '+o.coverCount+(o.coverCount===1?' front cover piece':' front cover pieces'):'')+(o.includeStand?(o.isBorderless?' | 1 breakaway easel included':' | 2 rear supports'):'')+'</div>';
+ $('frameAccessoriesSpec').textContent=o.frameJointCount+' / '+(o.faceplateCount+o.coverCount);$('styleSpec').textContent=o.styleName+' / '+o.loading+' loading';
  $('measureStyle').textContent=o.styleName+' | '+fmt(o.d)+' mm deep';
  $('standSpec').textContent=o.isBorderless?(o.includeStand?'Locking breakaway easel | '+o.displayOrientation+' | '+fmt(o.borderlessStandAngle)+' deg':'Wall display only'):o.includeStand?(o.standType==='fold'?'Fold-flat':'Rigid')+' | '+o.displayOrientation+' | 2 supports | '+fmt(o.standDisplayRearReach??o.standRearReach)+' mm rear reach':'No stand parts';
  $('standPrintView').hidden=o.standType!=='fold'&&!o.isBorderless;
@@ -3536,7 +3827,7 @@ function populate(o,raw){
  $('centerClearanceHint').textContent='Clearance above and below the flat tongue, per face. Lower values reduce vertical play; higher values ease insertion. Default: 0.08 mm; range: 0.06 to 0.20 mm. Print a fit test after adjusting.';
  $('bedTag').textContent=fmt(o.bedX)+' x '+fmt(o.bedY)+' mm bed';$('usableArea').textContent='Area before reserves: '+fmt(o.usableX)+' x '+fmt(o.usableY)+' mm';
  updateExportLabels();
- $('panelLegend').textContent=o.panelCount?'Printable UV base':'Existing panel (reference)';$('keyLegend').hidden=true;$('frameKeyLegend').hidden=!o.frameKeyCount;$('faceplateLegend').hidden=!o.faceplateCount;
+ $('panelLegend').textContent=o.panelCount?'Printable UV base':'Existing panel (reference)';$('keyLegend').hidden=true;$('frameKeyLegend').hidden=!o.frameKeyCount;$('faceplateLegend').hidden=!o.faceplateCount;$('coverLegend').hidden=!o.coverCount;
  $('feetToggle').disabled=!o.includeStand;
  $('bom').innerHTML=raw.map((p,i)=>'<tr data-index="'+i+'" tabindex="0" aria-label="Inspect '+friendly(p.name)+'"><td>'+friendly(p.name)+'</td><td>'+p.printBounds.size.map(fmt).join(' x ')+' mm'+(p.rotation?'<span class="bomrot">Rotated 90 degrees</span>':'')+(p.includesBreakawayStand?'<span class="bomrot">Includes breakaway easel</span>':'')+'</td><td>'+(p.bundledIn?'Included':'1')+'</td></tr>').join('');
  const old=$('partSelect').value,oldName=old==='all'||old==='panels'?old:$('partSelect').selectedOptions[0]?.textContent;
@@ -3592,7 +3883,7 @@ function sceneFromRaw(){
   const mesh=p.displayMesh||p.mesh;
   const vertices=mesh.vertices.map(v=>{
    if(p.type==='foot')return pose([v[0]+p.displayOffset[0],v[1]+p.displayOffset[1],v[2]+p.displayOffset[2]+ex]);
-   let point=[v[0]+dx,v[1]+dy,v[2]+dz+(['panelKey','frameKey'].includes(p.type)?ex*.8:p.type==='faceplate'?-ex*.8:0)];
+   let point=[v[0]+dx,v[1]+dy,v[2]+dz+(['panelKey','frameKey'].includes(p.type)?ex*.8:p.type==='faceplate'?-ex*.8:p.type==='cover'?-ex*1.6:0)];
    if(isLoading&&(p.type==='panel'||p.type==='panelKey'))point=load(point);return pose(point);
   });
   return {name:p.name,type:p.type,vertices,faces:mesh.faces};
@@ -3680,11 +3971,11 @@ Preserve imported positions and print by layer. Allow room for brims and printer
 FRAME ASSEMBLY
 ${o.closedFront?`Place the socket section face-down. Lower the mating heads into the sockets
 from the back, perpendicular to the face. Press near each joint until the
-faces are flush and the male tongue clicks under the receiver ledge.
+faces are flush, then press the locking tab in by hand until it clicks under the ledge.
 Join rows right to left, then lower each bottom row into the row above.
-To release, press the male tongue toward the seam and lift while holding it pressed.
+${o.frameConnectors.some(j=>j.topRail)?'The top rail is different: slide the top sections together along the rail until the\nhooks click, before you lower the next row.\n':''}To release, press the male tongue toward the seam and lift while holding it pressed.
 Do not slide the heads sideways or bend the female socket.`:`Lay the sections face-down. Align the tongues and sockets, then push
-together along the rail until the barbs engage.`}
+together along the rail until the barbs engage.`}${o.coverCount?'\nFront cover: join the whole frame, turn it face-up, lay each cover piece in place and press\nalong it until every post clicks. It hides the joints and backs the top rail joint.\nTo remove it, pull it straight off, one end first.':''}
 Print the joint fit test first. Adjust underside clearance if the ramp binds, or side clearance and seating grip if the joint moves freely. Export both mating parts after adjusting.
 
 PANEL ASSEMBLY AND LOADING
@@ -3714,7 +4005,7 @@ Keep the builder open when using the detached viewer.
 Use individual part exports for printing; assembly exports show assembled positions.
 `;}
 
-function nameBase(o){return 'Frame_UV_Panel_v3_51_0_'+(o.frameStyle==='solid'?'top_loading':o.frameStyle)+(o.faceplateCount?'_'+o.faceplateStyle:'')+'_'+(o.isBorderless?'rear_cross_brace':o.closedFront?o.structure:'original')+'_'+o.standType+'_'+fmt(o.w)+'x'+fmt(o.h)+'x'+fmt(o.t)+'mm_B'+fmt(o.b)+'_O'+fmt(o.ov);}
+function nameBase(o){return 'Frame_UV_Panel_v3_51_0_'+(o.frameStyle==='solid'?'top_loading':o.frameStyle)+(o.faceplateCount?'_'+o.faceplateStyle:'')+(o.coverCount?'_cover':'')+'_'+(o.isBorderless?'rear_cross_brace':o.closedFront?o.structure:'original')+'_'+o.standType+'_'+fmt(o.w)+'x'+fmt(o.h)+'x'+fmt(o.t)+'mm_B'+fmt(o.b)+'_O'+fmt(o.ov);}
 async function doExport(action){
  if(!current||!MODEL||exportBusy||canvas.dataset.previewStatus!=='ready')return;
  const snapshot={model:MODEL,raw:RAW.slice(),selected:$('partSelect').value,format:$('exportFormat').value,plateGap:readPlateGap(),platePackaging:readPlatePackaging(),bambuTemplate:readBambuTemplate()};
@@ -3726,16 +4017,16 @@ async function doExport(action){
 }
 
 function frameJointTestName(o){return 'Frame_Joint_Fit_v3_51_0_'+(o.frameStyle==='solid'?'top_loading':o.frameStyle)+'_'+fmt(o.w)+'x'+fmt(o.h)+'x'+fmt(o.t)+'mm_B'+fmt(o.b)+'_O'+fmt(o.ov);}
-function manifest(o,raw){return {physicalPrintTested:false,baseApplication:'3.49.0',previousApplication:'3.51.5',borderless:o.isBorderless?{sectionMode:o.sectionMode,twoPartDirection:o.twoPartDirection,frameSpringsEnabled:o.frameSpringsEnabled,easelThickness_mm:o.easelThickness,easelReinforcement_mm:o.easelReinforcement,easelMatchesBase:o.matchEaselBase,splitValidation:o.splitValidation,frameCenter:o.frameCenter,frontRetention:o.frontRetention,rimWall_mm:o.q,snapOverlap_mm:o.ov,rearRib_mm:o.backThickness,rearBase_mm:o.rearBaseThickness,rearWall_mm:o.rearWallThickness,cornerRelief_mm:o.borderlessCorner,standAngle_degrees:o.borderlessStandAngle,hangerThickness_mm:o.hangerThickness,tabThickness_mm:o.sacrificialTabThickness,tabWidth_mm:o.sacrificialTabWidth,adaptiveEasel:{rearReach_mm:o.standRearReach,receiverInset_mm:o.standMountHeight,parkingTurn_degrees:o.parkSwap?90:0,headScaled:false},curveSource:'circle/cubic Bezier/arc',meshChordTolerance_mm:.002,framePrintFace:'rear',standPrintedWithFrame:o.includeStand,standParking:o.standParking,hangers:o.hangerLocations,depthProfile:o.depthProfile,wallHangerInsets_mm:o.wallHangerInsets,wallHangerInsetsByOrientation_mm:o.wallHangerInsetsByOrientation,activeWallHangerEdge:o.activeWallHangerEdge,sharedConnectorCount:o.sharedConnectorCount,sharedConnectorShape:o.sharedConnectorShape,mountingConversion:o.sharedMounting,assemblyFrameRotation_degrees:o.assemblyFrameRotation}:null,version:'3.51.6',connectionRevision:o.connectionRevision,panelConnectionRevision:o.panelConnectionRevision,standMountRevision:o.standMountRevision,units:'mm',weightRating_kg:null,frame:{style:o.frameStyle,structure:o.isBorderless?'rear_cross_brace':o.closedFront?o.structure:'original',loading:o.loading,depth_mm:o.d,connectorDepth_mm:o.frameJointDepth,connectorDependsOnStructure:false,frontSkin_mm:o.front,frontSeamShape:o.isBorderless?'straight front butt seam':o.closedFront?'straight section seam':'original snap',blindSocketFloor_mm:o.closedFront?o.blindFrameJoint.floor:null,maleLatchThickness_mm:o.closedFront?o.blindFrameJoint.post:null,integralJoints:o.frameJointCount,frameKeys:0,faceplates:o.faceplateCount,faceplateStyle:o.faceplateStyle,depthMode:o.depthMode,printHeight_mm:o.d,runningClearance_mm:o.kc,seatingGripPerSide_mm:o.jointGrip,undersideClearance_mm:o.frameRampClearance,baseRelief_mm:o.frameBaseRelief,socketSideWall_mm:o.closedFront?o.blindFrameJoint.femaleSideWall:null,retainerClearance_mm:o.retainerClearance,retainers:o.retainerLocations},mounting:{bothOrientations:o.dualMounts,displayOrientation:o.displayOrientation,quarterTurn:o.mountQuarterTurn,hangerSpacings_mm:o.hangerSpacings},stand:{type:o.standType,count:o.standCount,frontProjection_mm:0,frameLift_mm:0,rearReach_mm:o.standDisplayRearReach??o.standRearReach,portCenters_mm:o.standPorts,latch:o.standLatch,hingeThickness_mm:o.standType==='fold'?o.standHinge:null},bed:{nominal:[o.bedX,o.bedY],usable:[o.usableX,o.usableY],margins:o.margins},panelEnvelope:[o.w,o.h,o.t],panel:{tiles:o.panelCount,integralJoints:o.panelJointCount,lockingCatches:o.panelLockCount,rearKeys:0,frontSeamAllowance_mm:0,frontSeamShape:o.panelJointCount?'nominal zero-gap face seam with continuous captured overlap':'none',frontFaceClosed:true,minimumSocketFloor_mm:o.panelJointCount?FrameV3.panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance}).frontFloor_mm:o.t,runningClearance_mm:o.panelJoint,tongueClearancePerFace_mm:o.panelCenterClearance,seamVerticalClearance_mm:o.panelCenterClearance,seamProjection_mm:.70,seamSocketDepth_mm:.95,seatingGripPerSide_mm:o.panelGrip,lockingGeometryBaseline:'V3.51.5',sidePostsConcealed:false,rootCornerRadius_mm:1.50,femaleRootCornerRadius_mm:1.70,rootCornerTreatment:'larger receiver radius plus running clearance',nominalLatchPlay_mm:.12,continuousSeams:o.panelJointCount/3,centerLatches:0,physicalPrintTested:false,keySystem:o.panelJointCount?'established hook fit; relieved opposing post roots; full-length captured overlap':null,keyDetails:o.panelJointCount?FrameV3.panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance}):null,printTune:{nozzle_mm:0.40,layer_mm:0.20,minimumStructuralWidth_mm:0.8,noSeparateConnectors:true,finishedThicknessPreserved:true,allUVFacesOnPEI:true}},parts:raw.filter(p=>!p.bundledIn).map(p=>({name:p.name,type:p.type,quantity:1,includesBreakawayStand:!!p.includesBreakawayStand,print_dimensions_mm:p.printBounds.size,xy_rotation_degrees:p.rotation,printFace:p.printFace||'original orientation',optional:p.type==='foot'}))};}
+function manifest(o,raw){return {physicalPrintTested:false,baseApplication:'3.49.0',previousApplication:'3.51.5',borderless:o.isBorderless?{sectionMode:o.sectionMode,twoPartDirection:o.twoPartDirection,frameSpringsEnabled:o.frameSpringsEnabled,easelThickness_mm:o.easelThickness,easelReinforcement_mm:o.easelReinforcement,easelMatchesBase:o.matchEaselBase,splitValidation:o.splitValidation,frameCenter:o.frameCenter,frontRetention:o.frontRetention,rimWall_mm:o.q,snapOverlap_mm:o.ov,rearRib_mm:o.backThickness,rearBase_mm:o.rearBaseThickness,rearWall_mm:o.rearWallThickness,cornerRelief_mm:o.borderlessCorner,standAngle_degrees:o.borderlessStandAngle,hangerThickness_mm:o.hangerThickness,tabThickness_mm:o.sacrificialTabThickness,tabWidth_mm:o.sacrificialTabWidth,adaptiveEasel:{rearReach_mm:o.standRearReach,receiverInset_mm:o.standMountHeight,parkingTurn_degrees:o.parkSwap?90:0,headScaled:false},curveSource:'circle/cubic Bezier/arc',meshChordTolerance_mm:.002,framePrintFace:'rear',standPrintedWithFrame:o.includeStand,standParking:o.standParking,hangers:o.hangerLocations,depthProfile:o.depthProfile,wallHangerInsets_mm:o.wallHangerInsets,wallHangerInsetsByOrientation_mm:o.wallHangerInsetsByOrientation,activeWallHangerEdge:o.activeWallHangerEdge,sharedConnectorCount:o.sharedConnectorCount,sharedConnectorShape:o.sharedConnectorShape,mountingConversion:o.sharedMounting,assemblyFrameRotation_degrees:o.assemblyFrameRotation}:null,version:'3.51.6',connectionRevision:o.connectionRevision,panelConnectionRevision:o.panelConnectionRevision,standMountRevision:o.standMountRevision,units:'mm',weightRating_kg:null,frame:{style:o.frameStyle,structure:o.isBorderless?'rear_cross_brace':o.closedFront?o.structure:'original',loading:o.loading,depth_mm:o.d,connectorDepth_mm:o.frameJointDepth,connectorDependsOnStructure:false,frontSkin_mm:o.front,frontSeamShape:o.isBorderless?'straight front butt seam':o.closedFront?'straight section seam':'original snap',blindSocketFloor_mm:o.closedFront?o.blindFrameJoint.floor:null,maleLatchThickness_mm:o.closedFront?o.blindFrameJoint.post:null,integralJoints:o.frameJointCount,frameKeys:0,faceplates:o.faceplateCount,faceplateStyle:o.faceplateStyle,frontCover:{option:o.frontCover,pieces:o.coverCount,thickness_mm:o.coverCount?1.6:0,snaps:o.coverLayout?.snaps||[]},depthMode:o.depthMode,printHeight_mm:o.d,runningClearance_mm:o.kc,seatingGripPerSide_mm:o.jointGrip,undersideClearance_mm:o.frameRampClearance,baseRelief_mm:o.frameBaseRelief,socketSideWall_mm:o.closedFront?o.blindFrameJoint.femaleSideWall:null,retainerClearance_mm:o.retainerClearance,retainers:o.retainerLocations},mounting:{bothOrientations:o.dualMounts,displayOrientation:o.displayOrientation,quarterTurn:o.mountQuarterTurn,hangerSpacings_mm:o.hangerSpacings},stand:{type:o.standType,count:o.standCount,frontProjection_mm:0,frameLift_mm:0,rearReach_mm:o.standDisplayRearReach??o.standRearReach,portCenters_mm:o.standPorts,latch:o.standLatch,hingeThickness_mm:o.standType==='fold'?o.standHinge:null},bed:{nominal:[o.bedX,o.bedY],usable:[o.usableX,o.usableY],margins:o.margins},panelEnvelope:[o.w,o.h,o.t],panel:{tiles:o.panelCount,integralJoints:o.panelJointCount,lockingCatches:o.panelLockCount,rearKeys:0,frontSeamAllowance_mm:0,frontSeamShape:o.panelJointCount?'nominal zero-gap face seam with continuous captured overlap':'none',frontFaceClosed:true,minimumSocketFloor_mm:o.panelJointCount?FrameV3.panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance}).frontFloor_mm:o.t,runningClearance_mm:o.panelJoint,tongueClearancePerFace_mm:o.panelCenterClearance,seamVerticalClearance_mm:o.panelCenterClearance,seamProjection_mm:.70,seamSocketDepth_mm:.95,seatingGripPerSide_mm:o.panelGrip,lockingGeometryBaseline:'V3.51.5',sidePostsConcealed:false,rootCornerRadius_mm:1.50,femaleRootCornerRadius_mm:1.70,rootCornerTreatment:'larger receiver radius plus running clearance',nominalLatchPlay_mm:.12,continuousSeams:o.panelJointCount/3,centerLatches:0,physicalPrintTested:false,keySystem:o.panelJointCount?'established hook fit; relieved opposing post roots; full-length captured overlap':null,keyDetails:o.panelJointCount?FrameV3.panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance}):null,printTune:{nozzle_mm:0.40,layer_mm:0.20,minimumStructuralWidth_mm:0.8,noSeparateConnectors:true,finishedThicknessPreserved:true,allUVFacesOnPEI:true}},parts:raw.filter(p=>!p.bundledIn).map(p=>({name:p.name,type:p.type,quantity:1,includesBreakawayStand:!!p.includesBreakawayStand,print_dimensions_mm:p.printBounds.size,xy_rotation_degrees:p.rotation,printFace:p.printFace||'original orientation',optional:p.type==='foot'}))};}
 async function exportZip(raw,suffix='',o=MODEL.params,snapshot=null){
- raw=raw.filter(p=>!p.bundledIn);
+ raw=raw.filter(p=>!p.bundledIn);await requireClosedParts(raw);
  const base=nameBase(o)+suffix,p=base+'/',files=[[p+'READ_ME.txt',readme(o,raw)],[p+'Parameters.json',JSON.stringify(inputSnapshot(o),null,2)],[p+'Print_List.json',JSON.stringify(manifest(o,raw),null,2)],[p+'Assembly_Layout.svg',new XMLSerializer().serializeToString($('sizePlan'))]];
  for(let a of raw)files.push([p+'STL/'+a.name+'.stl',FrameV3.binarySTL(a.printMesh)]);
  const layout=await arrangedFiles({...snapshot,model:snapshot?.model||MODEL,raw,scope:suffix==='_Frame_Only'?'frame':suffix==='_Panel_Only'?'panel':'all',plateGap:snapshot?.plateGap??readPlateGap()},p+'Print_Plates/');files.push(...layout.files);
  save(zip(files),base+'.zip');
 }
 $('download').onclick=()=>doExport(snapshot=>snapshot.format==='3mf'?downloadArranged(snapshot):snapshot.format==='step'?downloadStepSet(snapshot):exportZip(snapshot.raw,'',snapshot.model.params,snapshot));
-$('downloadFrame').onclick=()=>doExport(s=>exportZip(s.raw.filter(p=>['frame','frameKey','faceplate','foot'].includes(p.type)),'_Frame_Only',s.model.params,s));
+$('downloadFrame').onclick=()=>doExport(s=>exportZip(s.raw.filter(p=>['frame','frameKey','faceplate','cover','foot'].includes(p.type)),'_Frame_Only',s.model.params,s));
 $('downloadPanel').onclick=()=>doExport(s=>{const panels=s.raw.filter(p=>p.type==='panel'||p.type==='panelKey');if(!panels.length)throw Error('No printable panel is available.');return exportZip(panels,'_Panel_Only',s.model.params,s);});
 async function prepareFitTests(snapshot){
  const test=snapshot.testScope==='frame_repair'?FrameV3.frameRepairFitTest(snapshot.model.params):snapshot.testScope==='frame_joints'?FrameV3.frameJointFitTest(snapshot.model.params):snapshot.testScope==='uv_joint'?FrameV3.panelFitTest(snapshot.model.params):FrameV3.selectedFitTests(snapshot.model.params),o=test.params,cache=new WeakMap();
@@ -3746,7 +4037,7 @@ async function prepareFitTests(snapshot){
   const mesh=FrameV3.mesh(p.spec,cache);FrameV3.validatePanelFront(p,mesh,o);const pm=FrameV3.printMesh(mesh,o,p);
   raw.push({...p,mesh,bounds:FrameV3.bounds(mesh),printMesh:pm,printBounds:FrameV3.bounds(pm),rotation:pm.rotation});
  }
- return {test,raw,o};
+ await requireClosedParts(raw);return {test,raw,o};
 }
 function fitTestManifest(test,raw){return {version:'3.51.6',units:'mm',scope:'fit_tests',...test.testSelection,settings:inputSnapshot(test.params),parts:raw.map(p=>({name:p.name,group:p.testGroup,role:p.testRole,quantity:1,print_dimensions_mm:p.printBounds.size,xy_rotation_degrees:p.rotation}))};}
 async function downloadFitTests(snapshot){
@@ -3771,7 +4062,7 @@ $('dlscad').onclick=()=>doExport(snapshot=>{
  files.push([p+a.name+'.scad','// Frame and UV Panel Builder v3.45; millimetres; supplied print orientation.\n'+transform+'{\n'+FrameV3.scad(a.spec)+'\n}\n']);}
  save(zip(files),base+'.zip');
 });
-$('dlpart').onclick=()=>doExport(snapshot=>{const p=snapshot.raw[Number(snapshot.selected)];if(p)save(FrameV3.binarySTL(p.printMesh),p.name+'.stl');});
+$('dlpart').onclick=()=>doExport(async snapshot=>{const p=snapshot.raw[Number(snapshot.selected)];if(!p)return;await requireClosedParts([{...p,bundledIn:null}]);save(FrameV3.binarySTL(p.printMesh),p.name+'.stl');});
 $('preset').onchange=()=>{if($('preset').value!=='custom'){const[w,h]=$('preset').value.split(',');$('w').value=w;$('h').value=h;}update();};for(let id of fields)$(id).addEventListener('input',()=>{if(id==='w'||id==='h')$('preset').value='custom';if(id==='bedX'||id==='bedY')$('bedPreset').value='custom';update();});
 $('swap').onclick=()=>{const w=$('w').value;$('w').value=$('h').value;$('h').value=w;$('preset').value='custom';update();};
 $('partSelect').onchange=()=>refreshScene();
@@ -3779,7 +4070,7 @@ $('standPrintView').onclick=()=>{if(MODEL?.params.isBorderless){const i=RAW.find
 $('resetAssemblyView').onclick=()=>{$('explode').value='0';$('partSelect').value='all';isLoading=false;$('loadView').setAttribute('aria-pressed','false');refreshScene();};
 $('explode').oninput=()=>{$('explodeValue').textContent=fmt(Number($('explode').value))+' mm';queueSceneRefresh();};$('loadView').onclick=()=>{isLoading=!isLoading;if(isLoading)$('panelToggle').checked=true;$('loadView').setAttribute('aria-pressed',String(isLoading));$('loadView').textContent=isLoading?'Seat panel':'Load panel';$('partSelect').value='all';refreshScene();};
 
-$('panelSource').onchange=$('panelSplit').onchange=$('standType').onchange=$('frameStyle').onchange=$('faceplateStyle').onchange=$('displayOrientation').onchange=update;
+$('panelSource').onchange=$('panelSplit').onchange=$('standType').onchange=$('frameStyle').onchange=$('faceplateStyle').onchange=$('frontCover').onchange=$('displayOrientation').onchange=update;
 $('customMargins').onchange=()=>{if($('customMargins').checked)for(let id of ['marginLeft','marginRight','marginFront','marginBack'])$(id).value=$('margin').value;update();};
 $('bedPreset').onchange=()=>{if($('bedPreset').value!=='custom'){const [x,y]=$('bedPreset').value.split(',');$('bedX').value=x;$('bedY').value=y;}update();};
 
@@ -3826,13 +4117,13 @@ function fitGuide(o,test=null){
  const lines=['FIT TESTS - MODEL SETTINGS','Print one of each listed part at 100% scale in the supplied orientations, with supports off.',
   'Panel thickness: '+fmt(o.t)+' mm. Frame: '+o.styleName+(test.testSelection.mode==='frame_joints_only'?'':' / '+(o.closedFront?o.structure:'original'))+'.',
   'Frame clearance: '+fmt(o.kc)+' mm per side; seating grip: '+fmt(o.jointGrip)+' mm per side. Connector underside clearance: '+fmt(o.frameRampClearance)+' mm vertically. Ramp base relief: '+fmt(o.frameBaseRelief)+' mm.'];
- if(test.testSelection.frameJointTypes)lines.push(o.closedFront?'FRAME: Place the socket face-down. Lower the male head from the back until the faces are flush and the male tongue clicks under the receiver ledge. To release, press the tongue toward the seam, then lift while holding it pressed. Do not slide the head sideways or bend the socket.':'FRAME: Lay the male and socket parts face-down. Align the tongues and push together along the rail until the barbs engage.');
- if(test.testSelection.frameJointTypes>1)lines.push('Use each male part with its matching Main or Top socket.');
+ if(test.testSelection.frameJointTypes)lines.push(o.closedFront?'FRAME: Place the socket face-down. Lower the male head from the back until the faces are flush, then press the locking tab in by hand until it clicks under the ledge. To release, push the male head down slightly, press the tongue toward the seam, then lift while holding it pressed. Do not slide the head sideways or bend the socket.':'FRAME: Lay the male and socket parts face-down. Align the tongues and push together along the rail until the barbs engage.');
  if(groups.has('uv_joint'))lines.push('UV PANEL: Print both UV faces down on PEI with a 0.4 mm nozzle and 0.20 mm layers. Start the arms and wide tabs together and push evenly, keeping the faces parallel, until both outside hooks engage. Check full seating, face alignment and retention.',
   'Outer arm clearance: '+fmt(o.panelJoint)+' mm. Wedge tab clearance: '+fmt(o.panelJoint+.02)+' mm. Outer arm length: '+fmt(o.panelPostLength)+' mm. Hook engagement adjustment: '+fmt(o.panelGrip)+' mm. Flat tongue vertical clearance: '+fmt(o.panelCenterClearance)+' mm per face. Lower tongue clearance reduces vertical play; higher clearance eases insertion. Adjust in 0.01 mm steps from 0.06 to 0.20 mm and print a new matching pair. Use the tightest setting that seats fully without forcing.');
  if(groups.has('panel_retainer'))lines.push(test.testSelection.reusePanelAsThicknessGauge?'PANEL RETAINER: Use a plain outer edge of either UV test tile to check the retainer. Clip clearance: '+fmt(o.retainerClearance)+' mm. Release the clip outward before removing the tile.':'PANEL RETAINER: Use the included panel-thickness gauge to check the retainer. Clip clearance: '+fmt(o.retainerClearance)+' mm. Release the clip outward before removing the gauge.');
  if(groups.has('stand_mount'))lines.push('STAND: '+(o.standType==='fold'?'Fold away from the hooks and lock the brace before mounting. ':'')+'Hold the release tongue away from the frame, seat the hooks and slide upward about 2 mm. Release the tongue into its pocket and check that the foot cannot slide down. Pull the tongue away before sliding down to remove.');
  if(test.parts.some(p=>p.testRole==='faceplate'))lines.push('FACEPLATE: Assemble the matching frame joint, then press the cover into the joint slots. Remove it before releasing the joint.');
+ if(test.parts.some(p=>p.testGroup==='Frame_Top_Joint'&&o.frontCover!=='off'&&o.coverCount))lines.push('TOP RAIL AND COVER: Lay both rail parts face-down and slide them together along the rail until the hooks click. Turn them over, line up the cover and press on it until its posts click. The seam should be flush and tight. Pull the cover straight off to remove it.');
  lines.push('Select your printer and filament profiles before slicing. Keep imported positions and print by layer.');
  return lines.join('\n\n');
 }
@@ -3845,11 +4136,11 @@ function updateAssemblyGuide(o){
  }
 
  $('standAssemblyGuide').innerHTML='<h3>Shelf stand</h3>'+(o.includeStand?'<ol>'+(o.standType==='fold'?'<li>Print both supports flat. Fold away from the raised hooks, then engage the locking tip to form each triangular brace.</li>':'<li>Print one left and one right rigid support in the supplied orientations.</li>')+'<li>Hold the release tongue away from the frame, insert the hooks into the rear sockets and slide upward about 2 mm. Release the tongue into its pocket and check that the support cannot slide down.</li><li>To remove, pull the release tongue away, slide down and withdraw.</li>'+(o.dualMounts?'<li>For the other orientation, remove both feet, turn the frame a quarter turn and attach them to the other socket pair. Use the Display orientation selector to see the correct positions.</li>':'')+'<li>Place both rear feet and the frame bottom edge on a level surface.</li></ol><p>Rear reach: '+fmt(o.standDisplayRearReach??o.standRearReach)+' mm.'+(o.standType==='fold'?' Print a fold test with your filament and selected '+fmt(o.standHinge)+' mm web thickness.':'')+'</p>':'<p>Select a shelf stand to include rear supports in the export.</p>');
- const join=o.closedFront?'Place the socket section face-down. Lower the mating heads into the sockets from the back, perpendicular to the face. Press near each joint until the faces are flush and the male tongue clicks under its receiver ledge. Join rows right to left, then lower each bottom row into the row above. To release, press the male tongue toward the seam and lift while holding it pressed. Do not slide the heads sideways or bend the socket.':'Lay the sections face-down. Align the tongues and sockets, then push together along the rail until the barbs engage.';
+ const join=o.closedFront?'Place the socket section face-down. Lower the mating heads into the sockets from the back, perpendicular to the face. Press near each joint until the faces are flush, then press the locking tab in by hand until it clicks under its ledge. Join rows right to left, then lower each bottom row into the row above.'+(o.frameConnectors.some(j=>j.topRail)?' The top rail is different: first slide the top sections together along the rail until the hooks click.':'')+' To release, press the male tongue toward the seam and lift while holding it pressed. Do not slide the heads sideways or bend the socket.':'Lay the sections face-down. Align the tongues and sockets, then push together along the rail until the barbs engage.';
  const load=o.isLight?'Load from the rear. Put the bottom panel edge under the lower ledge, hold the side and top clips outward as needed, lower the panel and release each clip over the panel edge. Release the top clips, then the side clips, for removal.':'Slide the panel through the top opening with the artwork facing the front lip. Keep the loading edge upright.';
  $('frameAssemblyGuide').innerHTML='<ol><li>Print all frame sections face-down, at 100% scale, with supports off.</li><li>'+join+'</li><li>'+load+'</li><li>Use the rear keyholes for wall mounting or attach the shelf supports.</li></ol><p>'+ (o.dualMounts?'Two hanger pairs are included. Use the pair shown across the top in the selected display orientation. ':'')+'Fixing spacing for this orientation: '+fmt(o.hangerSpacing)+' mm. Maximum head: '+fmt(o.hangerHead)+' mm diameter x '+fmt(o.hangerHeadThickness)+' mm thick. Maximum shank: '+fmt(o.hangerShank)+' mm. Check the printed fit with your wall fixings.</p>';
- $('faceplateAssemblyGuide').hidden=!o.faceplateCount;
- $('faceplateAssemblyGuide').innerHTML='<h3>Joint faceplates</h3><p>Assemble the frame first, then press the split pegs into the center slots of the snap joints. Remove the covers before releasing the frame joints.</p>';
+ $('faceplateAssemblyGuide').hidden=!o.faceplateCount&&!o.coverCount;
+ $('faceplateAssemblyGuide').innerHTML=o.coverCount?'<h3>Front cover</h3><p>Print the cover pieces with the posts facing up and supports off. Join the whole frame, turn it face-up, then lay each piece in place and press along it until every post clicks. The cover also backs the top rail joint, so leave it on in use. To remove it, pull it straight off, one end first.</p>':'<h3>Joint faceplates</h3><p>Assemble the frame first, then press the split pegs into the center slots of the snap joints. Remove the covers before releasing the frame joints.</p>';
 }
 
 $('frameSpringsEnabled').onchange=update;$('matchEaselBase').onchange=update;$('sectionMode').onchange=update;$('twoPartDirection').onchange=update;
@@ -3861,18 +4152,21 @@ $('matchHangerBase').onclick=()=>{$('hangerThickness').value=$('borderlessBase')
  */
 const stepTopologyCache=new WeakMap();
 const stepPause=()=>new Promise(resolve=>setTimeout(resolve,0));
-async function preparedSTEP(raw){
+async function preparedSTEP(raw,action='Preparing STEP'){
  const result=[];
  for(let i=0;i<raw.length;i++){
-  const p=raw[i];exportMessage('Preparing STEP '+(i+1)+' / '+raw.length+': '+friendly(p.name));await stepPause();
+  const p=raw[i];exportMessage(action+' '+(i+1)+' / '+raw.length+': '+friendly(p.name));await stepPause();
   let topology=stepTopologyCache.get(p);
   if(!topology){try{topology=FrameSTEP.topology(p.mesh);}catch(e){throw Error(friendly(p.name)+': '+e.message);}stepTopologyCache.set(p,topology);}
   result.push({...p,topology});
  }
  return result;
 }
+// STL and 3MF files carry no solid check of their own, so an open or split part
+// would only show up in the slicer. Refuse it here, as the STEP export does.
+async function requireClosedParts(raw){await preparedSTEP(raw.filter(p=>!p.bundledIn),'Checking part');}
 function stepAssembly(parts,kind,o){
- const frame=parts.filter(p=>['frame','frameKey','faceplate'].includes(p.type)).map(p=>p.displaySpec?{...p,mesh:p.displayMesh||FrameV3.mesh(p.displaySpec),topology:FrameSTEP.topology(p.displayMesh||FrameV3.mesh(p.displaySpec))}:p),base=parts.filter(p=>p.type==='panel'||p.type==='panelKey');
+ const frame=parts.filter(p=>['frame','frameKey','faceplate','cover'].includes(p.type)).map(p=>p.displaySpec?{...p,mesh:p.displayMesh||FrameV3.mesh(p.displaySpec),topology:FrameSTEP.topology(p.displayMesh||FrameV3.mesh(p.displaySpec))}:p),base=parts.filter(p=>p.type==='panel'||p.type==='panelKey');
  if(kind==='frame')return FrameSTEP.write(frame,'Frame_Assembly');
  if(kind==='panel'){if(!base.length)throw Error('No printable UV base is available.');return FrameSTEP.write(base,'UV_Base');}
  if(kind==='shelf'){
@@ -3900,7 +4194,7 @@ async function downloadStepSet(snapshot){
  save(zip(files),base+'.zip');
 }
 async function downloadStepAssembly(snapshot,kind){
- const raw=snapshot.raw.filter(p=>kind==='frame'?['frame','frameKey','faceplate'].includes(p.type):kind==='panel'?p.type==='panel'||p.type==='panelKey':kind==='shelf'?true:p.type!=='foot'),parts=await preparedSTEP(raw),o=snapshot.model.params;
+ const raw=snapshot.raw.filter(p=>kind==='frame'?['frame','frameKey','faceplate','cover'].includes(p.type):kind==='panel'?p.type==='panel'||p.type==='panelKey':kind==='shelf'?true:p.type!=='foot'),parts=await preparedSTEP(raw),o=snapshot.model.params;
  const suffix=kind==='shelf'?'_Shelf_Display_Assembly':kind==='frame'?'_Frame_Assembly':kind==='panel'?'_UV_Base_Assembly':o.panelCount?'_Frame_and_UV_Base_Assembly':'_Frame_Assembly';
  save(stepAssembly(parts,kind,o),nameBase(o)+suffix+'.step','application/step');
 }
@@ -3939,7 +4233,7 @@ function readPlateSafety(o=current||MODEL?.params){
  return FrameBedSafety.resolve({...o,bedSafetyProfile:$('bedSafetyProfile').value,reservedFront:Number($('reservedFront').value),exclusionClearance:Number($('exclusionClearance').value),extraBrim:Number($('extraBrim').value)},info);
 }
 function readPlateGap(){return $('partSpacing').value.trim()===''?NaN:Number($('partSpacing').value);}
-function plateRaw(raw,scope){return raw.filter(p=>!p.bundledIn).filter(p=>scope==='frame'?['frame','frameKey','faceplate','foot'].includes(p.type):scope==='panel'?['panel','panelKey'].includes(p.type):true);}
+function plateRaw(raw,scope){return raw.filter(p=>!p.bundledIn).filter(p=>scope==='frame'?['frame','frameKey','faceplate','cover','foot'].includes(p.type):scope==='panel'?['panel','panelKey'].includes(p.type):true);}
 function plateSnapshot(scope='all'){return {model:MODEL,raw:plateRaw(RAW,scope),plateGap:readPlateGap(),platePackaging:readPlatePackaging(),bambuTemplate:readBambuTemplate(),scope};}
 function validPlateGap(){const n=readPlateGap();return Number.isFinite(n)&&n>=0&&n<=30;}
 function setPlateButtons(){
@@ -4010,7 +4304,7 @@ ${isProject?'Verify the imported printer, bed, nozzle, filament and process prof
 Keep 100% scale and the imported positions and orientations.
 Print every UV face directly on PEI. Keep fold-flat supports unfolded for printing.
 Turn supports off and print by layer.
-The supplied placements protect the zones and brim allowance listed above. Do not auto-arrange them.
+${!b.safety.autoBrimOff?'':isProject?'The automatic brim is switched off for every part, so more parts fit on each plate.\n':'Set the brim type to No-brim: the parts sit too close together for a brim.\n'}The supplied placements protect the zones and brim allowance listed above. Do not auto-arrange them.
 Purge towers, custom start G-code and sequential toolhead paths are not simulated. Recheck if slicer settings change.
 Check every plate in the slicer preview before printing.
 `;}
@@ -4037,6 +4331,7 @@ async function arrangedFiles(snapshot,prefix='Print_Plates/'){
 async function downloadArranged(snapshot,scope='all'){
  const s={...snapshot,raw:plateRaw(snapshot.raw,scope),scope};
  if(scope==='panel'&&!s.raw.length)throw Error('Generate a printable UV base first.');
+ await requireClosedParts(s.raw);
  const plan=await getPlatePlan(s,exportMessage),choice=BambuTemplate.resolvePackaging(s.platePackaging||'portable',s.bambuTemplate,plan.bed),base=nameBase(s.model.params)+(snapshot.downloadSuffix||'')+(scope==='all'?'':scope==='frame'?'_Frame_and_Stand':'_UV_Base');
  if(plan.plates.length===1){save(zip(choice.packaging==='project'?FramePlates.projectFiles(plan,s.bambuTemplate):FramePlates.packageFiles(plan,plan.plates[0])),base+'_All_Parts_One_Plate.3mf','model/3mf');}
  else if(choice.packaging==='project'){
@@ -4099,7 +4394,7 @@ $('downloadPlatePanel').onclick=()=>doExport(s=>downloadArranged(s,'panel'));
 $('downloadCurrentPlate').onclick=()=>{
  if(!platePlan||plateWorking)return;
  const plan=platePlan,plate=plan.plates[Number($('plateSelect').value)||0];
- doExport(s=>{save(zip(FramePlates.packageFiles(plan,plate)),nameBase(s.model.params)+'_'+FramePlates.plateFile(plate).split('/').pop(),'model/3mf');});
+ doExport(async s=>{const names=new Set(plate.entries.map(e=>e.name));await requireClosedParts(s.raw.filter(p=>names.has(p.name)));save(zip(FramePlates.packageFiles(plan,plate)),nameBase(s.model.params)+'_'+FramePlates.plateFile(plate).split('/').pop(),'model/3mf');});
 };
 window.CanvasFramePrintPlates=Object.freeze({
  prepare:async(scope='all')=>{if(!MODEL||canvas.dataset.previewStatus!=='ready')throw Error('The current model is not ready.');return FramePlates.manifest(await getPlatePlan(plateSnapshot(scope)));},
@@ -4127,7 +4422,7 @@ let projection='orthographic',cameraDistance=500,cameraNear=1,cameraFar=2000;
 let program=null,meshes=[],softCtx=null,activeMode='rotate',drag=null;
 const pointers=new Map();
 const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
-const colors={frameKey:[88,137,148],faceplate:[176,146,105],frame:[55,65,73],clip:[106,121,133],key:[209,145,60],panel:[214,202,181],panelKey:[71,132,147],foot:[55,65,73],spacer:[106,121,133]};
+const colors={frameKey:[88,137,148],faceplate:[176,146,105],cover:[92,106,117],frame:[55,65,73],clip:[106,121,133],key:[209,145,60],panel:[214,202,181],panelKey:[71,132,147],foot:[55,65,73],spacer:[106,121,133]};
 // Screen colors follow the app theme (3.52). Exported files never use these.
 const darkColors={frame:[124,136,150],foot:[124,136,150],clip:[156,168,180],spacer:[156,168,180]};
 let viewBackground=[233,235,240],darkView=false;
