@@ -110,6 +110,75 @@ const HELPERS=`
   }
   return best;
  }
+ // The nearest place for a cover snap from u upward (way 1) or downward (way -1),
+ // in steps of 0.5 mm. It jumps over blocked lengths. null when there is none.
+ function scadSnapPlace(blocked,u,way,end){
+  const half=COVER.pocket+1.5;
+  let at=way>0?Math.ceil(2*u)/2:Math.floor(2*u)/2;
+  while(way>0?at<=end:at>=end){
+   const x=at,hit=blocked.find(([lo,hi])=>x+half>lo&&x-half<hi);
+   if(!hit)return x;
+   at=way>0?Math.max(x+.5,Math.ceil(2*(hit[1]+half)-1e-9)/2):Math.min(x-.5,Math.floor(2*(hit[0]-half)+1e-9)/2);
+  }
+  return null;
+ }
+ // First and last snap of a cover section from a to b, or none.
+ function scadSnapEnds(blocked,a,b){
+  const half=COVER.pocket+1.5,low=Math.ceil(2*(a+half-.7))/2,top=b-half+.7,first=scadSnapPlace(blocked,low,1,top);
+  if(first===null)return [];
+  const last=scadSnapPlace(blocked,top,-1,first);
+  return last-first>=2*half?[first,last]:[first];
+ }
+ // Snaps between two others, each as close to the middle as it can be.
+ function scadSnapFill(blocked,a,b){
+  if(b-a<=COVER.pitch)return [];
+  const half=COVER.pocket+1.5,mid=(a+b)/2,down=scadSnapPlace(blocked,Math.min(mid,b-2*half),-1,a+2*half),up=scadSnapPlace(blocked,Math.max(mid,a+2*half),1,b-2*half);
+  if(down===null&&up===null)return [];
+  const at=up===null||down!==null&&mid-down<=up-mid?down:up;
+  return [...scadSnapFill(blocked,a,at),at,...scadSnapFill(blocked,at,b)];
+ }
+ // Seams of the cover in one direction: the cheapest shift from an even division,
+ // or with "all" every usable shift, cheapest first.
+ // Shifts that make a section too large for the bed are left out; "other" is the
+ // size of a section in the other direction.
+ function scadCoverAxis(o,blocked,rails,n,size,other,all){
+  const flat=rails[0]==='bottom',joints=o.frameConnectors.filter(j=>(j.axis==='x')===flat).map(j=>j.at[flat?0:1]);
+  let best=null;const found=[];
+  for(let i=0;i<=(n>1?80:0);i++){
+   const k=Math.floor((i+1)/2),shift=i%2===1?2*k:-2*k;
+   // No seam and rail can save more than 0.4 mm.
+   if(!all&&best&&k*.1-.8*(n-1)>best.cost)break;
+   const longest=size/n+Math.abs(shift);
+   if(bedRotation(flat?longest:other,flat?other:longest,o)===null)continue;
+   const at=Array.from({length:n+1},(_,i)=>i===0?0:i===n?size:clean(i*size/n+shift));
+   if(at.some((v,i)=>i>0&&v-at[i-1]<40)||at.some((a,i)=>i>0&&i<n&&joints.some(u=>a>u-6&&a<u+18.5)))continue;
+   let cost=0,ok=true;
+   for(const r of rails)for(let i=0;i<n;i++)if(ok){
+    const s=scadSnapEnds(blocked[r],at[i],at[i+1]);
+    if(!s.length)ok=false;
+    else cost+=(i?s[0]-at[i]-12:0)+(i<n-1?at[i+1]-s[s.length-1]-12:0);
+   }
+   if(ok&&all)found.push({at,cost:cost+k*.1});
+   if(ok&&(!best||cost+k*.1<best.cost))best={at,cost:cost+k*.1};
+  }
+  return all?found.sort((a,b)=>a.cost-b.cost):best?[best]:[];
+ }
+ function scadCoverPair(o,blocked,nx,ny,all){
+  const xs=scadCoverAxis(o,blocked,['bottom','top'],nx,o.ow,o.oh/ny,all),ys=xs.length?scadCoverAxis(o,blocked,['left','right'],ny,o.oh,o.ow/nx,all):[];
+  let best=null;
+  for(const x of xs)for(const y of ys){
+   if(best&&x.cost+y.cost>=best.cost)break;
+   const cells=coverCells(o,x.at,y.at);
+   if(!cells.some(c=>bedRotation(c.w,c.h,o)===null))best={cost:x.cost+y.cost,x,y,cells};
+  }
+  return best;
+ }
+ function scadCoverSnaps(blocked,at){
+  return at.slice(1).flatMap((b,i)=>{
+   const s=scadSnapEnds(blocked,at[i],b);
+   return s.length<2?s:[s[0],...scadSnapFill(blocked,s[0],s[1]),s[1]];
+  });
+ }
 `;
 const PATCHES={
  'bed_safety.js':[
@@ -148,6 +217,18 @@ const PATCHES={
    '   const parking=o.includeStand?borderlessParking({...o,layout},false):null;\n   if(o.includeStand&&!parking&&parkingFailed)continue;\n   try{borderlessValidateLayout(o,layout);}catch(_){continue;}\n   if(o.includeStand){if(!parking)'],
   [/const legal=\[\];[^\n]*\n\s*let best=null;\n[\s\S]*?\n  \}\n(  if\(!best\)throw Error\('Two-orientation)/,
    'const best=scadHangers(o,blocked);\n$1'],
+  // The app lists every seam position and every snap position of the front cover.
+  // Here the cheapest position in each direction is found first.
+  [/ function coverRunSnaps\(blocked,a,b\)\{[\s\S]*?\n \}\n/,''],
+  [/  const options=\(n,size,rails\)=>\{[\s\S]*?\n   if\(best\)return best;\n/,`  const counts=[];for(let nx=1;nx<=12;nx++)for(let ny=1;ny<=12;ny++)if(o.ow/nx>=60&&o.oh/ny>=60&&bedRotation(o.ow/nx,o.oh/ny,o)!==null)counts.push([nx,ny,nx*ny-Math.max(0,nx-2)*Math.max(0,ny-2)+(nx===1&&ny>2?ny-2:0)+(ny===1&&nx>2?nx-2:0)]);
+  counts.sort((a,b)=>a[2]-b[2]||Math.abs(a[0]-a[1])-Math.abs(b[0]-b[1]));
+  for(const [nx,ny] of counts){
+   // The cheapest seams of both directions together, or the cheapest pair that fits.
+   const pair=scadCoverPair(o,blocked,nx,ny,false)||scadCoverPair(o,blocked,nx,ny,true);
+   if(!pair)continue;
+   const {x,y,cells}=pair;
+   return {cost:x.cost+y.cost,nx,ny,cells,snaps:[['bottom',x.at],['top',x.at],['left',y.at],['right',y.at]].flatMap(([rail,at])=>scadCoverSnaps(blocked[rail],at).map(u=>({rail,at:u,kind:rail==='top'&&!o.closedFront?'short':'deep'})))};
+`],
   // A backing panel plate does not need the frame, its joints or its stand.
   [/  o\.rejectedSeamShifts=rejected;o\.layout=seen\.layout=chooseLayout\(o\);|  o\.layout=chooseLayout\(o\);/,"  if(o.panelsOnly)return scadPanels(o);\n$&"],
   [/  o\.layout=borderlessLayout\(o\);/,"  if(o.panelsOnly)return scadPanels(o);\n$&"],

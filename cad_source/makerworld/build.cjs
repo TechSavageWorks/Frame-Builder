@@ -65,7 +65,8 @@ function sections(app,style){
   ]:[
    number('Border_width','b','Width of the front border.'),
    number('Picture_overlap','ov','How far the border covers the edge of the picture.'),
-   ...(style==='original'?[choice('Joint_covers','faceplateStyle','Optional covers for the joints.')]:[])
+   ...(style==='light'?[]:[choice('Front_cover','frontCover','A thin ring that snaps on the front and hides the joints. '+(style==='solid'?'Automatic adds it when the top rail is split.':'Automatic leaves it off for this frame.'))]),
+   ...(style==='original'?[choice('Joint_covers','faceplateStyle','Small covers for the joints. Not used with a front cover.')]:[])
   ]],
   ['Printer',[
    text('Printer_bed','Frames larger than the bed are split into parts that lock together.','256x256',[
@@ -83,7 +84,7 @@ function sections(app,style){
   ['Colors',[
    plain('Frame_color','Frame and stand.','"#5B6579"','color'),
    plain('Base_color','Backing panel.','"#FFFFFF"','color'),
-   ...(style==='original'?[plain('Cover_color','Joint covers.','"#00B1B7"','color')]:[])
+   ...(style==='original'?[plain('Cover_color','Front cover or joint covers.','"#00B1B7"','color')]:style==='solid'?[plain('Cover_color','Front cover.','"#5B6579"','color')]:[])
   ]],
   ['Preview',[plain('Separate_parts','Moves the parts apart in the preview only.',0,'[0:1:45]')]],
   ['Fit',[
@@ -134,7 +135,7 @@ function header([,style,title],app,library,version){
   for(const c of controls)out.push('// '+c.note,`${c.name} = ${c.value};${c.hint?' // '+c.hint:''}`);
  }
  out.push('','/* [Hidden] */',`// Made from Frame Builder ${version} by cad_source/makerworld/build.cjs. Do not edit.`,
-  ...(style==='original'?[]:['Cover_color = Frame_color;']),
+  ...(['original','solid'].includes(style)?[]:['Cover_color = Frame_color;']),
   'function _pair(s,i=0)=s[i]=="x"?[_dec(_ss(s,0,i)),_dec(_ss(s,i+1,len(s)))]:_pair(s,i+1);',
   'function _dec(s,i=0)=i>=len(s)?_int(s):s[i]=="."?_int(_ss(s,0,i))+_int(_ss(s,i+1,len(s)))/pow(10,len(s)-i-1):_dec(s,i+1);',
   'PICTURE=Picture_size=="custom"?[Custom_width,Custom_height]:_pair(Picture_size);',

@@ -68,11 +68,11 @@ const MakerWorldFrame=(()=>{
   if(angle===null)throw Error('A part is larger than the usable print area. Choose a larger bed.');
   return {part,w,h,angle,areas:footprint(part,b,o),down:multiply([1,0,0,-b.min[0],0,1,0,-b.min[1],0,0,1,-b.min[2],0,0,0,1],flip)};
  }
- // Rectangles [x0,y0,x1,y1] that cover the part on the bed. A frame section stays
- // on the border of the frame, so other parts fit beside it and inside it.
+ // Rectangles [x0,y0,x1,y1] that cover the part on the bed. A frame or cover section
+ // stays on the border of the frame, so other parts fit beside it and inside it.
  function footprint(part,b,o){
   const x0=b.min[0],y0=b.min[1],x1=b.max[0],y1=b.max[1];
-  if(part.type!=='frame'||part.printFlip||o.isBorderless)return [[0,0,x1-x0,y1-y0]];
+  if(!['frame','cover'].includes(part.type)||part.printFlip||o.isBorderless)return [[0,0,x1-x0,y1-y0]];
   return [[0,0,o.b,o.oh],[o.ow-o.b,0,o.ow,o.oh],[0,0,o.ow,o.b],[0,o.oh-o.b,o.ow,o.oh]]
    .map(r=>[Math.max(r[0],x0)-x0,Math.max(r[1],y0)-y0,Math.min(r[2],x1)-x0,Math.min(r[3],y1)-y0]).filter(r=>r[2]-r[0]>1e-6&&r[3]-r[1]>1e-6);
  }
@@ -92,7 +92,7 @@ const MakerWorldFrame=(()=>{
  // Different colors stay on different plates.
  function plateGroup(part){
   if(part.type==='panel'||part.testGroup==='uv_joint')return 1;
-  return part.type==='faceplate'?2:0;
+  return ['faceplate','cover'].includes(part.type)?2:0;
  }
  const ORDER=[1,0,2]; // backing panel, frame, joint covers
  // The leftmost free place at height y, or null. Taken areas already include the gap.
@@ -166,7 +166,7 @@ const MakerWorldFrame=(()=>{
   // An easel that prints inside a frame part is shown in its place of use.
   const placed=model.parts.map(p=>{
    const d=p.displayOffset||[0,0,0],[x,y,z]=FrameV3.previewOffset(p,o,view);
-   return {group:plateGroup(p),spec:p.displaySpec||p.spec,matrix:multiply(pose,[1,0,0,d[0]+x,0,1,0,d[1]+y,0,0,1,d[2]+z,0,0,0,1])};
+   return {group:plateGroup(p),spec:p.displaySpec||p.spec,matrix:multiply(pose,[1,0,0,d[0]+x,0,1,0,d[1]+y,0,0,1,d[2]+z-(p.type==='cover'?1.6*view:p.type==='faceplate'?.8*view:0),0,0,0,1])};
   });
   return o.panelCount?placed:[...placed,{group:3,spec:model.panel,matrix:pose}];
  }

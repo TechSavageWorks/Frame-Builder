@@ -33,7 +33,7 @@ function settings(){
  return {frameStyle:style,w,h,t:pick([3,3,2,4,5,1,3.5]),b:pick([12,12,14,16,20,10]),ov:pick([2,2,1,3]),bedX:bed[0],bedY:bed[1],margin:pick([3,3,0,5]),
   printedPanel:random()<.6,panelSplit:pick(['auto','auto','single']),standType:style==='borderless'?pick(['breakaway','none']):pick(['rigid','fold','none']),
   displayOrientation:pick(['portrait','landscape']),sectionMode:pick(['auto','auto','auto','1','2','4']),twoPartDirection:pick(['auto','horizontal','vertical']),
-  faceplateStyle:pick(['none','none','plain','chamfered','stepped']),borderlessRim:pick([1.2,1.6,2]),frameSpringsEnabled:random()<.8,bedSafetyProfile:pick(['auto','auto','custom']),jointGrip:pick([0,0,.04])};
+  faceplateStyle:pick(['none','none','plain','chamfered','stepped']),frontCover:pick(['auto','auto','on','off']),borderlessRim:pick([1.2,1.6,2]),frameSpringsEnabled:random()<.8,bedSafetyProfile:pick(['auto','auto','custom']),jointGrip:pick([0,0,.04])};
 }
 // Distances may differ by less than 0.0001 mm.
 function difference(a,b,at=''){
