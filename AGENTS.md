@@ -77,6 +77,11 @@ Where this file's project-specific rules differ from the shared standard, this f
 - README images come from scripts/capture-screenshots.cjs (light set plus dark-theme, settings and help). It clicks the segmented buttons, not the hidden selects, and captures with animations disabled. Evidence: validation/RELEASE_VERIFICATION_3.52.0.json.
 - Mark user-facing status with **⚠️ ACTION NEEDED:** (input only the owner can give) and **🚀 PUBLISHED:** (a verified release) only.
 
+## MakerWorld files
+
+- `cad_source/makerworld/files/*.scad` are generated from `frame_geometry.js` and `interface.html`. Never edit them. After a geometry or control change run `node cad_source/makerworld/build.cjs` and `node cad_source/makerworld/check.cjs` and commit the result; CI rejects stale files. See `docs/MAKERWORLD.md`.
+- Publishing or changing a MakerWorld listing needs the owner's approval.
+
 ## Loose pieces and saved settings (3.52.1, released 2026-12-23)
 
 - After any geometry change run `node cad_source/check_loose_pieces.cjs` (about 3 minutes; CI job printable-parts). Every part must be one closed solid and joined UV tiles must not overlap, at every preset size.
