@@ -11,26 +11,11 @@ const volume=solid=>{let v=0;for(const p of solid.polygons){const a=p.vertices[0
 const LIMITS={
  light:[{play:.2,pull:4,lift:1.2,up:.45}],
  // The accepted fit catches 0.08 mm early, so the halves rest just below flush.
- solid:[{play:.2,pull:6,lift:1.2,rest:-.1}],
+ solid:[{play:.2,pull:6,lift:1.2,rest:-.1},{play:.2,pull:4,lift:1.2,up:.45}],
  original:[{play:.2,pull:7,lift:7},{play:.2,pull:2,lift:7}],
  borderless:[{play:.2,pull:2.5,lift:7}]};
-// The Top-loading top rail: two arms that overlap side by side. The left section
-// rests 0.1 mm low, on its flat stops, where nothing may overlap.
-function checkRail(o,parts){
- const [male,socket]=parts,d=o.railLap,rest=-d.stopEase,fixed=F.evaluate(socket.spec);A.equal(parts.length,2);
- const hit=(x,y,z,fold=0)=>{const c=Math.cos(fold),s=Math.sin(fold);return volume(F.evaluate({op:'transform',base:male.spec,matrix:[c,0,s,x,0,1,0,y,-s,0,c,z,0,0,0,1]}).intersect(fixed));},at='top rail, bezel '+o.b+': ';
- A(hit(0,0,rest)<1e-3,at+'the sections overlap');
- A(hit(-.12,0,rest)>.05,at+'pulls apart too far');
- A((hit(-.22,0,rest)-hit(-.12,0,rest))/.1>5,at+'too little pull bearing');
- for(const y of [.15,-.15])A(hit(0,y,rest)>.05,at+'shifts sideways');
- A(hit(0,0,rest+.1)>.05,at+'the ridges do not hold it down');
- A(hit(0,0,rest-.03)>.1,at+'no flat stops');
- for(const degrees of [.4,-.4])A(hit(0,0,rest,degrees*Math.PI/180)>.05,at+'folds too far');
- for(const p of parts){const b=F.bounds(F.mesh(p.spec));A(b.min[2]>-1e-6&&b.max[2]<=o.front+1e-6,at+'it stands in the way of the picture');}
-}
 for(const [frameStyle,limits] of Object.entries(LIMITS)){
  const parts=F.frameJointFitTest({frameStyle,w:406.4,h:508,t:3,standType:'none'}).parts;
- if(frameStyle==='solid')parts.splice(2);
  A.equal(parts.length,limits.length*2);
  limits.forEach((limit,k)=>{
   const [male,socket]=parts.slice(2*k,2*k+2),fixed=F.evaluate(socket.spec);
@@ -65,14 +50,24 @@ for(const frameStyle of ['light','solid'])for(const b of [12,14,18])for(const kc
   if(Math.min(d.sideGap,d.relief)<.3)throw Error(frameStyle+': spring slot is too narrow to print open');
  }
 }
-for(const b of [10,12,14,18,32])for(const kc of [.08,.16,.32]){
- const {params:o,parts}=F.frameJointFitTest({frameStyle:'solid',w:406.4,h:508,t:3,standType:'none',b,ov:b===10?1:2,kc}),d=o.railLap;
- checkRail(o,parts.slice(2));
- // The thinnest walls: an arm at its root and behind a groove, and the ledge above the snap.
- A(Math.min(d.root,d.head-d.ridge-d.ridgeRoom,d.H-d.ridgeZ-d.ridge-d.ridgeFlat-d.catchRise-.5,d.ridgeZ)>=.8,'top rail: a wall is too thin');
- // Bending an arm over its ridge must not strain the plastic past about 2 percent.
- const reach=(d.ridgeStart+d.ridgeEnd)/2-.8;
- A(1.5*d.root*(d.ridge-d.side)/reach**2<.02,'top rail: an arm bends too sharply');
+// The owner accepted these joints from prints: later changes must keep the shape
+// itself, wherever it sits. The top rail reuses the Lightweight joint, and the
+// picture slides past, so nothing in that joint may stand behind the rail.
+const same=(o,j,p,k)=>['male','socket'].every(v=>{
+ const part=(q,c)=>F.shift(F.frameIntegral(q,c,v),0,0,c.topRail?0:c.height-c.railHeight),a=part(o,j),b=part(p,k);
+ // Compare below the rear surface: a deeper rail only makes the socket's opening taller.
+ const zone=F.box(-1,0,0,14,14,k.height),solid=x=>F.evaluate({op:'intersect',items:[x,zone]}),[x,y]=[a,b].map(solid);
+ return Math.abs(volume(x)-volume(y))<.01&&Math.abs(volume(x.intersect(y))-volume(y))<.01;});
+for(const t of [3,6]){
+ const size={w:406.4,h:508,standType:'none'},top={at:[0,6],axis:'x'};
+ const light=F.derive({...size,frameStyle:'light',t:3}),o=F.derive({...size,frameStyle:'solid',t}),one=F.derive({...size,w:203.2,h:254,frameStyle:'solid',t:3});
+ A.equal(one.d,11);A.equal(one.front,4.6);
+ A(same(o,{...top,height:8,railHeight:o.front,topRail:true},light,{...top,height:8,railHeight:8}),'the top rail joint is no longer the Lightweight joint');
+ A(same(o,{...top,height:o.frameJointDepth,railHeight:o.d},one,{...top,height:11,railHeight:11}),'the main joint changed with the rail depth');
+ for(const p of F.make({...size,frameStyle:'solid',t}).parts.filter(p=>p.cell&&p.cell.row===p.cell.ny-1)){
+  const behind=F.evaluate({op:'intersect',items:[p.spec,F.box(o.q+.1,o.oh-o.b-1,o.front+.01,o.ow-2*o.q-.2,o.b+2,o.t)]});
+  const rails=2*o.rl*o.t*(o.b+2);A(volume(behind)<rails,p.name+' stands in the way of the picture');
+ }
 }
 console.log('PASS: every joint wall and slot suits a 0.4 mm nozzle');
 console.log('PASS: frame joints hold and every frame seam clears the tile seams');
