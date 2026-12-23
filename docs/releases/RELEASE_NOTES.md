@@ -4,7 +4,7 @@ Sturdier frame joints, and a Borderless easel that works on large frames.
 
 - Lightweight and Top-loading frames have a new joint. Shoulders on the tongue resist pulling and bending, and a snap barb catches 0.5 mm behind a ledge (was 0.29 mm). Flat stops hold both halves level.
 - To take a Lightweight or Top-loading joint apart, push the small tab that sticks out 0.8 mm behind the frame.
-- Each seam in the Top-loading top rail is now joined by a separate printed key. It snaps into a pocket behind the rail and sits below the surface, so the picture still slides in. The front border is now 4.6 mm deep (was 3.6 mm), so the picture sits 1 mm further back.
+- Each seam in the Top-loading top rail is now joined by a separate printed key. It snaps into a pocket behind the rail and sits below the surface, so the picture still slides in. The rail ends interlock so they stay level. The front border is now 4.6 mm deep (was 3.6 mm), so the picture sits 1 mm further back.
 - Frame seams no longer line up with the seams of a printed UV base, so each tile helps brace the frame.
 - The Front Snap Borderless easel is now a proper solid part on frames of about 20 x 30 in and larger, and on 18 x 24 in with a steep stand angle.
 - STL and 3MF exports now stop with a message if a part is not one closed solid, as STEP exports already did.

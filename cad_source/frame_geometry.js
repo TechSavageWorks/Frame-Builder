@@ -110,7 +110,7 @@ const FrameV3 = (() => {
   o.sectionSafety=typeof FrameBedSafety!=='undefined'?FrameBedSafety.resolve({...o,...p},o.sectionTemplateInfo):null;
   if(!['auto','single'].includes(o.panelSplit))throw Error('Select a valid printed-panel splitting mode.');
   if(o.panelJoint<.04||o.panelJoint>.35)throw Error('Panel joint clearance must be 0.04 to 0.35 mm.');
-  if(o.panelPostLength<32||o.panelPostLength>72)throw Error('Outer locking arm length must be 32 to 72 mm.');
+  if(o.panelPostLength<36||o.panelPostLength>72)throw Error('Outer locking arm length must be 36 to 72 mm.');
   o.panelCenterClearance=Number(o.panelCenterClearance);
   if(!Number.isFinite(o.panelCenterClearance)||o.panelCenterClearance<.06||o.panelCenterClearance>.20)
    throw Error('Flat tongue vertical clearance must be 0.06 to 0.20 mm per face.');
@@ -149,7 +149,7 @@ const FrameV3 = (() => {
   o.jointDescription=o.closedFront?'Press-lock with stepped shoulders, level stops, a snap barb and 1.7 mm socket sidewalls':'Original integrated snap';
   o.weightRating_kg=null;
 
-  o.blindFrameJoint=blindFrameDetails({H:o.frameJointDepth,width:o.q,g:o.kc,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,latchSlack:o.frameLatchSlack,stopEase:o.frameStopEase});
+  o.blindFrameJoint=blindFrameDetails({H:o.frameJointDepth,width:o.q,...frameJointFit(o)});
   o.j=o.closedFront?o.blindFrameJoint.L+o.blindFrameJoint.bite:J;o.standSeat=o.isLight?2:6;
   o.hangerR=Math.min(o.isLight?2.7:3.4,(o.q-2)/2);o.hangerHead=clean(2*o.hangerR-.3);o.hangerSpacing=clean(o.ow-o.q);
   const hl=o.isLight?o.front+.2:o.d-5.2,hz=o.d-(o.hangerR-1.7)-.6;
@@ -167,7 +167,7 @@ const FrameV3 = (() => {
   if(o.frameKeyCount)o.railKey=railKeyDetails(railKeyArgs(o));
   if(o.closedFront)for(const j of o.frameConnectors){
    if(j.key)continue;
-   const d=blindFrameDetails({H:j.height,width:o.q,g:o.kc,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,latchSlack:o.frameLatchSlack,stopEase:o.frameStopEase});
+   const d=blindFrameDetails({H:j.height,width:o.q,...frameJointFit(o)});
    if(d.femaleSideWall<1.7-1e-8)throw Error('Increase bezel width or reduce artwork overlap to provide 1.7 mm frame socket sidewalls.');
    if(d.engagement<.10-1e-8)throw Error('For the thinnest frame joint, reduce running clearance to '+(d.bite-.10).toFixed(2)+' mm or less to keep positive engagement.');
   }
@@ -935,6 +935,13 @@ const FrameV3 = (() => {
  // latchSlack is the room above the barb. The owner printed 0.12 and 0.32 mm on
  // the Lightweight joint; both snapped well and 0.32 sat more flush. The thin top
  // rail keeps 0.12 because more would leave its ledge too thin.
+ // Fit per style, from the owner's prints. The longer Top-loading tongue sat proud
+ // until its stops went one 0.2 mm layer lower. Its catch goes down with them, or
+ // the tongue can move front to back.
+ function frameJointFit(o){
+  return {g:o.kc,grip:o.jointGrip,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,
+   latchSlack:o.frameLatchSlack??(o.isLight?.32:.12),stopEase:o.frameStopEase??(o.isLight?0:.20)};
+ }
  function blindFrameDetails({H,width,g,seamSlack=g,latchSlack=H>=6?.32:.12,stopEase=0,rampClearance=.40,baseRelief=.25}){
   const deep=H>=6,floor=deep?1.0:.8,rampSlope=1;
   // The ramps never touch: pressing on a 45-degree ramp also drives the halves
@@ -1061,7 +1068,7 @@ const FrameV3 = (() => {
   const floor=1.0,recess=.20,sideWall=1.85,side=clean(Math.min(.15,g)),half=clean(Math.min(5,width/2-sideWall)-side);
   const shoulder=1.1,neck=clean(half-shoulder),arm=1.6;
   return {H,width,floor,recess,thickness:clean(H-floor-recess),side,half,shoulder,neck,arm,slot:clean(half-arm),
-   lip:4,root:7,length:19,tipGap:.5,pullSlack:.08,ridge:.50,ridgeZ:floor+.8,ridgeStart:15,ridgeEnd:18,preload:.10,
+   lip:4,neckSide:.08,root:7,length:19,tipGap:.5,pullSlack:.08,ridge:.50,ridgeZ:floor+.8,ridgeStart:15,ridgeEnd:18,preload:.10,
    sideWall:clean(width/2-half-Math.max(side,.60))};
  }
  function railKey(at,args){
@@ -1077,7 +1084,7 @@ const FrameV3 = (() => {
  }
  function railKeyPocket(at,args){
   const d=railKeyDetails(args),{half:h,neck:n,side,floor}=d,x1=d.lip-d.pullSlack,x2=d.length+d.tipGap,top=d.H+.06,z=d.ridgeZ;
-  const right=[[x1,-n-side],[x1,-h-side],[x2,-h-side],[x2,h+side],[x1,h+side],[x1,n+side]];
+  const m=n+d.neckSide,right=[[x1,-m],[x1,-h-side],[x2,-h-side],[x2,h+side],[x1,h+side],[x1,m]];
   const body=prism(transform2([...right,...right.map(([x,y])=>[-x,-y])],at,'x'),floor,top-floor);
   // The groove's ceiling sits slightly low, so the arms keep the key pressed down.
   const y=d.ridge+.1,up=z+1.2-d.preload;
@@ -1086,10 +1093,19 @@ const FrameV3 = (() => {
    return prism(sign<0?p.reverse():p,at[0]+(end<0?-d.ridgeEnd-.3:d.ridgeStart-.3),d.ridgeEnd-d.ridgeStart+.6,'x');}));
   return union(body,...groove);
  }
+ // Two wedges on one rail end fit notches in the other, on either side of the key.
+ // Their sloped faces keep the ends level and their outer faces keep them in line.
+ function railKeyWedges(at,args,notch=false){
+  const d=railKeyDetails(args),e=notch?.10:0,x=1.2+(notch?.30:0),lo=d.floor-e,hi=3.8+e;
+  const inner=d.neck+d.neckSide-(notch?.02:0),outer=Math.min(d.width/2-1.05,inner+4)+(notch?.08:0);
+  // Both faces of a wedge slope 45 degrees or steeper, so neither needs support.
+  const face=[[-.4,lo-.4],[x,lo+x],[x,hi-x*.8],[-.4,hi+.32]];
+  return union([-1,1].map(sign=>prism(face.map(([a,z])=>[a+at[0],z]),at[1]+(sign<0?-outer:inner),outer-inner,'y')));
+ }
  const railKeyArgs=o=>({H:o.front,width:o.b,g:o.kc});
 
  function frameIntegral(o,j,variant='male'){
-  return blindFrameJoint({at:j.at,axis:j.axis,H:j.height,openingHeight:j.railHeight,width:o.q,g:o.kc,grip:o.jointGrip,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,latchSlack:o.frameLatchSlack,stopEase:o.frameStopEase},variant);
+  return blindFrameJoint({at:j.at,axis:j.axis,H:j.height,openingHeight:j.railHeight,width:o.q,...frameJointFit(o)},variant);
  }
 
  // V3.37: the posts provide both alignment and positive retention.
@@ -1111,18 +1127,23 @@ const FrameV3 = (() => {
   // past square, behind a matching step in the other tile, so pulling the seam
   // draws the hook in. A springing arm also swings slightly toward its own tile
   // as it returns, so this lean needs no travel beyond the closed seam.
-  const edgeHookProjection=1.57+Math.max(0,Math.min(grip,.12)),hookLean=Math.tan(8*Math.PI/180);
-  const hookShoulder=edgePostLength-4.6,hookCrestEnd=edgePostLength-3.6,hookAxialClear=.17; // the owner's .25 mm print was a bit loose
+  const edgeHookProjection=1.97+Math.max(0,Math.min(grip,.12)),hookLean=.18;
+  const hookShoulder=edgePostLength-5,hookCrestEnd=edgePostLength-4,hookAxialClear=.05; // the owner's pick from a three-fit print
   // Corners are rounded for a 0.4 mm nozzle, which cannot print them sharp.
   const hookRound=.30,hookRootRound=.20;
   // The arm's outer face is set back so printed variation stays inside the edge.
   const armSetback=.35;
-  // Extra room beside the arm. The tabs locate the tiles, so the arm need not.
-  const armSideRoom=.13;
+  // Side room for the arm, relative to the clearance setting: .06 mm in all at
+  // the default, the owner's pick, and never less than .03 mm.
+  const armSideRoom=Math.max(-.06,.03-g),armVerticalClear=.02;
+  // The arm tip slopes in thickness like the tab ends, so its gap shows no
+  // daylight. It also leans back slightly toward the inside, so the bent arm
+  // clears the end of its channel as it swings home.
+  const armTipNose=.8,armTipSlant=.1;
   // Every 0.01 mm a printed tab grows per side holds the seam open 0.05 mm, and
   // the hooks can only snap in when the seam closes. The owner's prints left
   // seams open at 0.05 and 0.10 mm per side and felt a bit loose at 0.14 mm.
-  const tabClearance=g,endClearance=.05,armTipClearance=.12,hookEngagement=edgeHookProjection-g-armSideRoom;
+  const tabClearance=g,endClearance=.05,armTipClearance=.04,hookEngagement=edgeHookProjection-g-armSideRoom;
   const rootCornerRadius=1.50,rootCornerSegments=24;
   // A continuous captured bevel replaces the discrete center spring and guides.
   // Clearances and radii are not thin solid features. The blunt lip is >=0.4 mm.
@@ -1133,7 +1154,7 @@ const FrameV3 = (() => {
   const seamMouthClearance=Math.max(.20,seamClearance+seamMouthRelief);
   const femaleRootCornerRadius=1.70,seamMinimumTip=.40;
   return {H,g,grip,minWall,frontSkin,rearLedge,edgePostLength,edgeRootDepth,edgeWeb,edgeFlange,edgeRailWidth,flangeZ0,flangeZ1,
-   tabClearance,endClearance,armTipClearance,hookLean,hookRound,hookRootRound,armSetback,armSideRoom,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
+   tabClearance,endClearance,armTipClearance,armVerticalClear,armTipNose,armTipSlant,hookLean,hookRound,hookRootRound,armSetback,armSideRoom,edgeHookProjection,hookShoulder,hookCrestEnd,hookAxialClear,hookEngagement,rootCornerRadius,rootCornerSegments,femaleRootCornerRadius,
    seamProjection,seamRootDepth,seamRootBevel,seamNoseBevel,seamLow,seamHigh,seamTopSlope,seamClearance,seamSocketDepth,seamMouthRelief,seamMouthClearance,seamMinimumTip,
    frontFloor_mm:frontSkin,minimumStructuralWidth_mm:minWall,minimumWallTarget_mm:minWall,
    flexibleArmWidth_mm:edgeWeb,stationLength_mm:edgePostLength,railProjection_mm:edgePostLength,edgePostWidth_mm:edgeRailWidth,
@@ -1164,7 +1185,7 @@ const FrameV3 = (() => {
  function roundedPostPlan(d,sign,width,outside,start,end,R=d.rootCornerRadius){
   // A tangent quarter-circle relieves the post root. The opposing receiver
   // uses a larger round, with extra clearance concentrated at the root.
-  const bevel=.12,rootShift=R>d.rootCornerRadius?.20:0,pts=[[start,outside],[end-bevel,outside],[end,outside+bevel],[end,width-bevel],[end-bevel,width],[R+rootShift,width]];
+  const bevel=.12,rootShift=R>d.rootCornerRadius?.20:0,tip=y=>clean(end-d.armTipSlant*y),pts=[[start,outside],[tip(outside)-bevel,outside],[tip(outside+bevel),outside+bevel],[tip(width-bevel),width-bevel],[tip(width)-bevel,width],[R+rootShift,width]];
   for(let i=1;i<=d.rootCornerSegments;i++){
    const a=-Math.PI/2-i*Math.PI/(2*d.rootCornerSegments);
    pts.push([clean(rootShift+R+R*Math.cos(a)),clean(width+R+R*Math.sin(a))]);
@@ -1174,20 +1195,21 @@ const FrameV3 = (() => {
  }
  function roundedEdgeRail(d,c,clear,start,end,outside=-clear,room=0){
   const sign=c.sideSign||1;
-  const low=roundedPostPlan(d,sign,d.edgeWeb+clear+room,outside,start,end,clear?d.femaleRootCornerRadius:d.rootCornerRadius);
-  const wide=roundedPostPlan(d,sign,d.edgeRailWidth+clear+room,outside,start,end,clear?d.femaleRootCornerRadius:d.rootCornerRadius);
-  // Retain the original 45-degree flange in Z, including its exact running
-  // clearances. Rounding is in XY only; every UV face stays directly on PEI.
+  const plan=(w,tip)=>roundedPostPlan(d,sign,w+clear+room,outside,start,tip,clear?d.femaleRootCornerRadius:d.rootCornerRadius);
+  const low=plan(d.edgeWeb,end-d.armTipNose),wide=plan(d.edgeRailWidth,end),gz=clear?d.armVerticalClear:0;
+  // Retain the original 45-degree flange in Z. Rounding is in XY only; every UV
+  // face stays directly on PEI.
   return {op:'transform',base:profileStack([low,wide,wide,low],
-   [-clear,d.flangeZ0-clear,d.flangeZ1+clear,d.H+clear]),matrix:panelRailMatrix(c)};
+   [clear?-.05:0,d.flangeZ0-gz,d.flangeZ1+gz,d.H+(clear?.05:0)]),matrix:panelRailMatrix(c)};
  }
  // Barb plan (or its receiver pocket): x along the arm, y inward from the edge.
  // `width` is the arm width at this height, so the catch line is the same at
  // every height and only the barb tip follows the captured side profile.
- function panelHookPlan(d,sign,width,socket){
+ function panelHookPlan(d,sign,width,socket,nose=0){
   const gap=socket?d.g+d.armSideRoom:0,root=width+gap,tip=root+d.edgeHookProjection,catchX=d.hookShoulder-(socket?d.hookAxialClear:0);
-  const face=y=>catchX-(y-d.edgeRailWidth)*d.hookLean,back=d.hookShoulder-1.5,end=d.edgePostLength+(socket?d.armTipClearance:0);
-  const pts=roundedCorners([[back,2.5],[end,2.5],[end,root],[d.hookCrestEnd+(socket?.20:0),tip],[face(tip),tip],[face(root),root],[back,root]],
+  const face=y=>catchX-(y-d.edgeRailWidth)*d.hookLean,back=d.hookShoulder-1.5;
+  const end=y=>clean(d.edgePostLength-nose-d.armTipSlant*y+(socket?d.armTipClearance:0));
+  const pts=roundedCorners([[back,2.5],[end(2.5),2.5],[end(root),root],[d.hookCrestEnd+(socket?.12:0),tip],[face(tip),tip],[face(root),root],[back,root]],
    [0,0,0,0,d.hookRound,socket?d.hookRound:d.hookRootRound,0]);
   pts.pop(); // close inside the arm, so no face lies on the arm's own surface
   const out=pts.map(([x,y])=>[x,clean(y*sign)]);return sign<0?out.reverse():out;
@@ -1208,8 +1230,8 @@ const FrameV3 = (() => {
   return out;
  }
  function panelHook(d,c,socket=false){
-  const sign=c.sideSign||1,low=panelHookPlan(d,sign,d.edgeWeb,socket),wide=panelHookPlan(d,sign,d.edgeRailWidth,socket),g=socket?d.g:0;
-  return {op:'transform',base:profileStack([low,wide,wide,low],[-g,d.flangeZ0-g,d.flangeZ1+g,d.H+g]),matrix:panelRailMatrix(c)};
+  const sign=c.sideSign||1,low=panelHookPlan(d,sign,d.edgeWeb,socket,d.armTipNose),wide=panelHookPlan(d,sign,d.edgeRailWidth,socket),gz=socket?d.armVerticalClear:0,over=socket?.05:0;
+  return {op:'transform',base:profileStack([low,wide,wide,low],[-over,d.flangeZ0-gz,d.flangeZ1+gz,d.H+over]),matrix:panelRailMatrix(c)};
  }
  function panelEdgePostMale(o,c){
   const d=panelRailDetails({H:o.t,g:o.panelJoint,grip:o.panelGrip,centerGap:o.panelCenterClearance,postLength:o.panelPostLength});
@@ -1481,14 +1503,14 @@ const FrameV3 = (() => {
    const center=k.width/2,at=[0,center],H=k.height,D=k.railHeight||H;
    if(k.key){
     // Just long enough for the pocket. The key is the third piece.
-    const pocket=railKeyPocket(at,railKeyArgs(o)),piece=x=>cut(box(x,0,0,24,o.b,D),pocket);
-    parts.push({name:label+'_Left',type:'test',testGroup:label,testRole:'socket',spec:piece(-24)},{name:label+'_Right',type:'test',testGroup:label,testRole:'socket',spec:piece(0)},
+    const pocket=railKeyPocket(at,railKeyArgs(o)),piece=x=>cut(box(x,0,0,24,o.b,D),pocket),args=railKeyArgs(o);
+    parts.push({name:label+'_Left',type:'test',testGroup:label,testRole:'socket',spec:union(piece(-24),railKeyWedges(at,args))},{name:label+'_Right',type:'test',testGroup:label,testRole:'socket',spec:cut(piece(0),railKeyWedges(at,args,true))},
      {name:label+'_Key',type:'test',testGroup:label,testRole:'key',spec:railKey(at,railKeyArgs(o))});
     continue;
    }
    const channel=k.top?box(-32,0,0,66,o.b,D):union(box(-32,0,0,66,o.b,o.front),box(-32,0,0,66,o.q,D),prism([[o.q-.02,o.zr],[o.q+o.rl,o.zr+o.rl+.02],[o.q+o.rl,D],[o.q-.02,D]],-32,66,'x'));
    const left=intersect(channel,box(-32,0,0,32,o.b,D)),right=intersect(channel,box(0,0,0,34,o.b,D));
-   const shape=v=>o.closedFront?blindFrameJoint({at,axis:'x',H,openingHeight:D,width:k.width,g:o.kc,grip:o.jointGrip,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief,latchSlack:o.frameLatchSlack,stopEase:o.frameStopEase},v):v==='male'?male(o,at,'x',H):female(o,at,'x',H);
+   const shape=v=>o.closedFront?blindFrameJoint({at,axis:'x',H,openingHeight:D,width:k.width,...frameJointFit(o)},v):v==='male'?male(o,at,'x',H):female(o,at,'x',H);
    const a=o.closedFront?cut(union(left,shape('male')),shape('well')):union(left,shape('male'));
    const b=o.closedFront?union(cut(right,shape('socket')),shape('tooth')):cut(right,shape('socket'));
    parts.push({name:label+'_Male',type:'test',testGroup:label,testRole:'male',spec:a},
@@ -1764,7 +1786,9 @@ const FrameV3 = (() => {
   for(let [i,c] of o.layout.cells.entries()){
    let spec=intersect(base,box(c.x,c.y,-.02,c.w,c.h,o.d+.04));const all=getJoints(o,c),joints=all.filter(j=>!j.key);
    if(o.closedFront){
-    spec=cut(spec,all.filter(j=>j.key).map(j=>railKeyPocket(j.at,railKeyArgs(o))));
+    const keys=all.filter(j=>j.key),args=railKeyArgs(o);
+    spec=cut(spec,keys.map(j=>railKeyPocket(j.at,args)),keys.filter(j=>j.kind==='female').map(j=>railKeyWedges(j.at,args,true)));
+    spec=union(spec,keys.filter(j=>j.kind==='male').map(j=>railKeyWedges(j.at,args)));
     spec=cut(spec,joints.filter(j=>j.kind==='female').map(j=>frameIntegral(o,j,'socket')));
     spec=union(spec,joints.map(j=>frameIntegral(o,j,j.kind==='male'?'male':'tooth')));
     spec=cut(spec,joints.filter(j=>j.kind==='male').map(j=>frameIntegral(o,j,'well')));
@@ -1932,6 +1956,6 @@ const FrameV3 = (() => {
   if(s.op==='cut')return 'difference(){'+scad(s.base)+'\n'+s.items.map(scad).join('\n')+'}';
   if(s.op==='intersect')return 'intersection(){'+s.items.map(scad).join('\n')+'}';
  }
- return {curvePoints,curveAsPrism,splitBezier,previewOffset,borderlessGrid,borderlessLayout,borderlessValidateLayout,borderlessJointBounds,borderlessReceiverBounds,borderlessParking,borderlessFlexureWindows,borderlessRearFlexures,borderlessTests,borderlessLatchDetails,borderlessDerive,borderlessBody,borderlessRim,borderlessRimDetails,borderlessStandLocal,borderlessReverseFrame,borderlessStandDisplay,borderlessHanger,borderlessJoints,standMountPose,mountTransform,hangerCuts,compactHanger,lightRetainers,lightRetainerDetails,lightRetainer,validatePanelFront,panelSeamSection,panelContinuousSeam,panelSeamCrossCorner,panelRailDetails,panelRailMale,panelRailSocket,blindFrameDetails,blindFrameJoint,railKeyDetails,railKey,railKeyPocket,jointDetails,derive,make,fitTest,panelFitTest,standFitTest,frameJointFitTest,frameRepairFitTest,selectedFitTests,frameFitKinds,frameShelfPoint,rearStandParts,standReceiverCuts,integralJoint,frameIntegral,panelCellJoints,standLatchGeometry,jointFaceplate,frameBody,bedRotation,shift,mesh,evaluate,solidMesh,bounds,printMesh,binarySTL,scad,prismMesh,loftMesh,box,F,J};
+ return {curvePoints,curveAsPrism,splitBezier,previewOffset,borderlessGrid,borderlessLayout,borderlessValidateLayout,borderlessJointBounds,borderlessReceiverBounds,borderlessParking,borderlessFlexureWindows,borderlessRearFlexures,borderlessTests,borderlessLatchDetails,borderlessDerive,borderlessBody,borderlessRim,borderlessRimDetails,borderlessStandLocal,borderlessReverseFrame,borderlessStandDisplay,borderlessHanger,borderlessJoints,standMountPose,mountTransform,hangerCuts,compactHanger,lightRetainers,lightRetainerDetails,lightRetainer,validatePanelFront,panelSeamSection,panelContinuousSeam,panelSeamCrossCorner,panelRailDetails,panelRailMale,panelRailSocket,blindFrameDetails,blindFrameJoint,railKeyDetails,railKey,railKeyPocket,railKeyWedges,frameJointFit,jointDetails,derive,make,fitTest,panelFitTest,standFitTest,frameJointFitTest,frameRepairFitTest,selectedFitTests,frameFitKinds,frameShelfPoint,rearStandParts,standReceiverCuts,integralJoint,frameIntegral,panelCellJoints,standLatchGeometry,jointFaceplate,frameBody,bedRotation,shift,mesh,evaluate,solidMesh,bounds,printMesh,binarySTL,scad,prismMesh,loftMesh,box,F,J};
 })();
 if(typeof module!=='undefined')module.exports=FrameV3;

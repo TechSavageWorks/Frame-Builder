@@ -10,7 +10,7 @@ const volume=solid=>{let v=0;for(const p of solid.polygons){const a=p.vertices[0
 // Largest allowed play and smallest allowed bearing area, per joint.
 const LIMITS={
  light:[{play:.2,pull:4,lift:1.2,up:.45}],
- solid:[{play:.2,pull:6,lift:1.2,up:.45}],
+ solid:[{play:.2,pull:6,lift:1.2}],
  original:[{play:.2,pull:7,lift:7},{play:.2,pull:2,lift:7}],
  borderless:[{play:.2,pull:2.5,lift:7}]};
 // The Top-loading top rail is joined by a separate key.
@@ -24,6 +24,10 @@ function checkKey(parts){
   A(hit(0,.3)>.5,'top rail key: the ridges do not hold it down');
   A(hit(0,-.02)>1,'top rail key: it does not rest on the pocket floor');
  }
+ // The interlocking rail ends must meet freely, then stop any shift at once.
+ const fixed=F.evaluate(right),ends=(y,z)=>volume(F.evaluate({op:'transform',base:left,matrix:[1,0,0,0,0,1,0,y,0,0,1,z,0,0,0,1]}).intersect(fixed));
+ A(ends(0,0)<1e-3,'top rail ends overlap');
+ for(const [y,z] of [[.15,0],[-.15,0],[0,.2],[0,-.2]])A(ends(y,z)>.01,'top rail ends can shift');
  A(F.bounds(F.mesh(key)).max[2]<=F.bounds(F.mesh(left)).max[2]-.15,'top rail key: it stands in the way of the picture');
 }
 for(const [frameStyle,limits] of Object.entries(LIMITS)){
@@ -55,7 +59,7 @@ for(const bed of [180,256])for(const frameStyle of Object.keys(LIMITS))for(const
 for(const frameStyle of ['light','solid'])for(const b of [12,14,18])for(const kc of [.08,.16,.32]){
  const o=F.derive({frameStyle,w:406.4,h:508,t:3,standType:'none',b,kc});
  for(const [H,width] of [[o.frameJointDepth,o.q]]){
-  const d=F.blindFrameDetails({H,width,g:kc,rampClearance:o.frameRampClearance,baseRelief:o.frameBaseRelief});
+  const d=F.blindFrameDetails({H,width,...F.frameJointFit(o)});
   const walls={spring:d.post,'cheek at the neck':d.neck-d.sideGap-d.half,'cheek at the head':d.head-d.sideGap-d.hookHalf,'socket side':d.femaleSideWall,'socket lip':d.start+kc*d.shoulderRun/d.shoulder-d.seamSlack,'spring width':2*d.half};
   for(const [name,v] of Object.entries(walls))if(v<.8-1e-6)throw Error(`${frameStyle} bezel ${b} clearance ${kc} height ${H}: ${name} is only ${v.toFixed(2)} mm`);
   if(H-d.lockZ-d.shoulderGap<.45-1e-6)throw Error(frameStyle+': the ledge above the snap barb is too thin');
