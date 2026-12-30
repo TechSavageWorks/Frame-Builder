@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/negative-control.cjs
-      - run: node --test scripts/desktop.test.cjs scripts/update.test.cjs
+      - run: node --test scripts/desktop.test.cjs scripts/update.test.cjs scripts/reuse-signed.test.cjs
       - run: node scripts/sync-builder.cjs
   makerworld-files:
     # Runs beside the Windows job, so it adds no waiting time.
@@ -85,6 +85,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/run-native-ci.cjs
       - run: npm run build:windows
+      - name: Signed files are reused from the published release (signs nothing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/reuse-signed.cjs --check
       - name: Native packaged-window smoke test
         shell: pwsh
         run: |
