@@ -39,6 +39,7 @@ node cad_source/makerworld/check.cjs --seconds 60 --openscad openscad
 - All four styles, every preset size and custom sizes, the printed backing panel with its joints, stands, wall hangers, the front cover, joint covers, frame springs, printer bed size and margins, section choices and every fit control.
 - Small fit tests from the same settings.
 - Print plates in the right orientation, on as few plates as the parts fit. Frame sections nest around each other, with the stands inside them. The frame, the backing panel and the covers stay on separate plates, because they are often different colors.
+- Plate 1 is always a frame plate, followed by the backing panel and then the other plates. MakerWorld's icon for each file in the Customize list matches the file's first plate, seen on the published listing on 2026-12-31, when all four files began with the same backing panel tile. MakerWorld makes the icon when the file is uploaded.
 - A choice that cannot be made shows the app's own message in the preview. Backing panel plates can still be listed; do not print them for a frame that cannot be made.
 - The preview is drawn smaller than real size, because MakerWorld cannot zoom out to a whole frame. Print plates keep their real size.
 

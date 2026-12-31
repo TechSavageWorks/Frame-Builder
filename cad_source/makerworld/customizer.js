@@ -194,7 +194,10 @@ const MakerWorldFrame=(()=>{
   const wanted=wantedParts(model,what);
   if(!wanted.length)throw Error('These choices have no parts to print.');
   const panels=wanted.filter(p=>p.type==='panel'),others=wanted.filter(p=>p.type!=='panel');
-  const plates=[...(panels.length?panelPlates(panels,o,gap):[]),...arrange(printPoses(others,o),o,gap,[0,2])];
+  const base=panels.length?panelPlates(panels,o,gap):[],frame=arrange(printPoses(others,o),o,gap,[0,2]);
+  // MakerWorld's picture of the file in the Customize list is its first plate, so
+  // that is a frame plate. The backing panel follows, then the other plates.
+  const plates=[...frame.slice(0,1),...base,...frame.slice(1)];
   // Plates past the limit would be left empty without a word.
   if(others.length&&plates.filter(q=>q.group!==1).length>frameLimit(settings))throw Error('This frame needs too many print plates. Choose a larger bed or a smaller picture.');
   if(plates.length>most)throw Error('This frame needs '+plates.length+' print plates. '+(what==='all'?'Make the frame and the backing panel one at a time, or choose a larger bed.':'Choose a larger bed or a smaller picture.'));
@@ -205,29 +208,33 @@ const MakerWorldFrame=(()=>{
   try{return prepare(settings,what,gap,explode,most);}catch(e){return {message:e.message,view:[],plates:[]};}
  }
  // MakerWorld runs the whole file once for every plate, so one plate does only
- // the work it needs. Backing panel plates come first and leave the frame out.
- function onePlate(settings,what,gap,most,n){
-  if(what==='tests')return testPlates(settings,gap)[n-1];
-  let before=0;
+ // the work it needs. Plate 1 is a frame plate; the backing panel plates come
+ // next and leave the frame out. Here they count from 1, and the frame after them.
+ function onePlate(settings,what,gap,most,plate){
+  if(what==='tests')return testPlates(settings,gap)[plate-1];
+  const n=what==='all'&&settings.printedPanel?plate-1:plate;
+  let before=0,at=n;
   if(settings.printedPanel&&what!=='frame'){
-   // panelNumber: the section to make, or 0 for all of them.
-   const base=FrameV3.make({...settings,panelsOnly:true,panelNumber:n}),o=base.params;
+   // panelNumber: the section to make, 0 for all of them, or past the last for none.
+   const base=FrameV3.make({...settings,panelsOnly:true,panelNumber:n>0?n:most+1}),o=base.params;
    if(o.panelLayout.error)return null;
    before=o.panelCount;
    if(panelsAlone(o)){
-    if(n<=before){
+    if(n>=1&&n<=before){
      const c=o.panelLayout.cells[n-1];
      return arrange([printPose(base.parts.find(p=>p.type==='panel'&&p.cell.row===c.row&&p.cell.col===c.col),o)],o,gap,[1])[0];
     }
    }else{
     const all=FrameV3.make({...settings,panelsOnly:true,panelNumber:0}).parts.filter(p=>p.type==='panel'),plates=arrange(printPoses(all,o),o,gap,[1]);
     before=plates.length;
-    if(n<=before)return plates[n-1];
+    if(n>=1&&n<=before)return plates[n-1];
    }
   }
-  if(what==='base'||n>before+frameLimit(settings))return null;
+  if(what==='base')return null;
+  if(what==='all'&&settings.printedPanel)at=plate===1?before+1:plate;
+  if(at>before+frameLimit(settings))return null;
   const model=FrameV3.make({...settings,framesOnly:true}),plates=arrange(printPoses(wantedParts(model,'frame'),model.params),model.params,gap,[0,2]);
-  return before+plates.length>most?null:plates[n-before-1];
+  return before+plates.length>most?null:plates[at-before-1];
  }
  // Plate n, or an empty plate.
  function plate(settings,what,gap,most,n){
